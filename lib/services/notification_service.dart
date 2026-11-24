@@ -243,6 +243,7 @@ class NotificationService {
     String? ngaysinh,
     String? userid,
   }) async {
+    if (!_firebaseReady()) return; // no Firebase this run: no push token
     // Nhớ danh tính trước, để onTokenRefresh còn đăng ký lại được
     _lastHocVienId = hocVienId;
     _lastMssv = mssv;
