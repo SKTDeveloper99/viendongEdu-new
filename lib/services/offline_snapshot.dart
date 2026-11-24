@@ -68,14 +68,22 @@ class OfflineSnapshot {
     }
   }
 
+  /// Queued T-28 teaching reports: work made offline and not yet sent. Like
+  /// attendance drafts it stays account-scoped through sign-out and an
+  /// expired session, so it is sent once the same person signs in again
+  /// (before, an expired token silently dropped reports shown "CHƯA GỬI").
+  static const teachingReportQueue = 'teaching_report_queue';
+
   /// Call before clearing the session so another account cannot inherit data.
+  /// Every snapshot of the account goes, except [teachingReportQueue].
   static Future<void> clearCurrentAccount() async {
     final scope = _scope;
     if (scope == null) return;
+    final kept = _key(teachingReportQueue);
     try {
       final prefs = await SharedPreferences.getInstance();
       for (final key in prefs.getKeys().where(
-        (key) => key.startsWith('offline_v1_${scope}_'),
+        (key) => key.startsWith('offline_v1_${scope}_') && key != kept,
       )) {
         await prefs.remove(key);
       }

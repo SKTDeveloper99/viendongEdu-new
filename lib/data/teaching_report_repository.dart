@@ -20,7 +20,7 @@ enum TeachingReportResult {
 class TeachingReportRepository {
   const TeachingReportRepository();
 
-  static const _queueKey = 'teaching_report_queue';
+  static const _queueKey = OfflineSnapshot.teachingReportQueue;
   static bool _draining = false;
 
   Future<List<TeachingReportSession>> pending() => TeachingReportApi.pending();

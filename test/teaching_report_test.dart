@@ -14,6 +14,7 @@ import 'package:viendongedu2_flutter/models/crm_identity.dart';
 import 'package:viendongedu2_flutter/models/teaching_report_models.dart';
 import 'package:viendongedu2_flutter/services/app_session.dart';
 import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/offline_snapshot.dart';
 
 const _json = {'content-type': 'application/json; charset=utf-8'};
 
@@ -185,6 +186,19 @@ void main() {
         throwsA(isA<EmsException>()),
       );
       expect(await repo.queued(), isEmpty);
+    });
+
+    test('a queued report survives sign-out; other snapshots do not', () async {
+      offline = true;
+      expect(await repo.report(_queued(_held3)), TeachingReportResult.queued);
+      await OfflineSnapshot.save('teacher_home', {'n': 1});
+      // AppSession.clear() runs this first (also on an expired session).
+      await OfflineSnapshot.clearCurrentAccount();
+      expect(await OfflineSnapshot.load('teacher_home'), isNull);
+      expect((await repo.queued()).single.key, 'TN-LOP-1|2026-11-10|07:30');
+      offline = false;
+      expect(await repo.drain(), 1);
+      expect(posts.single['actual_periods'], 3);
     });
 
     test('no matching session on the server: queued with a reason', () async {
