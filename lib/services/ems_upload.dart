@@ -16,6 +16,12 @@ import 'ems_api_service.dart';
 abstract final class EmsUpload {
   static Duration timeout = const Duration(seconds: 60);
 
+  /// How long one upload may take: [timeout] plus one second per 64 KB, so
+  /// a 10 MB PDF on a 1 Mbit/s uplink (about 80 s) can finish instead of
+  /// failing every time at 60 s (25 MB: about 7.5 minutes, with progress).
+  static Duration uploadLimit(int bytes) =>
+      timeout + Duration(seconds: bytes ~/ (64 * 1024));
+
   /// The server's per-file ceiling (CRM lib/tasks/uploads.js MAX_SIZE_BYTES).
   /// Checked before sending: on Android the server's early 413 arrives as a
   /// broken connection, so the person saw "Kiểm tra mạng" instead of "quá lớn".
@@ -80,7 +86,7 @@ abstract final class EmsUpload {
       res = await http.Response.fromStream(
         await EmsApiService.client
             .send(onProgress == null ? req : _Counted(req, onProgress))
-            .timeout(timeout),
+            .timeout(uploadLimit(files.fold(0, (n, f) => n + f.bytes.length))),
       );
     } catch (_) {
       throw EmsException('Không gửi được tệp. Kiểm tra mạng rồi thử lại.');

@@ -234,6 +234,14 @@ void main() {
     );
   });
 
+  test('a big upload gets time in proportion to its size', () {
+    expect(EmsUpload.uploadLimit(0), EmsUpload.timeout);
+    expect(
+      EmsUpload.uploadLimit(10 * 1024 * 1024),
+      EmsUpload.timeout + const Duration(seconds: 160),
+    );
+  });
+
   test('a machine code or a 5xx is never shown as the refusal', () {
     expect(
       EmsUpload.refusal('stream_failed', 500),
