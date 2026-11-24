@@ -20,7 +20,8 @@ class GvBottomNav extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: Container(
-          height: 64,
+          // At least 64; taller with a larger text size (labels spilled out).
+          constraints: const BoxConstraints(minHeight: 64),
           decoration: BoxDecoration(
             color: context.vd.surface,
             border: Border(top: BorderSide(color: context.vd.hairline)),
