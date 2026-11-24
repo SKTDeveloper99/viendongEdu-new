@@ -239,8 +239,17 @@ class EmsAttendanceCache {
     }
   }
 
-  /// [reason] null forgets the refusal of [draftKey].
-  static Future<void> setRefused(String draftKey, String? reason) async {
+  /// [reason] null forgets the refusal of [draftKey]. Writes run one at a
+  /// time (read-modify-write of one stored map).
+  static Future<void> setRefused(String draftKey, String? reason) {
+    final next = _refusedWrites.then((_) => _setRefused(draftKey, reason));
+    _refusedWrites = next.catchError((Object _) {});
+    return next;
+  }
+
+  static Future<void> _refusedWrites = Future.value();
+
+  static Future<void> _setRefused(String draftKey, String? reason) async {
     final key = _key('refused', 'all');
     if (key == null) return;
     final all = Map.of(await loadRefused());

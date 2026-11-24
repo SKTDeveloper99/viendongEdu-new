@@ -10,6 +10,13 @@ class EmsSession {
   final String? endTime;
   final int rosterSize;
   final int markedCount;
+
+  /// The key this session's attendance draft (and a background refusal) is
+  /// stored under: the server's session key, else section, start and date.
+  String get draftKey => sessionKey.isNotEmpty
+      ? sessionKey
+      : '$sectionId:${startTime ?? 'na'}:$sessionDate';
+
   final String sessionKey;
   final String reportState;
 

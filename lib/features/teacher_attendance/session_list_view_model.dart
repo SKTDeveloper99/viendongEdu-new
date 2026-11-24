@@ -62,10 +62,7 @@ class SessionListViewModel extends ChangeNotifier {
       })) {
         return;
       }
-      final key = session.sessionKey.isNotEmpty
-          ? session.sessionKey
-          : '${session.sectionId}:${session.startTime ?? 'na'}:'
-                '${session.sessionDate}';
+      final key = session.draftKey;
       final existing = await repository.loadDraft(key);
       final merged = mergeDraftWithRoster(existing, roster.students);
       final keep = merged.draftToSave;

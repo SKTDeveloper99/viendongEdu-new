@@ -112,5 +112,6 @@ Future<bool> confirmSignOutWithUnsent(
 Future<int> _unsentCount() async {
   await AttendanceOutbox.instance.refreshCount();
   final reports = await const TeachingReportRepository().queued();
-  return AttendanceOutbox.instance.pendingCount.value + reports.length;
+  final box = AttendanceOutbox.instance;
+  return box.pendingCount.value + box.refused.value.length + reports.length;
 }

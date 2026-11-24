@@ -89,7 +89,13 @@ class _ScheduleCardState extends State<ScheduleCard> {
         date: widget.date,
         startTime: start,
         endTime: end,
-        timeMayDiffer: teacherBuoiOf(widget.data).kind != BuoiKind.makeup,
+        // Not for a học bù, nor a báo nghỉ: the server marks a cancelled
+        // make-up bao_nghi, and make-ups are never in my-sessions.
+        timeMayDiffer: const {
+          BuoiKind.normal,
+          BuoiKind.standIn,
+          BuoiKind.coveredBy,
+        }.contains(teacherBuoiOf(widget.data).kind),
       );
       if (session == null) {
         showErrorSnack(

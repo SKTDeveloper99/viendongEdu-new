@@ -85,10 +85,7 @@ class RosterViewModel extends ChangeNotifier {
       _students.isNotEmpty &&
       _students.every((s) => _marks[s.mssv] == 'present');
 
-  String get draftKey => session.sessionKey.isNotEmpty
-      ? session.sessionKey
-      : '${session.sectionId}:${session.startTime ?? 'na'}:'
-            '${session.sessionDate}';
+  String get draftKey => session.draftKey;
 
   void _notify() {
     if (!_disposed) notifyListeners();

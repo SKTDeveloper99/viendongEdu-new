@@ -112,7 +112,7 @@ class _EmsAttendanceTeacherScreenState
             return SessionCard(
               session: s,
               refusedReason:
-                  AttendanceOutbox.instance.refused.value[s.sessionKey],
+                  AttendanceOutbox.instance.refused.value[s.draftKey],
               onTap: () async {
                 await Navigator.push(
                   context,

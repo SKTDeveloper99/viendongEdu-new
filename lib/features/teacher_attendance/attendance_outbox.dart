@@ -112,14 +112,16 @@ class AttendanceOutbox with WidgetsBindingObserver {
     }
     final all = await repository.listDrafts();
     pendingCount.value = all.where((d) => d.draft.queued).length;
-    // A refusal stands while its draft is kept and not queued again; a sent
-    // (cleared) or re-queued draft drops it.
+    // A refusal shows while its draft is kept and not queued again. It is
+    // forgotten only once the draft is gone (sent and cleared): a listing
+    // taken while the drainer is mid-send must never erase a fresh one.
+    final kept = {for (final d in all) d.draftKey};
     final held = {
       for (final d in all)
         if (!d.draft.queued) d.draftKey,
     };
     final stored = await _loadRefused();
-    for (final k in stored.keys.where((k) => !held.contains(k))) {
+    for (final k in stored.keys.where((k) => !kept.contains(k))) {
       await _setRefused(k, null);
     }
     refused.value = {
@@ -185,7 +187,7 @@ class AttendanceOutbox with WidgetsBindingObserver {
         students: keep.students,
         session: session,
       );
-      await _setRefused(key, changedOnServer);
+      if (gen == _generation) await _setRefused(key, changedOnServer);
       return true;
     }
     try {
@@ -206,10 +208,11 @@ class AttendanceOutbox with WidgetsBindingObserver {
       }
       return true;
     } on EmsPunchConflict catch (e) {
+      if (gen != _generation) return false; // signed out meanwhile
       await _unqueue(key, merged, roster, session, e.message);
       return true;
     } on EmsException catch (e) {
-      if (!isClientRefusal(e)) return false;
+      if (!isClientRefusal(e) || gen != _generation) return false;
       await _unqueue(key, merged, roster, session, e.message);
       return true;
     } catch (_) {

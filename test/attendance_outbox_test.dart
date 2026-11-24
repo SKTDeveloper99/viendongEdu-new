@@ -206,6 +206,31 @@ void main() {
       },
     );
 
+    test('a refusal of a draft queued again is hidden, not erased', () async {
+      // The drainer may be mid-send when a listing is taken: only a draft
+      // that is gone (sent) forgets its refusal.
+      _queue(repo);
+      store['k1'] = 'Không được phép.';
+      await box.refreshCount();
+      expect(box.refused.value, isEmpty);
+      expect(store, {'k1': 'Không được phép.'});
+      repo.drafts.remove('k1');
+      await box.refreshCount();
+      expect(store, isEmpty);
+    });
+
+    test('session without a server key: same key as the screen', () {
+      const s = EmsSession(
+        sectionId: 'sec-9',
+        sectionCode: 'LOP-9',
+        sessionDate: '2026-11-24',
+        startTime: '07:30',
+        sessionKey: '',
+      );
+      expect(s.draftKey, 'sec-9:07:30:2026-11-24');
+      expect(RosterViewModel(repo, s).draftKey, s.draftKey);
+    });
+
     test('a network failure is not a refusal', () async {
       _queue(repo);
       repo.nextError = EmsException('offline');
