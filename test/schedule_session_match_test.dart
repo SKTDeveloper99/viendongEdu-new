@@ -72,6 +72,80 @@ void main() {
     );
   });
 
+  test('a meeting moved on Viva opens its timetable session', () {
+    EmsSession at(String code, String start, String end) => EmsSession(
+      sectionId: 'uuid-$code-$start',
+      sectionCode: code,
+      sessionDate: '2026-10-05',
+      startTime: start,
+      endTime: end,
+      sessionKey: '$code:$start:2026-10-05',
+    );
+    // Schedule says 13:00–15:00 (override); my-sessions keeps 09:00–10:00.
+    final moved = matchScheduleSession(
+      sessions: monday,
+      sectionCode: 'MON-A',
+      date: '2026-10-05',
+      startTime: '13:00',
+      endTime: '15:00',
+      timeMayDiffer: true,
+    );
+    expect(moved?.sessionKey, '101:09-00:2026-10-05');
+    // Without the flag (a học bù card) it still fails closed.
+    expect(
+      matchScheduleSession(
+        sessions: monday,
+        sectionCode: 'MON-A',
+        date: '2026-10-05',
+        startTime: '13:00',
+        endTime: '15:00',
+      ),
+      isNull,
+    );
+    // Two meetings of the section that day: never guess.
+    expect(
+      matchScheduleSession(
+        sessions: [
+          at('MON-D', '07:00', '09:00'),
+          at('MON-D', '13:00', '15:00'),
+        ],
+        sectionCode: 'MON-D',
+        date: '2026-10-05',
+        startTime: '18:00',
+        endTime: '20:00',
+        timeMayDiffer: true,
+      ),
+      isNull,
+    );
+    // The server's no-schedule fallback row (no times) is never a match.
+    expect(
+      matchScheduleSession(
+        sessions: [at('MON-E', '', '')],
+        sectionCode: 'MON-E',
+        date: '2026-10-05',
+        startTime: '13:00',
+        endTime: '15:00',
+        timeMayDiffer: true,
+      ),
+      isNull,
+    );
+    // An exact match always wins over the fallback.
+    expect(
+      matchScheduleSession(
+        sessions: [
+          at('MON-D', '07:00', '09:00'),
+          at('MON-D', '13:00', '15:00'),
+        ],
+        sectionCode: 'MON-D',
+        date: '2026-10-05',
+        startTime: '13:00',
+        endTime: '15:00',
+        timeMayDiffer: true,
+      )?.sessionKey,
+      'MON-D:13:00:2026-10-05',
+    );
+  });
+
   test('unmaterialized EMS row fails closed', () {
     const unmaterialized = EmsSession(
       sectionId: '',

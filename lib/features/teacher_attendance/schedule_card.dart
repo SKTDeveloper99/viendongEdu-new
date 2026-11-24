@@ -89,6 +89,7 @@ class _ScheduleCardState extends State<ScheduleCard> {
         date: widget.date,
         startTime: start,
         endTime: end,
+        timeMayDiffer: teacherBuoiOf(widget.data).kind != BuoiKind.makeup,
       );
       if (session == null) {
         showErrorSnack(

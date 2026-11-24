@@ -2,31 +2,50 @@ import '../../models/ems_attendance_models.dart';
 
 /// Resolves one selected schedule row to exactly one EMS session.
 /// An absent or ambiguous match must never fall back to the generic list.
+///
+/// [timeMayDiffer]: the card is a timetable meeting (not a học bù). Viva may
+/// have moved its time: the schedule then shows the new time
+/// (`COALESCE(lsx.start_override, ses.start_time)`) while `my-sessions`
+/// keeps the timetable's, for the same meeting. Only when no session has the
+/// card's exact time does the section's ONLY session that day match.
+/// Make-up meetings are never in `my-sessions`, so they never take this path.
 EmsSession? matchScheduleSession({
   required Iterable<EmsSession> sessions,
   required String sectionCode,
   required String date,
   required String startTime,
   required String endTime,
+  bool timeMayDiffer = false,
 }) {
   final wantedDate = _sessionDate(date, allowTimestamp: false);
   if (wantedDate.isEmpty) return null;
 
-  final matches = sessions.where(
-    (s) =>
-        s.sectionId.trim().isNotEmpty &&
-        s.sessionKey.trim().isNotEmpty &&
-        s.sectionCode.trim() == sectionCode.trim() &&
-        _sessionDate(s.sessionDate) == wantedDate &&
-        normalizeSchoolTime(s.startTime) == normalizeSchoolTime(startTime) &&
-        normalizeSchoolTime(s.endTime) == normalizeSchoolTime(endTime) &&
-        normalizeSchoolTime(s.startTime).isNotEmpty &&
-        normalizeSchoolTime(s.endTime).isNotEmpty,
-  );
-  final iterator = matches.iterator;
-  if (!iterator.moveNext()) return null;
-  final match = iterator.current;
-  return iterator.moveNext() ? null : match;
+  final sameDay = sessions
+      .where(
+        (s) =>
+            s.sectionId.trim().isNotEmpty &&
+            s.sessionKey.trim().isNotEmpty &&
+            s.sectionCode.trim() == sectionCode.trim() &&
+            _sessionDate(s.sessionDate) == wantedDate,
+      )
+      .toList();
+  final exact = sameDay
+      .where(
+        (s) =>
+            normalizeSchoolTime(s.startTime) ==
+                normalizeSchoolTime(startTime) &&
+            normalizeSchoolTime(s.endTime) == normalizeSchoolTime(endTime) &&
+            normalizeSchoolTime(s.startTime).isNotEmpty &&
+            normalizeSchoolTime(s.endTime).isNotEmpty,
+      )
+      .toList();
+  if (exact.isNotEmpty) return exact.length == 1 ? exact.single : null;
+  // A real timetable meeting only: the server's no-schedule fallback rows
+  // (the teacher's sections, no times) are the generic list, never a match.
+  final timed =
+      sameDay.length == 1 &&
+      normalizeSchoolTime(sameDay.single.startTime).isNotEmpty;
+  return timeMayDiffer && timed ? sameDay.single : null;
 }
 
 /// Normalizes a clock or timestamp to the wall time used by the Vietnam
