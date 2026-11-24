@@ -283,9 +283,16 @@ String newRequestId() {
 /// content is retried after a lost answer (the server answers a repeat with
 /// the first result and rings nobody again, CRM `lib/request-once.js`), a
 /// new id as soon as the content changes, so an edited resend really goes.
+/// Call [sent] after a success: the server answers a repeat for 24 hours,
+/// so the same words posted again later must carry a new id.
 class RequestIds {
   String? _id;
   String? _for;
+
+  void sent() {
+    _id = null;
+    _for = null;
+  }
 
   String forContent(Object? content) {
     final key = jsonEncode(content);

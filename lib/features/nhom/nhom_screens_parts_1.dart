@@ -46,6 +46,7 @@ extension _NhomScreenStatePart1 on _NhomScreenState {
         urgent: false,
         requestId: _postIds.forContent(text),
       );
+      _postIds.sent();
       _postCtrl.clear();
       if (mounted) {
         showSuccessSnack(

@@ -33,6 +33,15 @@ void main() {
     ]);
     expect(b, isNot(a));
     expect(RegExp(r'^[A-Za-z0-9_-]{8,100}$').hasMatch(b), isTrue);
+    // After a success the same words later are a new post, with a new id.
+    ids.sent();
+    expect(
+      ids.forContent([
+        'Họp lúc 10 giờ',
+        {'kind': 'space', 'id': 's1'},
+      ]),
+      isNot(b),
+    );
   });
 
   tearDown(() {
