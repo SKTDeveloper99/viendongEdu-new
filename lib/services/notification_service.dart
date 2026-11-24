@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io' show Platform;
+import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -21,7 +22,10 @@ class NotificationService {
   NotificationService._();
   static final NotificationService instance = NotificationService._();
 
-  final _fcm = FirebaseMessaging.instance;
+  // Lazy: FirebaseMessaging.instance throws when Firebase.initializeApp
+  // failed, and this singleton is touched in main() before runApp — an
+  // eager field there left the app on its launch screen.
+  FirebaseMessaging get _fcm => FirebaseMessaging.instance;
   Future<void> Function(String token)? _emsStudentRegister;
   Future<void> Function(String token)? _emsStudentRevoke;
   Future<void> Function(String token)? _emsTeacherRegister;
@@ -41,6 +45,12 @@ class NotificationService {
   Future<void> get initialMessageReady => _initialMessageReady.future;
 
   Future<void> init() async {
+    if (!_firebaseReady()) {
+      // No Firebase this run (initializeApp failed): no push, nothing waits.
+      if (!_initialMessageReady.isCompleted) _initialMessageReady.complete();
+      if (!_permissionReady.isCompleted) _permissionReady.complete();
+      return;
+    }
     // Đọc initial message TRƯỚC tiên và báo cho splash biết ngay,
     // để splash không phải chờ requestPermission (người dùng có thể để yên hộp thoại)
     try {
@@ -111,6 +121,14 @@ class NotificationService {
   }
 
   RemoteMessage? _pendingInitialMessage;
+
+  static bool _firebaseReady() {
+    try {
+      return Firebase.apps.isNotEmpty;
+    } catch (_) {
+      return false;
+    }
+  }
 
   /// Splash gọi sau khi đã vào home — trả đúng màn hình mà push yêu cầu.
   String? consumePendingInitialMessageRoute() {
