@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -102,19 +103,50 @@ class CellFilesApi {
       EmsApiService.sendMap('DELETE', fileUrl(fileId));
 }
 
-/// Thumbnails downloaded once per screen (by file id).
+/// Thumbnails of a table's photo cells: once per file id on this screen, at
+/// most [parallel] downloads at a time (the table is a DataTable, which
+/// builds every row at once), kept on the phone across openings, and asked
+/// with `?size=thumb` — a server without that option ignores the query and
+/// sends the file, as before.
 class CellThumbs {
+  CellThumbs({this.parallel = 3});
+  final int parallel;
   final _got = <String, Future<File>>{};
+  int _running = 0;
+  final _queue = <Completer<void>>[];
+
   Future<File> of(CellFilesApi api, Map f) {
     final id = '${f['id']}';
     return _got.putIfAbsent(
       id,
-      () => EmsUpload.download(
-        api.fileUrl(id),
-        filename: '${f['name'] ?? 'anh'}',
-        key: 'cell_$id',
+      () => _limited(
+        () => EmsUpload.download(
+          '${api.fileUrl(id)}?size=thumb',
+          filename: '${f['name'] ?? 'anh'}',
+          key: 'cell_thumb_$id',
+          reuse: true,
+        ),
       ),
     );
+  }
+
+  Future<File> _limited(Future<File> Function() job) async {
+    if (_running >= parallel) {
+      final turn = Completer<void>();
+      _queue.add(turn);
+      await turn.future; // a finished download hands its slot over
+    } else {
+      _running++;
+    }
+    try {
+      return await job();
+    } finally {
+      if (_queue.isNotEmpty) {
+        _queue.removeAt(0).complete();
+      } else {
+        _running--;
+      }
+    }
   }
 }
 

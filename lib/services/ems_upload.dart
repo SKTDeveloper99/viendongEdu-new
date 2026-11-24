@@ -98,11 +98,22 @@ abstract final class EmsUpload {
 
   /// `GET path` with the session into `<cache>/vd_files/<key>/<name>` (the
   /// phone's viewer shows the plain file name as its title).
+  ///
+  /// [reuse]: a copy already saved under [key] is returned without asking
+  /// again (thumbnails: a file id's bytes never change; sign-out deletes
+  /// them all, [purgeSavedFiles]).
   static Future<File> download(
     String path, {
     required String filename,
     required String key,
+    bool reuse = false,
   }) async {
+    final saved = File('$filesRoot/$key/${_safeName(filename)}');
+    if (reuse) {
+      try {
+        if (await saved.exists() && await saved.length() > 0) return saved;
+      } catch (_) {}
+    }
     final t = AppSession.instance.emsToken;
     http.Response res;
     try {
@@ -125,13 +136,13 @@ abstract final class EmsUpload {
     if (res.statusCode >= 400) {
       throw _refused(res.statusCode, _json(res.body), t);
     }
-    final dir = Directory('$filesRoot/$key');
-    await dir.create(recursive: true);
-    final safe = filename.replaceAll(RegExp(r'[/\\:\0]'), '_');
-    final f = File('${dir.path}/$safe');
-    await f.writeAsBytes(res.bodyBytes, flush: true);
-    return f;
+    await saved.parent.create(recursive: true);
+    await saved.writeAsBytes(res.bodyBytes, flush: true);
+    return saved;
   }
+
+  static String _safeName(String filename) =>
+      filename.replaceAll(RegExp(r'[/\\:\0]'), '_');
 
   /// Where opened attachments are saved (one folder per attachment id).
   @visibleForTesting
