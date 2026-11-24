@@ -234,6 +234,30 @@ void main() {
     );
   });
 
+  test('a slow download finishes while bytes keep coming', () async {
+    final before = EmsUpload.timeout;
+    EmsUpload.timeout = const Duration(milliseconds: 150);
+    addTearDown(() => EmsUpload.timeout = before);
+    final dir = await Directory.systemTemp.createTemp('slowdl');
+    final root = EmsUpload.filesRoot;
+    EmsUpload.filesRoot = dir.path;
+    addTearDown(() => EmsUpload.filesRoot = root);
+    EmsApiService.client = MockClient.streaming((req, _) async {
+      // Five chunks 60 ms apart: 300 ms in all, never a 150 ms pause.
+      Stream<List<int>> slow() async* {
+        for (var i = 0; i < 5; i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 60));
+          yield [i];
+        }
+      }
+
+      return http.StreamedResponse(slow(), 200);
+    });
+    final f = await EmsUpload.download('/v1/x/9', filename: 'a.pdf', key: '9');
+    expect(f.readAsBytesSync(), [0, 1, 2, 3, 4]);
+    await dir.delete(recursive: true);
+  });
+
   test('a big upload gets time in proportion to its size', () {
     expect(EmsUpload.uploadLimit(0), EmsUpload.timeout);
     expect(

@@ -106,14 +106,19 @@ abstract final class EmsUpload {
     final t = AppSession.instance.emsToken;
     http.Response res;
     try {
-      res = await EmsApiService.client
-          .get(
-            Uri.parse('${EmsApiService.baseUrl}$path'),
-            headers: {
-              if (t != null && t.isNotEmpty) 'Authorization': 'Bearer $t',
-            },
-          )
-          .timeout(timeout);
+      // [timeout] for the answer, then for each pause between chunks, not
+      // for the whole file: a 20 MB PDF on a slow link (minutes) can finish.
+      final req = http.Request(
+        'GET',
+        Uri.parse('${EmsApiService.baseUrl}$path'),
+      );
+      if (t != null && t.isNotEmpty) req.headers['Authorization'] = 'Bearer $t';
+      final streamed = await EmsApiService.client.send(req).timeout(timeout);
+      res = http.Response.bytes(
+        await http.ByteStream(streamed.stream.timeout(timeout)).toBytes(),
+        streamed.statusCode,
+        headers: streamed.headers,
+      );
     } catch (_) {
       throw EmsException('Không tải được tệp. Kiểm tra mạng rồi thử lại.');
     }
