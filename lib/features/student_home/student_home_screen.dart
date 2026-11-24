@@ -11,6 +11,7 @@ import 'widgets/profile_tab.dart';
 import 'widgets/qr_tab.dart';
 import '../../theme/vd_motion.dart';
 import '../../theme/vd_tokens.dart';
+import '../../services/resume_gate.dart';
 
 /// Student home ("Trang chủ") with three tabs: dashboard, QR and profile.
 /// Layout, navigation and dialogs only; state lives in
@@ -30,6 +31,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   int _currentIndex = 0;
   bool _scheduleExpanded = true;
   bool _authHandled = false;
+  final _resume = ResumeGate();
 
   @override
   void initState() {
@@ -53,7 +55,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _vm.refresh();
+    if (_resume.shouldRefresh(state)) _vm.refresh();
   }
 
   // A 401 clears the session and returns to the login screen; a pending

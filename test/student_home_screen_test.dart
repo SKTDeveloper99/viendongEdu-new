@@ -424,6 +424,8 @@ void main() {
 
       // App resume reloads the board again but never pushes the prompt twice.
       final beforeResume = hits['/api/v1/student/board']!;
+      // A real return from the background (paused first; ResumeGate).
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await tester.pumpAndSettle();
       expect(hits['/api/v1/student/board']!, greaterThan(beforeResume));

@@ -13,6 +13,7 @@ import '../../data/teaching_report_repository.dart';
 import '../../services/app_session.dart';
 import '../../services/crm_session_guard.dart';
 import '../../services/ems_api_service.dart';
+import '../../services/resume_gate.dart';
 import '../../theme/vd_motion.dart';
 import '../../theme/vd_tokens.dart';
 import '../bell/bell_screen.dart';
@@ -81,6 +82,7 @@ class _WorkHomeScreenState extends State<WorkHomeScreen>
 
   bool _authHandled = false;
   bool _signingOut = false;
+  final _resume = ResumeGate();
 
   @override
   void initState() {
@@ -99,7 +101,7 @@ class _WorkHomeScreenState extends State<WorkHomeScreen>
   // again, as the old teacher home did (review 2026-11-17).
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state != AppLifecycleState.resumed || !mounted) return;
+    if (!_resume.shouldRefresh(state) || !mounted) return;
     _refresh();
     _vm?.loadOverview();
   }
