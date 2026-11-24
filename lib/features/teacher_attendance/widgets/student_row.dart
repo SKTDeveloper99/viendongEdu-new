@@ -88,27 +88,36 @@ class StudentRow extends StatelessWidget {
         style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
       ),
       const SizedBox(height: 2),
-      Row(
+      // Wrap: with a larger text size on a 360 dp phone the gate scan did
+      // not fit beside the MSSV and was drawn under the Có pill.
+      Wrap(
+        spacing: 8,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           Text(
             s.mssv,
             style: TextStyle(fontSize: 11, color: context.vd.inkMuted),
           ),
-          if (s.scanned) ...[
-            const SizedBox(width: 8),
-            Icon(
-              Icons.sensor_door_outlined,
-              size: 13,
-              color: context.vd.success,
+          if (s.scanned)
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.sensor_door_outlined,
+                  size: 13,
+                  color: context.vd.success,
+                ),
+                const SizedBox(width: 2),
+                Flexible(
+                  child: Text(
+                    s.scannedAt == null
+                        ? 'đã quẹt cổng'
+                        : 'quẹt ${schoolHhmm(s.scannedAt!)}',
+                    style: TextStyle(fontSize: 11, color: context.vd.success),
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(width: 2),
-            Text(
-              s.scannedAt == null
-                  ? 'đã quẹt cổng'
-                  : 'quẹt ${schoolHhmm(s.scannedAt!)}',
-              style: TextStyle(fontSize: 11, color: context.vd.success),
-            ),
-          ],
         ],
       ),
       if (mark == null)
