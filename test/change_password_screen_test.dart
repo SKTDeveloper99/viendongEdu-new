@@ -43,9 +43,26 @@ void main() {
         ..mustChangePassword = true;
 
       String? calledPath;
+      Map<String, dynamic>? login;
       EmsApiService.client = MockClient((req) async {
-        calledPath = req.url.path;
         final body = jsonDecode(req.body) as Map<String, dynamic>;
+        if (req.url.path.endsWith('/auth/student/login')) {
+          // The change ended the old token: sign in again, new password.
+          login = body;
+          return http.Response(
+            jsonEncode({
+              'token': 'crm-token-new',
+              'student': {
+                'mssv': 'TEST2600001',
+                'full_name': 'Học Viên Thử',
+                'must_change_password': false,
+              },
+            }),
+            200,
+            headers: {'content-type': 'application/json'},
+          );
+        }
+        calledPath = req.url.path;
         expect(body['current_password'], 'oldpass');
         expect(body['new_password'], 'newpass123');
         return http.Response(
@@ -64,6 +81,8 @@ void main() {
       await fillAndSubmit(tester);
 
       expect(calledPath, '/api/student/me/password');
+      expect(login, {'mssv': 'TEST2600001', 'password': 'newpass123'});
+      expect(AppSession.instance.emsToken, 'crm-token-new');
       expect(find.byKey(const Key('home')), findsOneWidget);
       expect(AppSession.instance.mustChangePassword, isFalse);
     },

@@ -78,6 +78,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
           currentPassword: current,
           newPassword: next,
         );
+        await _signInAgainAsStudent(next);
       }
       AppSession.instance.mustChangePassword = false;
       await AppSession.instance.persist();
@@ -97,6 +98,21 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     } finally {
       if (mounted) setState(() => _loading = false);
     }
+  }
+
+  /// A student password change ends every older student token (CRM
+  /// `lib/student-session-registry.js`) and the old one still carries
+  /// must_change_password, so the next request signed the student out right
+  /// after "Đổi mật khẩu thành công". Sign in again with the new password,
+  /// as the server expects; if that fails the next request asks to sign in.
+  Future<void> _signInAgainAsStudent(String password) async {
+    final mssv = AppSession.instance.mssv;
+    if (mssv == null || mssv.isEmpty) return;
+    try {
+      AppSession.instance.applyIdentity(
+        await AuthApi.studentLogin(mssv, password),
+      );
+    } catch (_) {}
   }
 
   /// Leaves the forced change by signing out; the server still asks for a
