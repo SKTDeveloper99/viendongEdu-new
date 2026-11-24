@@ -169,10 +169,11 @@ class QuestionTarget {
     type: j['target_type']?.toString() ?? '',
     label: j['label']?.toString() ?? '',
     available: j['available'] != false,
-    teachers: (j['teachers'] as List? ?? const [])
-        .whereType<Map<String, dynamic>>()
-        .map(QuestionTeacher.fromJson)
-        .toList(),
+    teachers: QuestionTeacher.oncePerTeacher(
+      (j['teachers'] as List? ?? const [])
+          .whereType<Map<String, dynamic>>()
+          .map(QuestionTeacher.fromJson),
+    ),
   );
 }
 
@@ -186,6 +187,31 @@ class QuestionTeacher {
     j['name']?.toString() ?? '',
     j['subject_name']?.toString(),
   );
+
+  /// The server lists a teacher once per subject (SELECT DISTINCT t.id,
+  /// t.name, sub.subject_name), so a teacher of two subjects came twice with
+  /// the same id: two picker rows, and the picker's one-item-per-value
+  /// assertion. One row per teacher, subjects joined.
+  static List<QuestionTeacher> oncePerTeacher(Iterable<QuestionTeacher> all) {
+    final byId = <String, QuestionTeacher>{};
+    for (final t in all) {
+      final had = byId[t.id];
+      if (had == null) {
+        byId[t.id] = t;
+        continue;
+      }
+      final subjects = {
+        ...?had.subject?.split(', '),
+        if (t.subject != null) t.subject!,
+      };
+      byId[t.id] = QuestionTeacher(
+        t.id,
+        had.name,
+        subjects.isEmpty ? null : subjects.join(', '),
+      );
+    }
+    return byId.values.toList();
+  }
 }
 
 class QuestionDetail {
