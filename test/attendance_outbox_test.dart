@@ -30,6 +30,7 @@ class _Repo implements TeacherAttendanceRepository {
   int sends = 0;
   Object? nextError;
   bool rosterDown = false;
+  EmsException? rosterError;
 
   @override
   Future<List<EmsSession>> mySessions({String? date}) async => const [];
@@ -37,6 +38,7 @@ class _Repo implements TeacherAttendanceRepository {
   @override
   Future<EmsRoster> roster(EmsSession s) async {
     if (rosterDown) throw EmsException('offline');
+    if (rosterError != null) throw rosterError!;
     return EmsRoster(sessionKey: 'k1', students: server);
   }
 
@@ -229,6 +231,30 @@ void main() {
       );
       expect(s.draftKey, 'sec-9:07:30:2026-11-24');
       expect(RosterViewModel(repo, s).draftKey, s.draftKey);
+    });
+
+    test('roster refused (403): held with the reason, not retried', () async {
+      _queue(repo);
+      repo.rosterError = EmsException(
+        'Lớp này không thuộc phân công của bạn',
+        statusCode: 403,
+      );
+      await box.drain();
+      await box.drain();
+      expect(repo.sends, 0);
+      expect(repo.drafts['k1']?.queued, isFalse);
+      expect(repo.drafts['k1']?.marks, {_a: 'present', _b: 'absent'});
+      expect(box.refused.value, {
+        'k1': 'Lớp này không thuộc phân công của bạn',
+      });
+    });
+
+    test('roster unreachable (5xx/offline) stays queued silently', () async {
+      _queue(repo);
+      repo.rosterError = EmsException('Máy chủ bận', statusCode: 503);
+      await box.drain();
+      expect(repo.drafts['k1']?.queued, isTrue);
+      expect(box.refused.value, isEmpty);
     });
 
     test('a network failure is not a refusal', () async {

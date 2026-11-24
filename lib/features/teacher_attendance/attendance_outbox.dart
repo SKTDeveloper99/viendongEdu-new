@@ -172,6 +172,21 @@ class AttendanceOutbox with WidgetsBindingObserver {
     final EmsRoster roster;
     try {
       roster = await repository.roster(session);
+    } on EmsException catch (e) {
+      // The server refuses the class itself (403 not your class, 404 gone,
+      // 422): retrying every 30 s only repeats the refusal in silence. Hold
+      // the draft as it is and say why, like a refused send.
+      if (!isClientRefusal(e) || gen != _generation) return false;
+      await repository.saveDraft(
+        key,
+        draft.marks,
+        draft.notes,
+        queued: false,
+        students: draft.students,
+        session: session,
+      );
+      await _setRefused(key, e.message);
+      return true;
     } catch (_) {
       return false; // offline / server down: stay queued
     }
