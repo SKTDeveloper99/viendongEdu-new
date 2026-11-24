@@ -132,6 +132,10 @@ class RegistrationOfferingCard extends StatelessWidget {
   final bool canRegister;
   final bool allSections;
   final VoidCallback onToggle;
+
+  /// The student is already in this class on the official roster (an IMS
+  /// result whose lmh_id is this offering): nothing to register.
+  final bool placed;
   const RegistrationOfferingCard({
     super.key,
     required this.mon,
@@ -140,6 +144,7 @@ class RegistrationOfferingCard extends StatelessWidget {
     required this.canRegister,
     required this.allSections,
     required this.onToggle,
+    this.placed = false,
   });
 
   @override
@@ -260,7 +265,8 @@ class RegistrationOfferingCard extends StatelessWidget {
                       ),
                     )
                   : ElevatedButton(
-                      onPressed: (canRegister && !(full && !isRegistered))
+                      onPressed:
+                          (canRegister && !placed && !(full && !isRegistered))
                           ? () => onToggle()
                           : null,
                       style: ElevatedButton.styleFrom(
@@ -277,7 +283,9 @@ class RegistrationOfferingCard extends StatelessWidget {
                         disabledBackgroundColor: context.vd.hairline,
                       ),
                       child: Text(
-                        isRegistered
+                        placed
+                            ? 'Đã xếp lớp'
+                            : isRegistered
                             ? 'Hủy đăng ký'
                             : full
                             ? 'Lớp đã đầy'

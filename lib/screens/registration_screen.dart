@@ -469,6 +469,9 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
               child: RegistrationOfferingCard(
                 mon: o,
                 isRegistered: _isEmsRegistered(o.offeringId),
+                placed: _results.any(
+                  (r) => !r.isEmsRequest && r.lmhId == o.offeringId,
+                ),
                 isProcessing: _processing.contains(o.offeringId),
                 canRegister: _selectedPeriod?.isOpen ?? false,
                 allSections: _allSections,
