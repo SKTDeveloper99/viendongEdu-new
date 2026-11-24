@@ -184,7 +184,9 @@ extension _PieceScreenStatePart3 on _PieceScreenState {
                   filled: true,
                 ),
               // Overlord slice: pass part of this piece to others, from here.
-              if (canAct)
+              // The server allows it only in the Triển khai trial
+              // (week-calendar-service.js assertTrial): no dead button.
+              if (canAct && AppSession.instance.trienKhai)
                 OutlinedButton.icon(
                   onPressed: _delegate,
                   icon: const Icon(Icons.call_split, size: 18),
