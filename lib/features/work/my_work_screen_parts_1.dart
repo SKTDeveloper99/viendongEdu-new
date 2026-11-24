@@ -32,14 +32,6 @@ extension _MyWorkScreenStatePart1 on _MyWorkScreenState {
     }
   }
 
-  /// Hand-ins from the home's queue that the given list does not hold.
-  List<Map<String, dynamic>> get _extraReviews {
-    final known = {for (final t in _toReview) '${t['id']}'};
-    return _reviewQueue
-        .where((q) => !known.contains('${q['task_id']}'))
-        .toList();
-  }
-
   Future<void> _loadReceived() async {
     try {
       final r = await WorkApi.received();
@@ -184,8 +176,14 @@ extension _MyWorkScreenStatePart1 on _MyWorkScreenState {
   }
 
   Widget _reviewTab() {
-    if (_givenError != null) return _error(_givenError!, _loadGiven);
-    if (_given == null) return const Center(child: CircularProgressIndicator());
+    // ?created_by=me is 403 for non-admin assigners: show the home's queue.
+    final queueOnly = _givenError != null && _reviewQueue.isNotEmpty;
+    if (!queueOnly && _givenError != null) {
+      return _error(_givenError!, _loadGiven);
+    }
+    if (!queueOnly && _given == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
     final list = _toReview;
     final extra = _extraReviews;
     return RefreshIndicator(

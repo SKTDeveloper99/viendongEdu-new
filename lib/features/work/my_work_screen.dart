@@ -36,6 +36,14 @@ class _MyWorkScreenState extends State<MyWorkScreen> {
   /// `?created_by=me` (the server lists undated pieces last), are still here.
   List<Map<String, dynamic>> _reviewQueue = const [];
 
+  /// Hand-ins from the home's queue that the given list does not hold.
+  List<Map<String, dynamic>> get _extraReviews {
+    final known = {for (final t in _toReview) '${t['id']}'};
+    return _reviewQueue
+        .where((q) => !known.contains('${q['task_id']}'))
+        .toList();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -54,7 +62,7 @@ class _MyWorkScreenState extends State<MyWorkScreen> {
       if (_gives)
         Tab(
           text:
-              'Chờ duyệt${_given == null ? '' : ' (${_toReview.fold<int>(0, (s, t) => s + _waiting(t)) + _extraReviews.length})'}',
+              'Chờ duyệt${_given == null && _reviewQueue.isEmpty ? '' : ' (${_toReview.fold<int>(0, (s, t) => s + _waiting(t)) + _extraReviews.length})'}',
         ),
       if (_gives)
         Tab(
