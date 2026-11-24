@@ -29,7 +29,7 @@ void main() {
   });
   tearDown(() => EmsApiService.client = http.Client());
 
-  testWidgets('already placed in the class: no Đăng ký button', (t) async {
+  void serve(List<Map<String, dynamic>> results) {
     EmsApiService.client = MockClient((req) async {
       final p = req.url.path;
       if (p.endsWith('/registration/periods')) {
@@ -62,21 +62,22 @@ void main() {
         });
       }
       if (p.endsWith('/registration/results')) {
-        return _ok({
-          'semester_code': '261',
-          'results': [
-            {
-              'lmh_id': '169',
-              'class_code': '06THC-TEST',
-              'subject_name': 'Môn thử nghiệm',
-              'status': '1',
-              'source': 'ims_roster',
-            },
-          ],
-        });
+        return _ok({'semester_code': '261', 'results': results});
       }
       return http.Response('{}', 404);
     });
+  }
+
+  testWidgets('already placed in the class: no Đăng ký button', (t) async {
+    serve([
+      {
+        'lmh_id': '169',
+        'class_code': '06THC-TEST',
+        'subject_name': 'Môn thử nghiệm',
+        'status': '1',
+        'source': 'ims_roster',
+      },
+    ]);
     await t.pumpWidget(const MaterialApp(home: RegistrationScreen()));
     await t.pumpAndSettle();
     expect(find.text('Đăng ký'), findsNothing);
@@ -85,5 +86,24 @@ void main() {
       find.widgetWithText(ElevatedButton, 'Đã xếp lớp'),
     );
     expect(b.onPressed, isNull);
+  });
+
+  testWidgets('a recorded request names its class from the offering', (
+    t,
+  ) async {
+    // EMS request rows carry only the subject name (no class_code).
+    serve([
+      {
+        'id': 'req-1',
+        'offering_id': '169',
+        'subject_name': 'Môn thử nghiệm',
+        'status': 'pending',
+        'source': 'ems_request',
+        'synced_to_ims': false,
+      },
+    ]);
+    await t.pumpWidget(const MaterialApp(home: RegistrationScreen()));
+    await t.pumpAndSettle();
+    expect(find.text('06THC-TEST'), findsOneWidget);
   });
 }

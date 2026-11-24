@@ -58,7 +58,15 @@ class RegistrationPeriodCard extends StatelessWidget {
 
 class RegistrationResultCard extends StatelessWidget {
   final CrmRegistrationResult result;
-  const RegistrationResultCard({super.key, required this.result});
+
+  /// The class code of the offering this request is for, when the result
+  /// row has none (EMS request rows carry only the subject name).
+  final String? offeringClassCode;
+  const RegistrationResultCard({
+    super.key,
+    required this.result,
+    this.offeringClassCode,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -87,7 +95,7 @@ class RegistrationResultCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  result.classCode ?? '–',
+                  result.classCode ?? offeringClassCode ?? '–',
                   style: TextStyle(fontSize: 11, color: context.vd.inkFaint),
                 ),
                 if (isEms && !result.syncedToIms) ...[

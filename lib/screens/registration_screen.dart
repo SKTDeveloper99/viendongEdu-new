@@ -400,7 +400,15 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
             style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
           ),
           const SizedBox(height: 8),
-          ..._results.map((r) => RegistrationResultCard(result: r)),
+          ..._results.map(
+            (r) => RegistrationResultCard(
+              result: r,
+              offeringClassCode: offerings
+                  .where((o) => o.offeringId == r.offeringId)
+                  .firstOrNull
+                  ?.classCode,
+            ),
+          ),
           const SizedBox(height: 16),
         ],
 
