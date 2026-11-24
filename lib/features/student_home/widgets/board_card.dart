@@ -57,12 +57,18 @@ class BoardCard extends StatelessWidget {
                     children: [
                       Row(
                         children: [
-                          Text(
-                            'Thông tin mới từ nhà trường',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              color: context.vd.primary,
+                          // Flexible: on a 360 dp phone the label and the
+                          // unread badge did not fit (badge cut off).
+                          Flexible(
+                            child: Text(
+                              'Thông tin mới từ nhà trường',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: context.vd.primary,
+                              ),
                             ),
                           ),
                           if (vm.boardUnread > 0) ...[
