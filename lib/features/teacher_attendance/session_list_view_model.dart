@@ -38,7 +38,7 @@ class SessionListViewModel extends ChangeNotifier {
     } on EmsException catch (e) {
       if (_disposed) return;
       _sessions = const [];
-      _error = 'Không có kết nối. Kiểm tra mạng và thử lại. ${e.message}';
+      _error = e.message;
       _loading = false;
       _notify();
     }

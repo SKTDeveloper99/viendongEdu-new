@@ -118,7 +118,7 @@ class RosterViewModel extends ChangeNotifier {
         return;
       }
       _students = const [];
-      _error = 'Không có kết nối. Kiểm tra mạng và thử lại. ${e.message}';
+      _error = e.message;
       _loading = false;
       _notify();
       return;
@@ -179,7 +179,7 @@ class RosterViewModel extends ChangeNotifier {
     } on EmsException catch (e) {
       if (_disposed) return;
       _students = const [];
-      _error = 'Không có kết nối. Kiểm tra mạng và thử lại. ${e.message}';
+      _error = e.message;
       _loading = false;
       _notify();
     }

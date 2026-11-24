@@ -125,11 +125,16 @@ class _ScheduleCardState extends State<ScheduleCard> {
     final end = endRaw.length >= 16 ? endRaw.substring(11, 16) : '';
     final buoi = _buoiInfo(context, d['buoi']?.toString());
     final baonghiyn = d['baonghiyn'];
-    final daBaoNghi = (baonghiyn != null && baonghiyn != false && baonghiyn != 0) || buoiState.isCancelled;
+    final daBaoNghi =
+        (baonghiyn != null && baonghiyn != false && baonghiyn != 0) ||
+        buoiState.isCancelled;
     final kindBadge = switch (buoiState.kind) {
       BuoiKind.makeup => ('Học bù', context.vd.success),
       BuoiKind.standIn => ('Dạy thay', context.vd.warning),
-      BuoiKind.coveredBy => ('GV khác dạy${buoiState.note != null ? ': ${buoiState.note}' : ''}', context.vd.info),
+      BuoiKind.coveredBy => (
+        'GV khác dạy${buoiState.note != null ? ': ${buoiState.note}' : ''}',
+        context.vd.info,
+      ),
       _ => null,
     };
 
@@ -238,7 +243,8 @@ class _ScheduleCardState extends State<ScheduleCard> {
                                   vertical: 3,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: (kindBadge?.$2 ?? buoi.color).withValues(alpha: 0.12),
+                                  color: (kindBadge?.$2 ?? buoi.color)
+                                      .withValues(alpha: 0.12),
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: Text(

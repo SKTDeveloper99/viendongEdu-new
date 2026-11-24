@@ -65,8 +65,7 @@ class _TeacherMyDayScreenState extends State<TeacherMyDayScreen> {
       if (!mounted) return;
       setState(() {
         _sessions = const [];
-        _sessionsError =
-            'Không có kết nối. Kiểm tra mạng và thử lại. ${e.message}';
+        _sessionsError = e.message;
       });
     } catch (_) {
       if (!mounted) return;
@@ -89,8 +88,7 @@ class _TeacherMyDayScreenState extends State<TeacherMyDayScreen> {
       if (!mounted) return;
       setState(() {
         _cases = const [];
-        _casesError =
-            'Không có kết nối. Kiểm tra mạng và thử lại. ${e.message}';
+        _casesError = e.message;
       });
     } catch (_) {
       if (!mounted) return;
@@ -468,8 +466,14 @@ class _DaySummary extends StatelessWidget {
           Row(
             children: [
               TeacherDaySummaryNumber(value: '$sessions', label: 'buổi dạy'),
-              TeacherDaySummaryNumber(value: '$unmarked', label: 'chưa điểm danh'),
-              TeacherDaySummaryNumber(value: '$cases', label: 'ca cần phản hồi'),
+              TeacherDaySummaryNumber(
+                value: '$unmarked',
+                label: 'chưa điểm danh',
+              ),
+              TeacherDaySummaryNumber(
+                value: '$cases',
+                label: 'ca cần phản hồi',
+              ),
               TeacherDaySummaryNumber(value: '$overdue', label: 'quá hạn'),
             ],
           ),

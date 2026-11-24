@@ -136,6 +136,11 @@ class _Ui {
   );
 }
 
+/// What the transport throws without a connection (ems_api_service.dart).
+final _offline = EmsException(
+  'Không có kết nối Internet hoặc máy chủ không phản hồi. Vui lòng thử lại.',
+);
+
 void main() {
   test(
     'invariant 1: draft is read before the roster, then persisted',
@@ -171,16 +176,15 @@ void main() {
   test(
     'offline open uses matching draft students, marks and saved time',
     () async {
-      final repo =
-          _FakeRepo(rosters: const [], rosterError: EmsException('offline'))
-            ..draft = EmsAttendanceDraft(
-              marks: const {_a: 'present'},
-              notes: const {_a: 'từ bản nháp'},
-              queued: false,
-              students: [_s(_a), _s(_b)],
-              session: _session,
-              savedAt: DateTime(2026, 9, 8, 7, 5),
-            );
+      final repo = _FakeRepo(rosters: const [], rosterError: _offline)
+        ..draft = EmsAttendanceDraft(
+          marks: const {_a: 'present'},
+          notes: const {_a: 'từ bản nháp'},
+          queued: false,
+          students: [_s(_a), _s(_b)],
+          session: _session,
+          savedAt: DateTime(2026, 9, 8, 7, 5),
+        );
       final vm = RosterViewModel(repo, _session);
 
       await vm.load();
@@ -199,10 +203,7 @@ void main() {
   test(
     'offline without a usable draft keeps the current error state',
     () async {
-      final repo = _FakeRepo(
-        rosters: const [],
-        rosterError: EmsException('offline'),
-      );
+      final repo = _FakeRepo(rosters: const [], rosterError: _offline);
       final vm = RosterViewModel(repo, _session);
 
       await vm.load();
@@ -237,24 +238,25 @@ void main() {
       expect(vm.students, isEmpty);
       expect(vm.offlineBanner, isNull);
       expect(vm.error, contains('một buổi học khác'));
+      // A mismatch is not a lost connection (it used to say so first).
+      expect(vm.error, isNot(contains('Không có kết nối')));
     },
   );
 
   test('offline draft for a different session is never rendered', () async {
-    final repo =
-        _FakeRepo(rosters: const [], rosterError: EmsException('offline'))
-          ..draft = EmsAttendanceDraft(
-            marks: const {_a: 'present'},
-            notes: const {},
-            queued: false,
-            students: [_s(_a)],
-            session: const EmsSession(
-              sectionId: 'other',
-              sectionCode: 'OTHER',
-              sessionDate: '2026-09-08',
-              sessionKey: 'other-key',
-            ),
-          );
+    final repo = _FakeRepo(rosters: const [], rosterError: _offline)
+      ..draft = EmsAttendanceDraft(
+        marks: const {_a: 'present'},
+        notes: const {},
+        queued: false,
+        students: [_s(_a)],
+        session: const EmsSession(
+          sectionId: 'other',
+          sectionCode: 'OTHER',
+          sessionDate: '2026-09-08',
+          sessionKey: 'other-key',
+        ),
+      );
     final vm = RosterViewModel(repo, _session);
 
     await vm.load();
