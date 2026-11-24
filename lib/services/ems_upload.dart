@@ -137,8 +137,11 @@ abstract final class EmsUpload {
       throw _refused(res.statusCode, _json(res.body), t);
     }
     await saved.parent.create(recursive: true);
-    await saved.writeAsBytes(res.bodyBytes, flush: true);
-    return saved;
+    // Write aside, then rename: a kill mid-write never leaves a short file
+    // that [reuse] would take for the whole thumbnail.
+    final part = File('${saved.path}.part');
+    await part.writeAsBytes(res.bodyBytes, flush: true);
+    return part.rename(saved.path);
   }
 
   static String _safeName(String filename) =>
