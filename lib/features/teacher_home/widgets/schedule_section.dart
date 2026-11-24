@@ -68,38 +68,45 @@ class ScheduleSection extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 16, 8, 8),
           child: Row(
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.calendar_today,
-                        size: 16,
-                        color: context.vd.primary,
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        title,
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.bold,
+              // Expanded: at 320 pt or a large text size the title ran under
+              // the Thu gọn / Mở rộng button.
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.calendar_today,
+                          size: 16,
+                          color: context.vd.primary,
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    other ? '${d.year}' : dateLabel,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: context.vd.inkMuted,
-                      fontWeight: FontWeight.w500,
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 2),
+                    Text(
+                      other ? '${d.year}' : dateLabel,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: context.vd.inkMuted,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              const Spacer(),
               const SizedBox(width: 8),
               GestureDetector(
                 onTap: () => onToggle(),
