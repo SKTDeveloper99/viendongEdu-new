@@ -16,9 +16,9 @@ import '../theme/vd_tokens.dart';
 import '../components/student_schedule_header.dart';
 import '../components/student_schedule_card.dart';
 import '../components/unscheduled_subjects.dart';
+import '../core/school_calendar.dart';
 
-String _fmtDate(DateTime d) =>
-    '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+String _fmtDate(DateTime d) => SchoolCalendar.isoDate(d);
 
 /// `dd/MM`, the screen's one date style (`dd/MM/yyyy` with the year).
 String _ddMM(DateTime d) =>
@@ -37,7 +37,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
   late DateTime _currentMonday;
   late DateTime _selectedDate;
 
-  DateTime _now() => widget.now?.call() ?? DateTime.now();
+  DateTime _now() => widget.now?.call() ?? SchoolCalendar().now;
 
   // Load all schedule slots once; cache the occurrences by calendar day.
   List<CrmScheduleItem>? _fullSchedule;

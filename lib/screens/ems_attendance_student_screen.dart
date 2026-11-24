@@ -19,6 +19,7 @@ import '../services/ems_api_service.dart';
 import '../services/crm_session_guard.dart';
 import '../data/api/attendance_api.dart';
 import '../theme/vd_tokens.dart';
+import '../core/school_calendar.dart';
 
 class EmsAttendanceStudentScreen extends StatefulWidget {
   /// Test clock; production uses the phone clock.
@@ -75,7 +76,7 @@ class _EmsAttendanceStudentScreenState
 
   int get _present => _marks.where((m) => m.status == 'present').length;
   int get _absent => _marks.where((m) => m.status == 'absent').length;
-  DateTime _now() => widget.now?.call() ?? DateTime.now();
+  DateTime _now() => widget.now?.call() ?? SchoolCalendar().now;
 
   UnmarkedSession? _unmarked(EmsStudentMark m) {
     if (const {'present', 'late', 'absent', 'excused'}.contains(m.status)) {

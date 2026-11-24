@@ -5,6 +5,7 @@ import '../../services/crm_session_guard.dart';
 import '../../services/ems_api_service.dart';
 import '../../theme/vd_tokens.dart';
 import 'exam_roster_screen.dart';
+import '../../core/school_calendar.dart';
 
 String ddMMyyyy(DateTime d) =>
     '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
@@ -28,7 +29,7 @@ class _ExamListScreenState extends State<ExamListScreen> {
   List<UpcomingExamClass>? _items;
   String? _error;
 
-  DateTime get _today => widget.now?.call() ?? DateTime.now();
+  DateTime get _today => widget.now?.call() ?? SchoolCalendar().now;
 
   @override
   void initState() {

@@ -1,3 +1,5 @@
+import 'school_calendar.dart';
+
 /// One place that decides which semester a screen opens on, so no screen
 /// trusts the order of the server's list (it may contain future semesters).
 ///
@@ -22,7 +24,7 @@ T? pickDefaultSemester<T>(
     }
   }
   if (startOf != null) {
-    final now = today ?? DateTime.now();
+    final now = today ?? SchoolCalendar().now; // Vietnam date
     final day = DateTime(now.year, now.month, now.day);
     T? best;
     DateTime? bestStart;
