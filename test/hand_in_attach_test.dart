@@ -192,6 +192,20 @@ void main() {
     );
   });
 
+  test('a machine code or a 5xx is never shown as the refusal', () {
+    expect(
+      EmsUpload.refusal('stream_failed', 500),
+      'Không gửi được tệp (500).',
+    );
+    expect(EmsUpload.refusal('forbidden', 403), 'Không gửi được tệp (403).');
+    expect(
+      EmsUpload.refusal('Lỗi thử nghiệm.', 503),
+      'Không gửi được tệp (503).',
+    );
+    expect(EmsUpload.refusal(null, 400), 'Không gửi được tệp (400).');
+    expect(EmsUpload.refusal('Không có quyền.', 403), 'Không có quyền.');
+  });
+
   test('picked photos get friendly names', () {
     expect(
       photoNames([

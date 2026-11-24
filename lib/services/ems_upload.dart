@@ -167,16 +167,20 @@ abstract final class EmsUpload {
   }
 
   /// The server's refusal in plain words (codes from lib/tasks/uploads.js;
-  /// its own Vietnamese messages pass through unchanged).
+  /// its own Vietnamese messages pass through unchanged). Any other machine
+  /// code (`stream_failed`, `forbidden`, …) or a 5xx is never shown as is.
   static String refusal(Object? error, int status) =>
       switch ('${error ?? ''}') {
         'file_too_large' => 'Tệp quá lớn (tối đa 25 MB mỗi tệp).',
         'unsupported_type' => 'Máy chủ không nhận loại tệp này.',
         'too_many_files' => 'Quá nhiều tệp cho việc này.',
         'file_missing' => 'Tệp không còn trên máy chủ.',
-        'upload_failed' || '' => 'Không gửi được tệp ($status).',
-        final m => m,
+        final m when status < 500 && _plainVietnamese(m) => m,
+        _ => 'Không gửi được tệp ($status).',
       };
+
+  static bool _plainVietnamese(String m) =>
+      RegExp(r'[À-ỹĐđ]').hasMatch(m) && !RegExp(r'[<>\r\n]').hasMatch(m);
 }
 
 /// A request that sends [inner]'s body in 64 KB slices and reports each one
