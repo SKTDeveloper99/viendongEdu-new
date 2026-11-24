@@ -32,7 +32,9 @@ class AppUpdateGate {
   /// Trả về true nếu được phép chạy tiếp. Khi bị chặn, hàm này hiện hộp thoại
   /// không đóng được và không bao giờ trả về.
   static Future<bool> check(BuildContext context) async {
-    final body = await minimumVersion();
+    final early = _early;
+    _early = null;
+    final body = await (early ?? minimumVersion());
     if (body == null) return true;
 
     final min = body['min_version']?.toString() ?? '';
@@ -67,9 +69,9 @@ class AppUpdateGate {
           actions: [
             FilledButton(
               onPressed: () => launchUrl(
-                      Uri.parse(url),
-                      mode: LaunchMode.externalApplication,
-                    ),
+                Uri.parse(url),
+                mode: LaunchMode.externalApplication,
+              ),
               child: const Text('Cập nhật ngay'),
             ),
           ],
@@ -96,6 +98,13 @@ class AppUpdateGate {
     if (RegExp(r'/id0+$').hasMatch(uri.path)) return downloadPage;
     return url;
   }
+
+  static Future<Map<String, dynamic>?>? _early;
+
+  /// Called first thing in main(): the request overlaps Firebase, Remote
+  /// Config and theme start-up instead of starting after the first frame.
+  /// [check] uses it once; a later check asks again.
+  static void prefetch() => _early ??= minimumVersion();
 
   /// Optional startup metadata: a bounded, fail-open read using the same
   /// injectable client as other app traffic (no authentication or retries).

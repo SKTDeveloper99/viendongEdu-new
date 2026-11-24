@@ -1,6 +1,8 @@
 import 'dart:async';
 
+import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:http/testing.dart';
 import 'package:viendongedu2_flutter/services/ems_api_service.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -39,6 +41,36 @@ void main() {
       expect(await AppUpdateGate.minimumVersion(), isNull);
     });
   }
+
+  testWidgets('the start-up prefetch is the one request check uses', (t) async {
+    var asked = 0;
+    EmsApiService.client = MockClient((_) async {
+      asked++;
+      return http.Response('{"min_version":"6.0.4"}', 200);
+    });
+    PackageInfo.setMockInitialValues(
+      appName: 'test',
+      packageName: 'test',
+      version: '6.0.10',
+      buildNumber: '1',
+      buildSignature: '',
+    );
+    AppUpdateGate.prefetch();
+    bool? allowed;
+    await t.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (ctx) {
+            AppUpdateGate.check(ctx).then((v) => allowed = v);
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(allowed, isTrue);
+    expect(asked, 1);
+  });
 
   testWidgets('a hanging version lookup gives up after two seconds', (
     tester,
@@ -87,19 +119,22 @@ void main() {
     expect(AppUpdateGate.isBuildOutdated('abc', 103), isFalse);
   });
 
-  test('the id0 placeholder or no link opens the download page, not a dead store page', () {
-    const page = AppUpdateGate.downloadPage;
-    expect(AppUpdateGate.storeLink('https://apps.apple.com/app/id0'), page);
-    expect(AppUpdateGate.storeLink(null), page);
-    expect(AppUpdateGate.storeLink('  '), page);
-    expect(AppUpdateGate.storeLink('not a link'), page);
-    expect(
-      AppUpdateGate.storeLink('https://apps.apple.com/app/id1234567890'),
-      'https://apps.apple.com/app/id1234567890',
-    );
-    expect(
-      AppUpdateGate.storeLink('https://testflight.apple.com/join/abcDEF12'),
-      'https://testflight.apple.com/join/abcDEF12',
-    );
-  });
+  test(
+    'the id0 placeholder or no link opens the download page, not a dead store page',
+    () {
+      const page = AppUpdateGate.downloadPage;
+      expect(AppUpdateGate.storeLink('https://apps.apple.com/app/id0'), page);
+      expect(AppUpdateGate.storeLink(null), page);
+      expect(AppUpdateGate.storeLink('  '), page);
+      expect(AppUpdateGate.storeLink('not a link'), page);
+      expect(
+        AppUpdateGate.storeLink('https://apps.apple.com/app/id1234567890'),
+        'https://apps.apple.com/app/id1234567890',
+      );
+      expect(
+        AppUpdateGate.storeLink('https://testflight.apple.com/join/abcDEF12'),
+        'https://testflight.apple.com/join/abcDEF12',
+      );
+    },
+  );
 }

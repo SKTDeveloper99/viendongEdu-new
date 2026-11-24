@@ -15,6 +15,7 @@ import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'firebase_options.dart';
 import 'services/notification_service.dart';
 import 'services/app_session.dart';
+import 'services/app_update_gate.dart';
 import 'services/ems_upload.dart';
 import 'services/theme_controller.dart';
 import 'theme/vd_theme.dart';
@@ -52,6 +53,8 @@ final navigatorKey = GlobalKey<NavigatorState>();
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // The forced-update check goes out now, alongside the start-up below.
+  AppUpdateGate.prefetch();
 
   // Firebase phải xong trước khi dùng FCM, nhưng không được để lỗi mạng
   // làm app trắng màn hình — nếu lỗi thì vẫn chạy app, chỉ mất notification
