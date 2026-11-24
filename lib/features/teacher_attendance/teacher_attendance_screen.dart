@@ -98,29 +98,36 @@ class _EmsAttendanceTeacherScreenState
         detail: 'Buổi học lấy theo thời khoá biểu. Kéo xuống để tải lại.',
       );
     }
-    return RefreshIndicator(
-      color: context.vd.primary,
-      onRefresh: _vm.load,
-      child: ListView.separated(
-        padding: const EdgeInsets.all(12),
-        itemCount: sessions.length,
-        separatorBuilder: (_, _) => const SizedBox(height: 8),
-        itemBuilder: (_, i) {
-          final s = sessions[i];
-          return SessionCard(
-            session: s,
-            onTap: () async {
-              await Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) =>
-                      TeacherRosterScreen(repository: _repository, session: s),
-                ),
-              );
-              if (mounted) _vm.load();
-            },
-          );
-        },
+    return ValueListenableBuilder<Map<String, String>>(
+      valueListenable: AttendanceOutbox.instance.refused,
+      builder: (context, _, _) => RefreshIndicator(
+        color: context.vd.primary,
+        onRefresh: _vm.load,
+        child: ListView.separated(
+          padding: const EdgeInsets.all(12),
+          itemCount: sessions.length,
+          separatorBuilder: (_, _) => const SizedBox(height: 8),
+          itemBuilder: (_, i) {
+            final s = sessions[i];
+            return SessionCard(
+              session: s,
+              refusedReason:
+                  AttendanceOutbox.instance.refused.value[s.sessionKey],
+              onTap: () async {
+                await Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => TeacherRosterScreen(
+                      repository: _repository,
+                      session: s,
+                    ),
+                  ),
+                );
+                if (mounted) _vm.load();
+              },
+            );
+          },
+        ),
       ),
     );
   }

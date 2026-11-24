@@ -8,6 +8,7 @@ import '../../data/teacher_attendance_repository.dart';
 import '../../data/teaching_report_repository.dart';
 import '../../services/app_session.dart';
 import '../../services/ems_api_service.dart';
+import '../../services/ems_attendance_cache.dart';
 import 'attendance_sender.dart';
 import 'draft_merge.dart';
 
@@ -21,8 +22,12 @@ class AttendanceOutbox with WidgetsBindingObserver {
     this.interval = const Duration(seconds: 30),
     bool Function()? isEligible,
     Stream<List<ConnectivityResult>>? connectivity,
+    Future<Map<String, String>> Function()? loadRefused,
+    Future<void> Function(String draftKey, String? reason)? setRefused,
   }) : _isEligible = isEligible ?? (() => AppSession.instance.isGiangVien),
-       _connectivity = connectivity;
+       _connectivity = connectivity,
+       _loadRefused = loadRefused ?? EmsAttendanceCache.loadRefused,
+       _setRefused = setRefused ?? EmsAttendanceCache.setRefused;
 
   static final AttendanceOutbox instance = AttendanceOutbox();
 
@@ -31,9 +36,16 @@ class AttendanceOutbox with WidgetsBindingObserver {
   final Duration interval;
   final bool Function() _isEligible;
   final Stream<List<ConnectivityResult>>? _connectivity;
+  final Future<Map<String, String>> Function() _loadRefused;
+  final Future<void> Function(String, String?) _setRefused;
 
   /// Number of queued drafts of the current account ("N chờ gửi").
   final ValueNotifier<int> pendingCount = ValueNotifier(0);
+
+  /// Drafts the server refused in the background (draftKey → its reason),
+  /// shown until the teacher opens the session and it is sent or edited
+  /// into a new queue. Before, a refusal only made "N chờ gửi" drop.
+  final ValueNotifier<Map<String, String>> refused = ValueNotifier(const {});
   final _finished = StreamController<String>.broadcast();
 
   /// draftKeys whose queue state changed (sent, unqueued): open screens reload.
@@ -71,6 +83,7 @@ class AttendanceOutbox with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     AppSession.clearHooks.remove(stop);
     pendingCount.value = 0;
+    refused.value = const {};
   }
 
   void _startTimer() {
@@ -94,10 +107,25 @@ class AttendanceOutbox with WidgetsBindingObserver {
   Future<void> refreshCount() async {
     if (!_isEligible()) {
       pendingCount.value = 0;
+      refused.value = const {};
       return;
     }
     final all = await repository.listDrafts();
     pendingCount.value = all.where((d) => d.draft.queued).length;
+    // A refusal stands while its draft is kept and not queued again; a sent
+    // (cleared) or re-queued draft drops it.
+    final held = {
+      for (final d in all)
+        if (!d.draft.queued) d.draftKey,
+    };
+    final stored = await _loadRefused();
+    for (final k in stored.keys.where((k) => !held.contains(k))) {
+      await _setRefused(k, null);
+    }
+    refused.value = {
+      for (final e in stored.entries)
+        if (held.contains(e.key)) e.key: e.value,
+    };
   }
 
   /// One sequential pass over the queue. Safe to call at any time.
@@ -157,6 +185,7 @@ class AttendanceOutbox with WidgetsBindingObserver {
         students: keep.students,
         session: session,
       );
+      await _setRefused(key, changedOnServer);
       return true;
     }
     try {
@@ -176,12 +205,12 @@ class AttendanceOutbox with WidgetsBindingObserver {
         await repository.clearDraft(key);
       }
       return true;
-    } on EmsPunchConflict {
-      await _unqueue(key, merged, roster, session);
+    } on EmsPunchConflict catch (e) {
+      await _unqueue(key, merged, roster, session, e.message);
       return true;
     } on EmsException catch (e) {
       if (!isClientRefusal(e)) return false;
-      await _unqueue(key, merged, roster, session);
+      await _unqueue(key, merged, roster, session, e.message);
       return true;
     } catch (_) {
       return false;
@@ -193,12 +222,22 @@ class AttendanceOutbox with WidgetsBindingObserver {
     DraftMergeResult merged,
     EmsRoster roster,
     EmsSession session,
-  ) => repository.saveDraft(
-    key,
-    merged.marks,
-    merged.notes,
-    queued: false,
-    students: roster.students,
-    session: session,
-  );
+    String reason,
+  ) async {
+    await repository.saveDraft(
+      key,
+      merged.marks,
+      merged.notes,
+      queued: false,
+      students: roster.students,
+      session: session,
+    );
+    await _setRefused(key, reason);
+  }
+
+  /// Why a queued draft was held without sending: the class list on the
+  /// server changed under it (draft_merge).
+  static const changedOnServer =
+      'Danh sách trên máy chủ đã thay đổi so với bản trên máy. '
+      'Mở buổi này để xem lại rồi gửi.';
 }

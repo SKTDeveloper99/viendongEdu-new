@@ -158,6 +158,63 @@ void main() {
     expect(repo.drafts['k1']?.marks[_a], 'present');
   });
 
+  group('a refusal is shown, not dropped (lane 106, item 2)', () {
+    late Map<String, String> store;
+    late AttendanceOutbox box;
+    setUp(() {
+      store = {};
+      box = AttendanceOutbox(
+        repository: repo,
+        isEligible: () => true,
+        loadRefused: () async => Map.of(store),
+        setRefused: (k, r) async => r == null ? store.remove(k) : store[k] = r,
+      );
+    });
+
+    test('422 punch conflict: the reason is kept for that session', () async {
+      _queue(repo);
+      repo.nextError = EmsPunchConflict(
+        'Học viên đã quẹt cổng; cần nêu lý do.',
+        students: const [EmsPunchedStudent(mssv: _a)],
+        statusCode: 422,
+      );
+      await box.drain();
+      expect(box.pendingCount.value, 0);
+      expect(box.refused.value, {
+        'k1': 'Học viên đã quẹt cổng; cần nêu lý do.',
+      });
+    });
+
+    test('server row changed: held with its own reason', () async {
+      _queue(repo);
+      repo.server = [_s(_a, 'absent'), _s(_b)];
+      await box.drain();
+      expect(box.refused.value['k1'], AttendanceOutbox.changedOnServer);
+    });
+
+    test(
+      'sent later from the screen (draft cleared): the refusal goes',
+      () async {
+        _queue(repo);
+        repo.nextError = EmsException('Không được phép.', statusCode: 403);
+        await box.drain();
+        expect(box.refused.value.keys, ['k1']);
+        repo.drafts.remove('k1');
+        await box.refreshCount();
+        expect(box.refused.value, isEmpty);
+        expect(store, isEmpty);
+      },
+    );
+
+    test('a network failure is not a refusal', () async {
+      _queue(repo);
+      repo.nextError = EmsException('offline');
+      await box.drain();
+      expect(box.pendingCount.value, 1);
+      expect(box.refused.value, isEmpty);
+    });
+  });
+
   test('4xx refusal: unqueued and not retried', () async {
     _queue(repo);
     repo.nextError = EmsException('cấm', statusCode: 403);

@@ -223,6 +223,40 @@ class EmsAttendanceCache {
     await prefs.remove(key);
   }
 
+  /// Background sends the server refused: draftKey → the server's reason.
+  /// Account-scoped like the drafts; the outbox shows them until resent.
+  static Future<Map<String, String>> loadRefused() async {
+    final key = _key('refused', 'all');
+    if (key == null) return const {};
+    try {
+      final raw = (await SharedPreferences.getInstance()).getString(key);
+      final data = raw == null ? null : jsonDecode(raw);
+      return data is Map
+          ? {for (final e in data.entries) '${e.key}': '${e.value}'}
+          : const {};
+    } catch (_) {
+      return const {};
+    }
+  }
+
+  /// [reason] null forgets the refusal of [draftKey].
+  static Future<void> setRefused(String draftKey, String? reason) async {
+    final key = _key('refused', 'all');
+    if (key == null) return;
+    final all = Map.of(await loadRefused());
+    if (reason == null) {
+      all.remove(draftKey);
+    } else {
+      all[draftKey] = reason;
+    }
+    final prefs = await SharedPreferences.getInstance();
+    if (all.isEmpty) {
+      await prefs.remove(key);
+    } else {
+      await prefs.setString(key, jsonEncode(all));
+    }
+  }
+
   static Future<void> saveStudentHistory(List<EmsStudentMark> marks) async {
     final key = _key('student_history', 'latest');
     if (key == null) return;

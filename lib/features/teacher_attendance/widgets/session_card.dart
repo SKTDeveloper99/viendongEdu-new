@@ -6,10 +6,18 @@ import '../../../theme/vd_tokens.dart';
 /// One of today's sessions: subject, section, time, roster size, room and
 /// the "Đã gửi / Đã chốt" badge.
 class SessionCard extends StatelessWidget {
-  const SessionCard({super.key, required this.session, required this.onTap});
+  const SessionCard({
+    super.key,
+    required this.session,
+    required this.onTap,
+    this.refusedReason,
+  });
 
   final EmsSession session;
   final VoidCallback onTap;
+
+  /// The server refused this session's background send (attendance outbox).
+  final String? refusedReason;
 
   @override
   Widget build(BuildContext context) {
@@ -61,6 +69,17 @@ class SessionCard extends StatelessWidget {
                     ),
                 ],
               ),
+              if (refusedReason != null) ...[
+                const SizedBox(height: 6),
+                Text(
+                  'Chưa gửi được: $refusedReason',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: context.vd.danger,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
               const SizedBox(height: 6),
               Text(
                 s.sectionCode,
