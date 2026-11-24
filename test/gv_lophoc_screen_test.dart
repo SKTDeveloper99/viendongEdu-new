@@ -34,7 +34,8 @@ void main() {
               {
                 'lmhid': '90001',
                 'lmhma': '261_THUNGHIEM01_06CD15THUNGHIEM',
-                'mhten': 'Môn thử nghiệm thứ Tư',
+                // Builds up to 6.0.9 (5) get the A-29 word in front.
+                'mhten': 'Học bù · Môn thử nghiệm thứ Tư',
                 'sotinchi': 3,
                 'phongten': 'P.101',
                 'tietbd': '13',
@@ -70,6 +71,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Môn thử nghiệm thứ Tư'), findsOneWidget);
+    expect(find.textContaining('Học bù ·'), findsNothing);
     expect(find.text('Môn thử nghiệm thứ Hai'), findsOneWidget);
 
     // Thứ 2 phải xuất hiện trước Thứ 4 trong danh sách (sắp xếp theo thứ tự

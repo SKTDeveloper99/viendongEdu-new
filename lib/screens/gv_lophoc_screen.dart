@@ -5,13 +5,13 @@ import '../services/crm_teacher_api.dart';
 import '../services/crm_session_guard.dart';
 import '../components/skeleton.dart';
 import '../theme/vd_tokens.dart';
+import '../core/schedule/buoi.dart';
 
 typedef _Semester = CrmSemester;
 
 const _dayOrder = {'2': 0, '3': 1, '4': 2, '5': 3, '6': 4, '7': 5, '8': 6};
 
-int _dayIndex(String ngayma) =>
-    _dayOrder[ngayma.trim()] ?? 99;
+int _dayIndex(String ngayma) => _dayOrder[ngayma.trim()] ?? 99;
 
 class GvLopHocScreen extends StatefulWidget {
   const GvLopHocScreen({super.key});
@@ -323,7 +323,7 @@ class _LopCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final mhten = data['mhten']?.toString() ?? '';
+    final mhten = teacherBuoiOf(data).title; // no "Học bù · " prefix
     final lmhma = data['lmhma']?.toString() ?? '';
     final sotinchi = data['sotinchi'] as int? ?? 0;
     final phongten = data['phongten']?.toString() ?? '';
