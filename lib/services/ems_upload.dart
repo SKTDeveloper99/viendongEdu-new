@@ -86,13 +86,7 @@ abstract final class EmsUpload {
       throw EmsException('Không gửi được tệp. Kiểm tra mạng rồi thử lại.');
     }
     final body = _json(res.body);
-    if (res.statusCode >= 400) {
-      throw EmsException(
-        refusal(body['error'] ?? body['message'], res.statusCode),
-        statusCode: res.statusCode,
-        requestToken: t,
-      );
-    }
+    if (res.statusCode >= 400) throw _refused(res.statusCode, body, t);
     return body;
   }
 
@@ -118,12 +112,7 @@ abstract final class EmsUpload {
       throw EmsException('Không tải được tệp. Kiểm tra mạng rồi thử lại.');
     }
     if (res.statusCode >= 400) {
-      final body = _json(res.body);
-      throw EmsException(
-        refusal(body['error'] ?? body['message'], res.statusCode),
-        statusCode: res.statusCode,
-        requestToken: t,
-      );
+      throw _refused(res.statusCode, _json(res.body), t);
     }
     final dir = Directory('$filesRoot/$key');
     await dir.create(recursive: true);
@@ -156,6 +145,31 @@ abstract final class EmsUpload {
     if (_purgeHooked) return;
     _purgeHooked = true;
     AppSession.clearHooks.add(() => unawaited(purgeSavedFiles()));
+  }
+
+  /// A refused upload or download. The server's `requireAuth` answers 401
+  /// with an English `error` and the Vietnamese `message`: the person reads
+  /// the Vietnamese one, and an ended session signs out as every other
+  /// request does ([EmsApiService.onUnauthorized]; it ignores a late 401 of
+  /// an earlier login through [EmsException.requestToken]).
+  static EmsException _refused(
+    int status,
+    Map<String, dynamic> body,
+    String? token,
+  ) {
+    final message = body['message'];
+    final said = message is String && _plainVietnamese(message)
+        ? message
+        : body['error'] ?? message;
+    final e = EmsException(
+      status == 401
+          ? 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.'
+          : refusal(said, status),
+      statusCode: status,
+      requestToken: token,
+    );
+    if (status == 401) EmsApiService.onUnauthorized?.call(e);
+    return e;
   }
 
   static Map<String, dynamic> _json(String s) {

@@ -192,6 +192,48 @@ void main() {
     );
   });
 
+  test('an expired session on upload signs out like any request', () async {
+    AppSession.instance.emsToken = 'tok';
+    final seen = <EmsException>[];
+    EmsApiService.onUnauthorized = seen.add;
+    addTearDown(() => EmsApiService.onUnauthorized = null);
+    EmsApiService.client = MockClient(
+      (_) async => http.Response.bytes(
+        utf8.encode(
+          '{"error":"Invalid or expired token",'
+          '"message":"Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại."}',
+        ),
+        401,
+        headers: {'content-type': 'application/json; charset=utf-8'},
+      ),
+    );
+    await expectLater(
+      EmsUpload.file('/v1/tasks/T1/attachments', bytes: [1], filename: 'a.pdf'),
+      throwsA(
+        isA<EmsException>()
+            .having((e) => e.message, 'message', startsWith('Phiên đăng nhập'))
+            .having((e) => e.requestToken, 'token', 'tok'),
+      ),
+    );
+    expect(seen.single.statusCode, 401);
+  });
+
+  test('the Vietnamese message wins over an English error', () async {
+    EmsApiService.client = MockClient(
+      (_) async => http.Response.bytes(
+        utf8.encode('{"error":"Access denied","message":"Không có quyền."}'),
+        403,
+        headers: {'content-type': 'application/json; charset=utf-8'},
+      ),
+    );
+    await expectLater(
+      EmsUpload.download('/v1/tasks/T1/attachments/9', filename: 'a', key: '9'),
+      throwsA(
+        isA<EmsException>().having((e) => e.message, 'm', 'Không có quyền.'),
+      ),
+    );
+  });
+
   test('a machine code or a 5xx is never shown as the refusal', () {
     expect(
       EmsUpload.refusal('stream_failed', 500),
