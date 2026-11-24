@@ -54,6 +54,12 @@ Quest _q(InfiniteViewModel vm, String id) =>
     vm.quests.firstWhere((q) => q.id == id);
 
 void main() {
+  test('a quest link that cannot open says false, never throws', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    // Malformed URL in a published quest book: Uri.parse throws.
+    expect(await InfiniteRepository().openLink('http://[nope'), isFalse);
+  });
+
   test('right quiz answer unlocks and auto-equips; no GPS needed', () async {
     final repo = _FakeRepo();
     final vm = InfiniteViewModel(repo);

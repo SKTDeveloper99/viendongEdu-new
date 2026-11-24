@@ -116,8 +116,19 @@ class InfiniteRepository {
     }
   }
 
-  Future<bool> openLink(String url) =>
-      launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+  /// False when the link cannot open: a malformed URL in the published
+  /// quest book (FormatException) or no app for it (PlatformException) used
+  /// to escape the tap unhandled and was recorded by Crashlytics as fatal.
+  Future<bool> openLink(String url) async {
+    try {
+      return await launchUrl(
+        Uri.parse(url),
+        mode: LaunchMode.externalApplication,
+      );
+    } catch (_) {
+      return false;
+    }
+  }
 
   Future<Fix> currentFix() async {
     try {
