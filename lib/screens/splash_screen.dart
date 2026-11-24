@@ -58,7 +58,11 @@ class _SplashScreenState extends State<SplashScreen> {
         return;
       }
 
-      Navigator.pushReplacementNamed(context, AppSession.instance.homeRoute);
+      // The app's navigator outlives this splash: once home replaces it the
+      // splash is disposed (about 300 ms), and a push read after that was
+      // dropped by a `mounted` check here.
+      final navigator = Navigator.of(context);
+      navigator.pushReplacementNamed(AppSession.instance.homeRoute);
 
       // Nếu app được mở bằng cách bấm vào notification (app đã tắt hẳn),
       // vào thẳng màn hình thông báo — sau khi đã vào home để nút back còn hoạt động
@@ -68,12 +72,12 @@ class _SplashScreenState extends State<SplashScreen> {
         const Duration(seconds: 2),
         onTimeout: () {},
       );
-      if (!mounted) return;
+      if (!navigator.mounted || !AppSession.instance.isLoggedIn) return;
 
       final notificationRoute = NotificationService.instance
           .consumePendingInitialMessageRoute();
       if (notificationRoute != null) {
-        Navigator.pushNamed(context, notificationRoute);
+        navigator.pushNamed(notificationRoute);
       }
     } else {
       // Chưa đăng nhập thì bỏ qua notification đang chờ, tránh mở
