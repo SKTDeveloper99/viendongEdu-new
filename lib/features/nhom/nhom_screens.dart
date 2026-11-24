@@ -228,6 +228,7 @@ class _NhomScreenState extends State<NhomScreen> {
   String? _error;
 
   final _postCtrl = TextEditingController();
+  final _postIds = RequestIds(); // a resend of the same text posts once
 
   bool _postUrgent = false;
 

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math';
 
 import '../../services/ems_api_service.dart';
@@ -276,6 +277,24 @@ String newRequestId() {
   final x = [for (var i = 0; i < 16; i++) h(i)].join();
   return '${x.substring(0, 8)}-${x.substring(8, 12)}-${x.substring(12, 16)}-'
       '${x.substring(16, 20)}-${x.substring(20)}';
+}
+
+/// One `client_request_id` per thing being sent: the same id while the same
+/// content is retried after a lost answer (the server answers a repeat with
+/// the first result and rings nobody again, CRM `lib/request-once.js`), a
+/// new id as soon as the content changes, so an edited resend really goes.
+class RequestIds {
+  String? _id;
+  String? _for;
+
+  String forContent(Object? content) {
+    final key = jsonEncode(content);
+    if (_id == null || key != _for) {
+      _id = newRequestId();
+      _for = key;
+    }
+    return _id!;
+  }
 }
 
 int asInt(Object? v) => v is int ? v : int.tryParse('${v ?? ''}') ?? 0;

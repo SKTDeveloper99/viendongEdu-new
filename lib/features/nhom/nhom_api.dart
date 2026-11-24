@@ -26,10 +26,16 @@ abstract final class NhomApi {
     String id,
     String body, {
     bool urgent = false,
+    String? requestId,
   }) => EmsApiService.sendMap(
     'POST',
     '/spaces/$id/posts',
-    body: {'kind': 'discussion', 'body': body, if (urgent) 'urgent': true},
+    body: {
+      'kind': 'discussion',
+      'body': body,
+      if (urgent) 'urgent': true,
+      'client_request_id': ?requestId,
+    },
   );
 
   /// `POST /spaces/:id/tasks {title, description?, due_at?, assignee_user_ids?, list_id?}`

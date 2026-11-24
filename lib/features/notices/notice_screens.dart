@@ -77,9 +77,10 @@ class _NoticeComposeScreenState extends State<NoticeComposeScreen> {
 
   bool _busy = false;
 
-  /// The last send got no answer (timeout): it may have gone. The server has
-  /// no repeat guard for notices yet, so a resend asks first.
+  /// The last send got no answer (timeout): it may have gone, so a resend
+  /// asks first; the same text to the same people keeps its request id.
   bool _unclear = false;
+  final _ids = RequestIds();
 
   final _body = TextEditingController();
 
@@ -243,10 +244,12 @@ extension _NoticeComposeScreenStatePart1 on _NoticeComposeScreenState {
     }
     _set(() => _busy = true);
     try {
+      final text = _body.text.trim();
       final r = await NoticeApi.send({
-        'body': _body.text.trim(),
+        'body': text,
         'to': to,
         'confirm_count': ?confirm,
+        'client_request_id': _ids.forContent([text, to]),
       });
       _unclear = false;
       if (!mounted) return;

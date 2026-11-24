@@ -40,7 +40,12 @@ extension _NhomScreenStatePart1 on _NhomScreenState {
     if (text.isEmpty || _posting) return;
     _set(() => _posting = true);
     try {
-      final r = await NhomApi.post(widget.spaceId, text, urgent: false);
+      final r = await NhomApi.post(
+        widget.spaceId,
+        text,
+        urgent: false,
+        requestId: _postIds.forContent(text),
+      );
       _postCtrl.clear();
       if (mounted) {
         showSuccessSnack(
