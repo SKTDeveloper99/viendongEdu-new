@@ -7,6 +7,21 @@ import '../services/notification_service.dart';
 import 'change_password_screen.dart';
 import '../theme/vd_tokens.dart';
 
+/// After home has replaced the splash: wait (at most 2 s) for the push that
+/// opened the app, then open its screen on the app's own navigator, which
+/// outlives the splash (the splash itself is gone ~300 ms after home).
+@visibleForTesting
+Future<void> openLaunchPush(
+  NavigatorState navigator,
+  Future<void> ready,
+  String? Function() consumeRoute,
+) async {
+  await ready.timeout(const Duration(seconds: 2), onTimeout: () {});
+  if (!navigator.mounted || !AppSession.instance.isLoggedIn) return;
+  final route = consumeRoute();
+  if (route != null) navigator.pushNamed(route);
+}
+
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
@@ -68,17 +83,11 @@ class _SplashScreenState extends State<SplashScreen> {
       // vào thẳng màn hình thông báo — sau khi đã vào home để nút back còn hoạt động
       // Chờ tối đa 2s để biết app có được mở từ notification hay không.
       // Có timeout để dù FCM lỗi thì app vẫn vào home bình thường.
-      await NotificationService.instance.initialMessageReady.timeout(
-        const Duration(seconds: 2),
-        onTimeout: () {},
+      await openLaunchPush(
+        navigator,
+        NotificationService.instance.initialMessageReady,
+        NotificationService.instance.consumePendingInitialMessageRoute,
       );
-      if (!navigator.mounted || !AppSession.instance.isLoggedIn) return;
-
-      final notificationRoute = NotificationService.instance
-          .consumePendingInitialMessageRoute();
-      if (notificationRoute != null) {
-        navigator.pushNamed(notificationRoute);
-      }
     } else {
       // Chưa đăng nhập thì bỏ qua notification đang chờ, tránh mở
       // màn hình thông báo khi không có session
