@@ -28,6 +28,8 @@ extension _WorkHomeScreenStatePart2 on _WorkHomeScreenState {
   Future<void> _logout() async {
     // One tap is enough: a second tap while signing out does nothing.
     if (_signingOut) return;
+    if (_vm != null && !await confirmSignOutWithUnsent(context)) return;
+    if (!mounted || _signingOut) return;
     _signingOut = true;
     await HomePrefs.setHomeSpec(null);
     if (_vm != null) {
@@ -68,4 +70,47 @@ extension _WorkHomeCounts on _WorkHomeScreenState {
       'queue': [...reviews, ...dueRows].take(6).toList(),
     };
   }
+}
+
+/// Before Đăng xuất: queued attendance and teaching reports stay on this
+/// phone and are sent only after the same teacher signs in again, so say so
+/// and let the teacher stay. True = go on signing out.
+Future<bool> confirmSignOutWithUnsent(
+  BuildContext context, {
+  Future<int> Function()? unsentCount,
+}) async {
+  int n;
+  try {
+    n = await (unsentCount ?? _unsentCount)();
+  } catch (_) {
+    n = 0;
+  }
+  if (n <= 0 || !context.mounted) return true;
+  final go = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Text('Còn $n mục chưa gửi'),
+      content: const Text(
+        'Điểm danh hoặc báo cáo giảng dạy chưa gửi lên máy chủ. Chúng vẫn được '
+        'giữ trên máy này và chỉ gửi khi bạn đăng nhập lại.',
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, false),
+          child: const Text('Ở lại'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(ctx, true),
+          child: const Text('Vẫn đăng xuất'),
+        ),
+      ],
+    ),
+  );
+  return go == true;
+}
+
+Future<int> _unsentCount() async {
+  await AttendanceOutbox.instance.refreshCount();
+  final reports = await const TeachingReportRepository().queued();
+  return AttendanceOutbox.instance.pendingCount.value + reports.length;
 }

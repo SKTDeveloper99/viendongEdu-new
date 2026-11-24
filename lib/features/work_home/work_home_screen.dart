@@ -9,6 +9,7 @@ import '../../core/crm_web/crm_web_target.dart';
 import '../../core/schedule/next_up.dart';
 import '../../data/api/teacher_conversations_api.dart';
 import '../../data/teacher_home_repository.dart';
+import '../../data/teaching_report_repository.dart';
 import '../../services/app_session.dart';
 import '../../services/crm_session_guard.dart';
 import '../../services/ems_api_service.dart';
