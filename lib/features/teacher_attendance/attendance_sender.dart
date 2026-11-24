@@ -14,7 +14,9 @@ class AttendanceSendLock {
 
 /// 401 = token expired (retryable). Other 4xx = the server said "no";
 /// resending the identical request only adds refusal rows to its log.
+/// A token that changed mid-request (session_changed) is not a refusal.
 bool isClientRefusal(EmsException e) {
+  if (e.code == EmsException.sessionChangedCode) return false;
   final c = e.statusCode;
   return c != null && c >= 400 && c < 500 && c != 401 && c != 408 && c != 429;
 }

@@ -9,6 +9,17 @@ class EmsException implements Exception {
   final String? requestToken;
   EmsException(this.message, {this.code, this.statusCode, this.requestToken});
 
+  /// The token changed while a request ran (sign-out, a new login, a
+  /// password change): the phone's own state, never a server refusal.
+  EmsException.sessionChanged()
+    : this(
+        'Phiên đăng nhập đã thay đổi.',
+        statusCode: 403,
+        code: sessionChangedCode,
+      );
+
+  static const sessionChangedCode = 'session_changed';
+
   /// EMS đã trả lời rằng tài khoản không được phép dùng EMS.
   ///
   /// 401 thường chỉ có nghĩa là một token đã hết hạn. Giữ nó ở đường thử lại;
@@ -47,6 +58,8 @@ T parseCrmResponse<T>(T Function() decode) {
   } on EmsException {
     rethrow;
   } catch (_) {
-    throw EmsException('Máy chủ trả về dữ liệu không đọc được. Vui lòng thử lại.');
+    throw EmsException(
+      'Máy chủ trả về dữ liệu không đọc được. Vui lòng thử lại.',
+    );
   }
 }

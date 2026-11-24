@@ -510,6 +510,11 @@ void main() {
         RosterViewModel.isClientRefusal(EmsException('x', statusCode: c));
     expect([400, 403, 404, 409, 422].every(r), isTrue);
     expect([null, 401, 408, 429, 500, 503].any(r), isFalse);
+    // The phone's own token changed mid-request: retry, never un-queue.
+    expect(
+      RosterViewModel.isClientRefusal(EmsException.sessionChanged()),
+      isFalse,
+    );
   });
 
   test(

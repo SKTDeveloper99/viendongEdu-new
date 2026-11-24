@@ -124,6 +124,7 @@ class TeachingReportRepository {
   }
 
   static bool _refused(EmsException e) {
+    if (e.code == EmsException.sessionChangedCode) return false;
     final s = e.statusCode;
     return s != null && s >= 400 && s < 500 && s != 401 && s != 408;
   }

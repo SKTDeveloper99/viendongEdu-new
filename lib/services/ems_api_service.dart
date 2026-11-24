@@ -394,7 +394,7 @@ class EmsApiService {
 
   static void _checkSession(String? token, {bool auth = true}) {
     if (auth && token != AppSession.instance.emsToken) {
-      throw EmsException('Phiên đăng nhập đã thay đổi.', statusCode: 403);
+      throw EmsException.sessionChanged();
     }
   }
 }
