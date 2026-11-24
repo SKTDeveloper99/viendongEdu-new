@@ -239,6 +239,10 @@ void main() {
         'Lớp này không thuộc phân công của bạn',
         statusCode: 403,
       );
+      // One stray refusal is retried; the second in a row holds it.
+      await box.drain();
+      expect(repo.drafts['k1']?.queued, isTrue);
+      expect(box.refused.value, isEmpty);
       await box.drain();
       await box.drain();
       expect(repo.sends, 0);

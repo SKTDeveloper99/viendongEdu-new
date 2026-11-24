@@ -55,6 +55,9 @@ class AttendanceOutbox with WidgetsBindingObserver {
   StreamSubscription<List<ConnectivityResult>>? _connSub;
   bool _started = false;
   bool _draining = false;
+
+  /// Roster fetches refused in a row, per draft (see [_sendOne]).
+  final _rosterRefusals = <String, int>{};
   int _generation = 0;
 
   /// Idempotent. Call when a teacher session is showing.
@@ -175,8 +178,16 @@ class AttendanceOutbox with WidgetsBindingObserver {
     } on EmsException catch (e) {
       // The server refuses the class itself (403 not your class, 404 gone,
       // 422): retrying every 30 s only repeats the refusal in silence. Hold
-      // the draft as it is and say why, like a refused send.
-      if (!isClientRefusal(e) || gen != _generation) return false;
+      // the draft as it is and say why, like a refused send — on the second
+      // refusal in a row, so one stray 403/404 (a proxy, a deploy) does not.
+      if (!isClientRefusal(e) || gen != _generation) {
+        _rosterRefusals.remove(key);
+        return false;
+      }
+      final n = (_rosterRefusals[key] ?? 0) + 1;
+      _rosterRefusals[key] = n;
+      if (n < 2) return false;
+      _rosterRefusals.remove(key);
       await repository.saveDraft(
         key,
         draft.marks,
@@ -188,8 +199,10 @@ class AttendanceOutbox with WidgetsBindingObserver {
       await _setRefused(key, e.message);
       return true;
     } catch (_) {
+      _rosterRefusals.remove(key);
       return false; // offline / server down: stay queued
     }
+    _rosterRefusals.remove(key);
     if (gen != _generation) return false;
     final merged = mergeDraftWithRoster(draft, roster.students);
     final keep = merged.draftToSave;
