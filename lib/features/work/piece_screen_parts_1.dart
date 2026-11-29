@@ -291,16 +291,9 @@ extension _PieceScreenStatePart1 on _PieceScreenState {
     final key = 'score:$id';
     if (_act[key] == 'busy') return;
     _set(() => _act[key] = 'busy');
+    final Map<String, dynamic> r;
     try {
-      final r = await WorkApi.score(widget.taskId, id, n);
-      if (!mounted) return;
-      HapticFeedback.mediumImpact();
-      showSuccessSnack(context, scoreSavedText(r));
-      _set(() {
-        _act.remove(key);
-        _scoreOpen.remove(id);
-      });
-      await _load(quiet: true);
+      r = await WorkApi.score(widget.taskId, id, n);
     } on EmsException catch (e) {
       if (!mounted) return;
       if (e.statusCode == 401) {
@@ -308,11 +301,26 @@ extension _PieceScreenStatePart1 on _PieceScreenState {
         return;
       }
       _set(() => _act[key] = e.message);
+      return;
     } catch (_) {
       if (mounted) {
         _set(() => _act[key] = 'Mất kết nối, chưa lưu được. Bấm lại.');
       }
+      return;
     }
+    // Saved. Nothing below may report it as unsaved.
+    if (!mounted) return;
+    String msg;
+    try {
+      msg = scoreSavedText(r);
+    } catch (_) {
+      msg = 'Đã lưu mức độ.';
+    }
+    HapticFeedback.mediumImpact();
+    showSuccessSnack(context, msg);
+    _set(() => _scoreOpen.remove(id));
+    await _load(quiet: true);
+    if (mounted) _set(() => _act.remove(key));
   }
 
   Future<void> _giveBack(Map<String, dynamic> a) async {

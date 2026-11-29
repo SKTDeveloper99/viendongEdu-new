@@ -66,7 +66,14 @@ const scoreNotCounted = {
   'own_work',
 };
 
-int _int(Object? v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
+int _int(Object? v) {
+  if (v is num) return v.toInt();
+  final t = '${v ?? ''}'.trim();
+  if (t == '10+') return scoreTenPlus;
+  return int.tryParse(t) ?? 0;
+}
+
+String _str(Object? v) => v == null ? '' : '$v'.trim();
 
 String scoreText(int n) => n == scoreTenPlus ? '10+' : '$n';
 
@@ -91,23 +98,35 @@ Map? levelFor(int n, List<Map> levels) {
 
 /// "8 · Đạt · KPI 0", "10+ · Vượt mức · KPI +2".
 String scoreChipText(Map s) {
-  final text = '${s['text'] ?? ''}'.isNotEmpty
-      ? '${s['text']}'
-      : scoreText(_int(s['score']));
-  final pts = '${s['points_text'] ?? ''}'.isNotEmpty
-      ? '${s['points_text']}'
+  final text = _scoreTextOf(s);
+  final pts = _str(s['points_text']).isNotEmpty
+      ? _str(s['points_text'])
       : pointsText(s['kpi_points']);
-  return '$text · ${s['label'] ?? s['level_code'] ?? ''} · KPI $pts';
+  final label = _labelOf(s);
+  return '$text${label.isEmpty ? '' : ' · $label'} · KPI $pts';
 }
 
-/// What a saved score says in a snack (as the web's toast).
+String _scoreTextOf(Map s) =>
+    _str(s['text']).isNotEmpty ? _str(s['text']) : scoreText(_int(s['score']));
+
+String _labelOf(Map s) =>
+    _str(s['label']).isNotEmpty ? _str(s['label']) : _str(s['level_code']);
+
+/// What a saved score says in a snack (as the web's toast). Never prints
+/// "null": a field the server left out falls back, and an answer with no
+/// score at all still says it was saved.
 String scoreSavedText(Map<String, dynamic> r) {
-  final s = (r['score'] as Map?) ?? const {};
-  final rep = r['replaced'] as Map?;
-  if (rep != null) {
-    return 'Đã sửa mức độ: ${rep['text']} → ${s['text']} · ${s['label']}';
+  final s = r['score'];
+  if (s is! Map || (s['score'] == null && _str(s['text']).isEmpty)) {
+    return 'Đã lưu mức độ.';
   }
-  return 'Đã chấm ${s['text']} · ${s['label']} · KPI ${s['points_text']}';
+  final rep = r['replaced'];
+  if (rep is Map && (rep['score'] != null || _str(rep['text']).isNotEmpty)) {
+    final label = _labelOf(s);
+    return 'Đã sửa mức độ: ${_scoreTextOf(rep)} → ${_scoreTextOf(s)}'
+        '${label.isEmpty ? '' : ' · $label'}';
+  }
+  return 'Đã chấm ${scoreChipText(s)}';
 }
 
 enum ScoreShow { none, chip, unscored, picker }
@@ -230,7 +249,7 @@ class ScorePicker extends StatelessWidget {
               final r = lo == hi
                   ? scoreText(lo)
                   : '${scoreText(lo)}–${scoreText(hi)}';
-              return '$r ${l['label']} (${pointsText(l['kpi_points'])})';
+              return '$r ${_str(l['label'])} (${pointsText(l['kpi_points'])})';
             })
             .join(' · ');
     return Container(

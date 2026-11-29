@@ -182,6 +182,80 @@ void main() {
     expect(find.byKey(const ValueKey('score-picker')), findsOneWidget);
   });
 
+  group('saved text never says "null"', () {
+    test('fields left out fall back', () {
+      expect(scoreSavedText({}), 'Đã lưu mức độ.');
+      expect(scoreSavedText({'score': null}), 'Đã lưu mức độ.');
+      expect(
+        scoreSavedText({
+          'score': {'score': 8},
+        }),
+        'Đã chấm 8 · KPI 0',
+      );
+      expect(
+        scoreSavedText({
+          'score': {'score': 11, 'label': 'Vượt mức'},
+          'replaced': {'score': 8},
+        }),
+        'Đã sửa mức độ: 8 → 10+ · Vượt mức',
+      );
+      for (final r in [
+        <String, dynamic>{},
+        {
+          'score': {'score': 8},
+          'replaced': {'text': null},
+        },
+      ]) {
+        expect(scoreSavedText(r), isNot(contains('null')));
+      }
+    });
+    test('"10+" as a string reads as 10+, not 0', () {
+      expect(
+        scoreChipText({'score': '10+', 'label': 'Vượt mức', 'kpi_points': 2}),
+        '10+ · Vượt mức · KPI +2',
+      );
+    });
+  });
+
+  testWidgets('a score that saved is never reported as unsaved', (t) async {
+    var posts = 0;
+    EmsApiService.client = MockClient((req) async {
+      final p = req.url.path;
+      if (p.endsWith('/v1/tasks/T1')) {
+        return _json({
+          'task': {
+            'id': 'T1',
+            'title': 'Việc',
+            'created_by': 'me',
+            'assignments': [
+              {
+                'id': 'A1',
+                'teacher_name': 'Nhân Viên Thử',
+                'status': 'done',
+                'score': null,
+                'can_score': true,
+                'score_state': 'can_score',
+              },
+            ],
+          },
+        });
+      }
+      if (p.endsWith('/comments')) return _json({'comments': []});
+      if (p.endsWith('/v1/task-scores/T1')) {
+        posts++;
+        return _json({}, 201); // saved, but an answer with nothing in it
+      }
+      return _json({'error': 'not here'}, 404);
+    });
+    await pump(t);
+    await t.tap(find.byKey(const ValueKey('score-8')));
+    await t.pumpAndSettle();
+    expect(posts, 1);
+    expect(find.text('Đã lưu mức độ.'), findsOneWidget);
+    expect(find.textContaining('Mất kết nối'), findsNothing);
+    expect(find.textContaining('null'), findsNothing);
+  });
+
   group('who sees what: only the server\'s fields', () {
     Map<String, dynamic> a(Map<String, dynamic> extra) => {
       'id': 'A1',
