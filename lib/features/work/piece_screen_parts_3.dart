@@ -70,6 +70,7 @@ extension _PieceScreenStatePart3 on _PieceScreenState {
               ),
             ),
           for (final f in handedFiles) _fileRow(vd, f),
+          ..._scoreBlock(a),
           if (_iGave && open)
             Padding(
               padding: const EdgeInsets.only(top: 8),
@@ -108,6 +109,73 @@ extension _PieceScreenStatePart3 on _PieceScreenState {
         ],
       ),
     );
+  }
+
+  /// Mức độ hoàn thành on an approved person (LAW T-68), as the server
+  /// attached it: the chip, the approver's picker, or "Chưa chấm".
+  List<Widget> _scoreBlock(Map<String, dynamic> a) {
+    final id = '${a['id']}';
+    final st = _act['score:$id'];
+    final busy = st == 'busy';
+    final err = (st != null && !busy) ? st : null;
+    final levels = scoreLevelsOf(_task);
+    final name = '${a['teacher_name'] ?? ''}';
+    switch (scoreShowOf(a)) {
+      case ScoreShow.none:
+        return const [];
+      case ScoreShow.unscored:
+        return [
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              'Chưa chấm mức độ',
+              style: TextStyle(fontSize: 12, color: context.vd.inkMuted),
+            ),
+          ),
+        ];
+      case ScoreShow.picker:
+        return [
+          ScorePicker(
+            name: name,
+            levels: levels,
+            busy: busy,
+            error: err,
+            onPick: (n) => _score(a, n),
+          ),
+        ];
+      case ScoreShow.chip:
+        final score = (a['score'] as Map).cast<String, dynamic>();
+        final mayChange = a['can_score'] == true;
+        return [
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: ScoreChip(
+                score: score,
+                onTap: mayChange && !_scoreOpen.contains(id)
+                    ? () => _set(() => _scoreOpen.add(id))
+                    : null,
+              ),
+            ),
+          ),
+          if (mayChange && _scoreOpen.contains(id))
+            ScorePicker(
+              name: name,
+              levels: levels,
+              current: score,
+              busy: busy,
+              error: err,
+              onPick: (n) => _score(a, n),
+              onClose: busy
+                  ? null
+                  : () => _set(() {
+                      _scoreOpen.remove(id);
+                      _act.remove('score:$id');
+                    }),
+            ),
+        ];
+    }
   }
 
   Widget _myPart(VdTokens vd, Map<String, dynamic> a) {

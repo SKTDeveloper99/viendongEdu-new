@@ -89,6 +89,20 @@ abstract final class WorkApi {
     }
   }
 
+  /// Mức độ hoàn thành (LAW T-68): the approver scores one approved person,
+  /// 0..10 or "10+" (11). `POST /v1/task-scores/:taskId {assignment_id,
+  /// score}` → `{score, replaced, person_name}`. A refusal comes back as the
+  /// server's Vietnamese sentence (score-rules.js REFUSAL_TEXT).
+  static Future<Map<String, dynamic>> score(
+    String taskId,
+    String assignmentId,
+    int score,
+  ) => EmsApiService.sendMap(
+    'POST',
+    '/v1/task-scores/$taskId',
+    body: {'assignment_id': assignmentId, 'score': score == 11 ? '10+' : score},
+  );
+
   /// Trả lại with a reason: → in_progress.
   static Future<void> giveBack(String id, String assignmentId, String note) =>
       review(id, assignmentId, 'in_progress', note: note);

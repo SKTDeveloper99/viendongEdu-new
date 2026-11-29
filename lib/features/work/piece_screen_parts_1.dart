@@ -284,6 +284,37 @@ extension _PieceScreenStatePart1 on _PieceScreenState {
     leave: '${a['id']}',
   );
 
+  /// One press saves the score; another press changes it. Never blocks
+  /// anything: Duyệt is already done when the picker shows.
+  Future<void> _score(Map<String, dynamic> a, int n) async {
+    final id = '${a['id']}';
+    final key = 'score:$id';
+    if (_act[key] == 'busy') return;
+    _set(() => _act[key] = 'busy');
+    try {
+      final r = await WorkApi.score(widget.taskId, id, n);
+      if (!mounted) return;
+      HapticFeedback.mediumImpact();
+      showSuccessSnack(context, scoreSavedText(r));
+      _set(() {
+        _act.remove(key);
+        _scoreOpen.remove(id);
+      });
+      await _load(quiet: true);
+    } on EmsException catch (e) {
+      if (!mounted) return;
+      if (e.statusCode == 401) {
+        handleCrmAuthError(context, e);
+        return;
+      }
+      _set(() => _act[key] = e.message);
+    } catch (_) {
+      if (mounted) {
+        _set(() => _act[key] = 'Mất kết nối, chưa lưu được. Bấm lại.');
+      }
+    }
+  }
+
   Future<void> _giveBack(Map<String, dynamic> a) async {
     final note = await _ask(
       title: 'Trả lại cho ${a['teacher_name'] ?? 'người này'}',

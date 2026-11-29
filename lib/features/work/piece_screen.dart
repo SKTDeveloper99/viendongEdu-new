@@ -13,6 +13,7 @@ import '../common/load_error.dart';
 import 'hand_in_sheet.dart';
 import 'open_attachment.dart';
 import 'file_pick.dart';
+import 'piece_score.dart';
 import 'piece_table_link.dart';
 import 'report_sheet.dart';
 import 'work_api.dart';
@@ -71,6 +72,9 @@ class _PieceScreenState extends State<PieceScreen> {
   final Map<String, Future<void> Function()> _retry = {};
 
   final Set<String> _leaving = {};
+
+  /// People whose saved score the approver opened to change.
+  final Set<String> _scoreOpen = {};
 
   @override
   Widget build(BuildContext context) {

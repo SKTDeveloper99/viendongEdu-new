@@ -157,7 +157,11 @@ extension _PieceScreenStatePart2 on _PieceScreenState {
           ),
         if (t['small_group'] is Map)
           ..._smallGroup(vd, (t['small_group'] as Map).cast<String, dynamic>()),
-        if (_iGave || AppSession.instance.isStaff && mine == null) ...[
+        // The server attaches score fields only for a reviewer of the task
+        // (LAW T-68), who sees the people and their Mức độ too.
+        if (_iGave ||
+            AppSession.instance.isStaff && mine == null ||
+            _assignments.any((a) => a.containsKey('score_state'))) ...[
           _section(vd, 'Người nhận ($total)'),
           for (final a in _assignments) _person(vd, a),
         ],
