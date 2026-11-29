@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../../core/school_calendar.dart';
 import '../../data/student_home_repository.dart';
 import '../../models/crm_student_schedule.dart';
 import '../../models/crm_student_exams.dart';
@@ -36,7 +37,9 @@ class StudentHomeViewModel extends ChangeNotifier {
   }) : _tickEvery = tickEvery,
        _gate = gate ?? MustReadGate.shared,
        _delay = delay ?? Future<void>.delayed,
-       _now = now ?? DateTime.now;
+       // Vietnam wall time whatever the phone's zone (a school day is a
+       // Vietnam day): an Australian phone at 01:00 is still yesterday there.
+       _now = now ?? (() => SchoolCalendar().now);
 
   List<CrmStudentExam> _exams = [];
   bool examsLoading = true;
@@ -85,7 +88,43 @@ class StudentHomeViewModel extends ChangeNotifier {
   Object? _authError;
   bool _disposed = false;
 
-  List<CrmScheduleItem> get todayClasses => _todayClasses;
+  /// The last schedule read and the Vietnam day [_todayClasses] was cut
+  /// for. The read holds every semester, so another day's list is cut again
+  /// from it, never shown as today's (owner 2026-11-26).
+  CrmStudentScheduleView? _view;
+  DateTime? _classesDay;
+
+  /// The day the last schedule read finished (fresh or the offline copy).
+  DateTime? _loadedDay;
+  DateTime? _lastDayReload;
+
+  DateTime get _today => SchoolCalendar.dateOnly(_now());
+
+  List<CrmScheduleItem> get todayClasses {
+    final v = _view;
+    final today = _today;
+    if (v != null && _classesDay != today) {
+      _todayClasses = v.classesOn(_now()); // LAW A-29 changes applied
+      _classesDay = today;
+    }
+    return _todayClasses;
+  }
+
+  /// Called on return to home from any screen, on every app resume and on
+  /// the clock tick: when the last read is from another day, today's list is
+  /// cut again from it at once and the schedule is read again. [minGap]
+  /// keeps an offline phone from asking more often. True when it reloaded.
+  bool checkDay({Duration minGap = const Duration(seconds: 30)}) {
+    if (_disposed || _scheduleLoading) return false;
+    final loaded = _loadedDay;
+    if (loaded == null || loaded == _today) return false;
+    final t = DateTime.now();
+    final last = _lastDayReload;
+    if (last != null && t.difference(last).abs() < minGap) return false;
+    _lastDayReload = t;
+    unawaited(loadTodaySchedule());
+    return true;
+  }
 
   int _unscheduledSubjects = 0;
 
@@ -145,14 +184,17 @@ class StudentHomeViewModel extends ChangeNotifier {
   DateTime get now => _now();
 
   /// "Tiếp theo" card state for [now]; display-only from the loaded schedule.
-  NextUp get upNext => next_up.nextUp(_todayClasses, _now(), exams: _exams);
+  NextUp get upNext => next_up.nextUp(todayClasses, _now(), exams: _exams);
 
   /// Starts the once-a-minute countdown refresh (idempotent).
   void startClock() {
     final every = _tickEvery;
     if (every == null || _ticker != null || _disposed) return;
     _ticker = Timer.periodic(every, (_) {
-      if (!_disposed) notifyListeners();
+      if (_disposed) return;
+      // The day turned while the app was open: today's list again.
+      checkDay(minGap: const Duration(minutes: 5));
+      notifyListeners();
     });
   }
 
@@ -189,21 +231,22 @@ class StudentHomeViewModel extends ChangeNotifier {
       notifyListeners();
     }
     try {
-      final today = _now();
       final r = await _repository.schedule(
         onStored: (view, at) {
           if (_disposed) return;
           _scheduleStaleAt = at;
-          _todayClasses = view.classesOn(today); // LAW A-29 changes applied
+          _view = view;
+          _classesDay = null; // cut for today on the next read
           _unscheduledSubjects = _countSubjects(view.chuaCoLich);
           _scheduleLoading = false;
           notifyListeners();
         },
       );
-      final todays = r.data.classesOn(today); // LAW A-29 changes applied
       if (_disposed) return;
       _scheduleStaleAt = r.fresh ? null : r.savedAt;
-      _todayClasses = todays;
+      _view = r.data;
+      _classesDay = null;
+      _loadedDay = _today;
       _unscheduledSubjects = _countSubjects(r.data.chuaCoLich);
       _scheduleFailed = false;
       _scheduleDenied = false;
@@ -217,6 +260,8 @@ class StudentHomeViewModel extends ChangeNotifier {
         return;
       }
       _todayClasses = [];
+      _view = null;
+      _classesDay = null;
       _unscheduledSubjects = 0;
       _scheduleFailed = true;
       _scheduleDenied = e is EmsException && e.statusCode == 403;

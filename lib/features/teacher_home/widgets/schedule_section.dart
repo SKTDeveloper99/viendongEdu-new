@@ -16,6 +16,10 @@ class ScheduleSection extends StatelessWidget {
   final bool failed;
   final bool expanded;
   final DateTime? staleAt;
+
+  /// Set when the "today" list is a stored copy of another day (offline):
+  /// the title names that day and says "dữ liệu cũ", never "hôm nay".
+  final DateTime? oldDay;
   final VoidCallback onToggle;
   final VoidCallback onRetry;
   const ScheduleSection({
@@ -27,6 +31,7 @@ class ScheduleSection extends StatelessWidget {
     required this.failed,
     required this.expanded,
     required this.staleAt,
+    this.oldDay,
     required this.onToggle,
     required this.onRetry,
   });
@@ -45,15 +50,25 @@ class ScheduleSection extends StatelessWidget {
     ];
     final dateLabel =
         '${weekdays[now.weekday]}, ${now.day.toString().padLeft(2, '0')}/${now.month.toString().padLeft(2, '0')}/${now.year}';
-    final other = day != null;
-    final d = day ?? now;
+    final old = day == null ? oldDay : null;
+    final other = day != null || old != null;
+    final d = day ?? old ?? now;
     final title = other
-        ? 'Lịch dạy ${weekdays[d.weekday]}, ${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}'
+        ? 'Lịch dạy ${weekdays[d.weekday]}, ${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}${old != null ? ' (dữ liệu cũ)' : ''}'
         : 'Lịch dạy hôm nay';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (old != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: Text(
+              'Chưa tải được lịch dạy hôm nay — đây là lịch ngày '
+              '${old.day.toString().padLeft(2, '0')}/${old.month.toString().padLeft(2, '0')} (dữ liệu cũ).',
+              style: TextStyle(fontSize: 12, color: context.vd.inkMuted),
+            ),
+          ),
         if (staleAt != null) StaleNote(staleAt!),
         if (failed)
           Padding(

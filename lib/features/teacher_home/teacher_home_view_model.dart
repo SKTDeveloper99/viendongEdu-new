@@ -62,8 +62,25 @@ class TeacherHomeViewModel extends ChangeNotifier {
   bool _dayFailed = false;
   int _dayRequest = 0;
 
+  /// Vietnam date (YYYY-MM-DD) the list in [todayClasses] belongs to: the
+  /// overview's `today_date`, else the day it was fetched or stored. Null
+  /// while nothing is loaded.
+  String? _listDate;
+  DateTime? _lastDayReload;
+
   List<Map<String, dynamic>> get todayClasses => _todayClasses;
   bool get scheduleLoading => _scheduleLoading;
+
+  /// Today in Vietnam as YYYY-MM-DD (from the school clock).
+  String get todayIso => SchoolCalendar.isoDate(today);
+
+  /// True when the list under "hôm nay" is another day's: only an offline
+  /// stored copy (or a server answer from just before midnight). The home
+  /// then marks it with its own date and never treats it as today's.
+  bool get todayListIsOtherDay => _listDate != null && _listDate != todayIso;
+
+  /// The day the shown "today" list really is (null while nothing loaded).
+  DateTime? get todayListDay => parseSemesterDate(_listDate);
   bool get scheduleFailed => _scheduleFailed;
 
   static DateTime _dateOnly(DateTime d) => SchoolCalendar.dateOnly(d);
@@ -143,9 +160,22 @@ class TeacherHomeViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  void _applyOverview(CrmTeacherOverview o) {
+  /// The day an overview's `today_sessions` are for: its `today_date`, else
+  /// (an older server) the Vietnam day it was fetched or stored.
+  static String _dayOf(CrmTeacherOverview o, DateTime at) {
+    final d = o.todayDate?.trim() ?? '';
+    if (d.length >= 10) return d.substring(0, 10);
+    return SchoolCalendar(clock: () => at).todayIso;
+  }
+
+  /// Profile and the weekly pattern hold for any day; the "today" list only
+  /// for its own day. [listToo] false keeps the list as it is (loading).
+  void _applyOverview(CrmTeacherOverview o, String day, {bool listToo = true}) {
     _profile = o.teacher;
-    _todayClasses = o.todaySessions.map((s) => s.toJson()).toList();
+    if (listToo) {
+      _todayClasses = o.todaySessions.map((s) => s.toJson()).toList();
+      _listDate = day;
+    }
     _weeklySlots = o.semesterSlots;
     CrmSemester? cur;
     for (final s in o.semesters) {
@@ -180,14 +210,37 @@ class TeacherHomeViewModel extends ChangeNotifier {
   DateTime get now => _now();
 
   /// "Tiếp theo" card state for [now]; display-only from the loaded sessions.
-  NextUp get upNext => next_up.nextUp(_todayClasses, _now());
+  /// Another day's list never gives a "next" class for today.
+  NextUp get upNext => next_up.nextUp(
+    todayListIsOtherDay ? const <Map<String, dynamic>>[] : _todayClasses,
+    _now(),
+  );
+
+  /// Owner 2026-11-26: a teacher saw yesterday's classes as today's (app
+  /// left open overnight on a sub-screen, then back to home). Called on
+  /// return to home from any screen, on every app resume and on the clock
+  /// tick: when the shown list is not today's (Vietnam), drop it and reload.
+  /// [minGap] keeps an offline phone from asking more than that often.
+  /// Returns true when it started a reload.
+  bool checkDay({Duration minGap = const Duration(seconds: 30)}) {
+    if (_disposed || _scheduleLoading || !todayListIsOtherDay) return false;
+    final t = DateTime.now();
+    final last = _lastDayReload;
+    if (last != null && t.difference(last).abs() < minGap) return false;
+    _lastDayReload = t;
+    unawaited(loadOverview());
+    return true;
+  }
 
   /// Starts the once-a-minute countdown refresh (idempotent).
   void startClock() {
     final every = _tickEvery;
     if (every == null || _ticker != null || _disposed) return;
     _ticker = Timer.periodic(every, (_) {
-      if (!_disposed) notifyListeners();
+      if (_disposed) return;
+      // The day turned while the app was open: today's list again.
+      checkDay(minGap: const Duration(minutes: 5));
+      notifyListeners();
     });
   }
 
@@ -238,6 +291,12 @@ class TeacherHomeViewModel extends ChangeNotifier {
 
   Future<void> loadOverview() async {
     if (!_disposed) {
+      // Another day's list is dropped, not shown while today's loads.
+      if (todayListIsOtherDay) {
+        _todayClasses = [];
+        _listDate = null;
+        _scheduleStaleAt = null;
+      }
       _scheduleLoading = true;
       notifyListeners();
     }
@@ -247,15 +306,30 @@ class TeacherHomeViewModel extends ChangeNotifier {
       final r = await _repository.overview(
         onStored: (o, at) {
           if (_disposed) return;
+          final day = _dayOf(o, at);
+          // A stored copy from another day is never painted as today's:
+          // the list stays loading until the answer (or the offline copy,
+          // marked with its date) comes.
+          if (day != todayIso) {
+            _applyOverview(o, day, listToo: false);
+            notifyListeners();
+            return;
+          }
           _scheduleStaleAt = at;
-          _applyOverview(o);
+          _applyOverview(o, day);
           _scheduleLoading = false;
           notifyListeners();
         },
       );
       if (_disposed) return;
       _scheduleStaleAt = r.fresh ? null : r.savedAt;
-      _applyOverview(r.data);
+      // A fresh answer without today_date (older server) is today's.
+      _applyOverview(
+        r.data,
+        r.fresh && (r.data.todayDate ?? '').trim().isEmpty
+            ? todayIso
+            : _dayOf(r.data, r.savedAt),
+      );
       _scheduleFailed = false;
       _scheduleLoading = false;
       notifyListeners();
@@ -267,6 +341,7 @@ class TeacherHomeViewModel extends ChangeNotifier {
         return;
       }
       _todayClasses = [];
+      _listDate = null;
       _scheduleFailed = true;
       _scheduleLoading = false;
       notifyListeners();

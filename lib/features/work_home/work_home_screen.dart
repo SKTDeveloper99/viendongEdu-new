@@ -5,6 +5,7 @@ import 'package:animations/animations.dart';
 import 'package:flutter/material.dart';
 
 import '../../components/home_header_bar.dart';
+import '../../core/app_route_observer.dart';
 import '../../core/crm_web/crm_web_target.dart';
 import '../../core/schedule/next_up.dart';
 import '../../data/api/teacher_conversations_api.dart';
@@ -54,14 +55,17 @@ const bool homeShowsNextList = bool.fromEnvironment(
 /// app already has, one focus card, at most six places, one "+ Giao việc";
 /// a two-tab bar (Trang chủ · Cá nhân) unless the debug switch turns it off.
 class WorkHomeScreen extends StatefulWidget {
-  const WorkHomeScreen({super.key});
+  /// Tests may inject the teacher view model; otherwise a teacher's home owns
+  /// its own.
+  final TeacherHomeViewModel? teacherViewModel;
+  const WorkHomeScreen({super.key, this.teacherViewModel});
 
   @override
   State<WorkHomeScreen> createState() => _WorkHomeScreenState();
 }
 
 class _WorkHomeScreenState extends State<WorkHomeScreen>
-    with WidgetsBindingObserver {
+    with WidgetsBindingObserver, RouteAware {
   TeacherHomeViewModel? _vm;
 
   Map<String, dynamic>? _me;
@@ -83,11 +87,18 @@ class _WorkHomeScreenState extends State<WorkHomeScreen>
   bool _authHandled = false;
   bool _signingOut = false;
   final _resume = ResumeGate();
+  bool _ownsVm = true;
+  ModalRoute<void>? _route;
 
   @override
   void initState() {
     super.initState();
-    if (_teacher) {
+    final injected = widget.teacherViewModel;
+    if (injected != null) {
+      _ownsVm = false;
+      _vm = injected..start();
+      _vm!.addListener(_onVm);
+    } else if (_teacher) {
       _vm = TeacherHomeViewModel(const TeacherHomeRepository())..start();
       _vm!.addListener(_onVm);
       AttendanceOutbox.instance.start();
@@ -99,20 +110,44 @@ class _WorkHomeScreenState extends State<WorkHomeScreen>
 
   // Back to the front: counts, the next class and the day card are fresh
   // again, as the old teacher home did (review 2026-11-17).
+  // Any return to the front, on any screen, also checks that the "today"
+  // list is today's (owner 2026-11-26); a stale one reloads at once.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (!_resume.shouldRefresh(state) || !mounted) return;
-    _refresh();
-    _vm?.loadOverview();
+    if (!mounted) return;
+    if (_resume.shouldRefresh(state)) {
+      _refresh();
+      _vm?.loadOverview();
+    } else if (state == AppLifecycleState.resumed) {
+      _vm?.checkDay();
+    }
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final r = ModalRoute.of(context);
+    if (r != null && r != _route) {
+      if (_route != null) appRouteObserver.unsubscribe(this);
+      _route = r;
+      appRouteObserver.subscribe(this, r);
+    }
+  }
+
+  // Back on the home from any screen above it.
+  @override
+  void didPopNext() => _vm?.checkDay();
+
+  @override
   void dispose() {
+    appRouteObserver.unsubscribe(this);
     WidgetsBinding.instance.removeObserver(this);
     _vm?.removeListener(_onVm);
     _vm?.stopClock();
-    if (_vm != null) AttendanceOutbox.instance.stop();
-    _vm?.dispose();
+    if (_vm != null && _ownsVm) {
+      AttendanceOutbox.instance.stop();
+      _vm?.dispose();
+    }
     super.dispose();
   }
 

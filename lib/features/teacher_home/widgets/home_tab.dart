@@ -35,16 +35,19 @@ class HomeTab extends StatelessWidget {
           unreadCount: vm.unreadCount,
           onBell: onBell,
         ),
-        if (vm.unreadFailed) TextButton(
-          onPressed: vm.loadUnreadCount,
-          child: const Text('Chưa cập nhật được thông báo. Thử lại'),
-        ),
+        if (vm.unreadFailed)
+          TextButton(
+            onPressed: vm.loadUnreadCount,
+            child: const Text('Chưa cập nhật được thông báo. Thử lại'),
+          ),
         Expanded(
           child: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (!vm.scheduleLoading && !vm.scheduleFailed)
+                if (!vm.scheduleLoading &&
+                    !vm.scheduleFailed &&
+                    !vm.todayListIsOtherDay)
                   NextUpCard(
                     state: vm.upNext,
                     emptyText: teacherNextUpEmpty,
@@ -66,6 +69,9 @@ class HomeTab extends StatelessWidget {
                   failed: vm.shownFailed,
                   expanded: scheduleExpanded,
                   staleAt: vm.viewingToday ? vm.scheduleStaleAt : null,
+                  oldDay: vm.viewingToday && vm.todayListIsOtherDay
+                      ? vm.todayListDay
+                      : null,
                   onToggle: onToggleExpanded,
                   onRetry: vm.viewingToday
                       ? vm.loadOverview

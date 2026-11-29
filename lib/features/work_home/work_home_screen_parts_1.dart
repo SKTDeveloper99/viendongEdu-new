@@ -168,6 +168,18 @@ extension _WorkHomeScreenStatePart1 on _WorkHomeScreenState {
     if (vm.scheduleLoading && !vm.scheduleFailed) {
       return const FocusSkeleton();
     }
+    // Offline with another day's stored list: say so, never a "next" class.
+    final oldDay = vm.todayListIsOtherDay ? vm.todayListDay : null;
+    if (oldDay != null) {
+      final classCard = CalmFocusCard(
+        text:
+            'Chưa tải được lịch dạy hôm nay (lịch đang lưu là ngày '
+            '${oldDay.day.toString().padLeft(2, '0')}/'
+            '${oldDay.month.toString().padLeft(2, '0')} — dữ liệu cũ)',
+        icon: Icons.cloud_off_outlined,
+      );
+      return _staff ? office : classCard;
+    }
     final next = vm.upNext;
     final e = next.entry;
     final classCard = e == null

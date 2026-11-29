@@ -43,6 +43,7 @@ Map<String, dynamic> _overview({String type = 'gvch'}) => {
     'name': 'Giảng Viên Thử Nghiệm',
     'type': type,
   },
+  'today_date': '2026-09-30',
   'today_sessions': [
     _slot('Môn thử nghiệm sáng', '07:30', '09:30'),
     _slot('Môn thử nghiệm tối', '18:30', '20:30'),

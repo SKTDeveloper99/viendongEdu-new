@@ -73,8 +73,9 @@ void main() {
   late List<Duration> delays;
   late List<(String, int)> paces;
 
-  TeacherHomeViewModel make() => TeacherHomeViewModel(
+  TeacherHomeViewModel make({DateTime Function()? now}) => TeacherHomeViewModel(
     repo,
+    now: now,
     pace: (id, {required windowMs}) {
       paces.add((id, windowMs));
       return Duration(milliseconds: windowMs ~/ 100);
@@ -111,7 +112,9 @@ void main() {
       seenWhileLoading = vm.todayClasses.length == 1 && !vm.scheduleLoading;
       return (data: _overview(sessions: 1), savedAt: saved, fresh: false);
     };
-    vm = make();
+    // The copy was stored the same Vietnam day (a stored copy from another
+    // day is never painted as today's: stale_today_test.dart).
+    vm = make(now: () => DateTime(2026, 9, 29, 9));
     await vm.loadOverview();
 
     expect(seenWhileLoading, isTrue);

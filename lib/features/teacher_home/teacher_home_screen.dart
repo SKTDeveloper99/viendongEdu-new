@@ -64,6 +64,8 @@ class _GvHomeScreenState extends State<GvHomeScreen>
         !_vm.shownLoading) {
       _vm.loadOverview();
       if (!_vm.viewingToday) _vm.reloadSelectedDay();
+    } else if (state == AppLifecycleState.resumed) {
+      _vm.checkDay();
     }
   }
 

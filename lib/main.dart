@@ -1,3 +1,4 @@
+import 'core/app_route_observer.dart';
 import 'features/work/my_work_screen.dart';
 import 'features/work/piece_screen.dart';
 import 'features/work_home/work_home_screen.dart';
@@ -134,6 +135,7 @@ class MyApp extends StatelessWidget {
   Widget _buildApp(ThemeMode themeMode) {
     return MaterialApp(
       navigatorKey: navigatorKey,
+      navigatorObservers: [appRouteObserver],
       title: 'ViendongEdu',
       theme: VdTheme.light(),
       darkTheme: VdTheme.dark(),

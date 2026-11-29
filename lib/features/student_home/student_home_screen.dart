@@ -1,6 +1,7 @@
 import 'package:animations/animations.dart';
 import 'package:flutter/material.dart';
 
+import '../../core/app_route_observer.dart';
 import '../../data/student_home_repository.dart';
 import '../../screens/student_board_screen.dart';
 import '../../services/crm_session_guard.dart';
@@ -25,13 +26,15 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
+class _HomeScreenState extends State<HomeScreen>
+    with WidgetsBindingObserver, RouteAware {
   late final StudentHomeViewModel _vm;
   late final bool _ownsViewModel;
   int _currentIndex = 0;
   bool _scheduleExpanded = true;
   bool _authHandled = false;
   final _resume = ResumeGate();
+  ModalRoute<void>? _route;
 
   @override
   void initState() {
@@ -45,7 +48,23 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final r = ModalRoute.of(context);
+    if (r != null && r != _route) {
+      if (_route != null) appRouteObserver.unsubscribe(this);
+      _route = r;
+      appRouteObserver.subscribe(this, r);
+    }
+  }
+
+  // Back on the home from any screen above it: today's list, not yesterday's.
+  @override
+  void didPopNext() => _vm.checkDay();
+
+  @override
   void dispose() {
+    appRouteObserver.unsubscribe(this);
     WidgetsBinding.instance.removeObserver(this);
     _vm.removeListener(_onChanged);
     _vm.stopClock();
@@ -55,7 +74,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (_resume.shouldRefresh(state)) _vm.refresh();
+    if (_resume.shouldRefresh(state)) {
+      _vm.refresh();
+    } else if (state == AppLifecycleState.resumed) {
+      _vm.checkDay();
+    }
   }
 
   // A 401 clears the session and returns to the login screen; a pending

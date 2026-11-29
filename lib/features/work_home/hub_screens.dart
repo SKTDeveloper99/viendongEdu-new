@@ -91,6 +91,9 @@ class _LichScreenState extends State<LichScreen> {
               failed: vm.shownFailed,
               expanded: _expanded,
               staleAt: vm.viewingToday ? vm.scheduleStaleAt : null,
+              oldDay: vm.viewingToday && vm.todayListIsOtherDay
+                  ? vm.todayListDay
+                  : null,
               onToggle: () => setState(() => _expanded = !_expanded),
               onRetry: vm.viewingToday ? vm.loadOverview : vm.reloadSelectedDay,
             ),
@@ -145,7 +148,9 @@ class LopScreen extends StatelessWidget {
         builder: (context, _) => ListView(
           padding: const EdgeInsets.only(bottom: 24),
           children: [
-            if (!vm.scheduleLoading && !vm.scheduleFailed)
+            if (!vm.scheduleLoading &&
+                !vm.scheduleFailed &&
+                !vm.todayListIsOtherDay)
               NextUpCard(
                 state: vm.upNext,
                 emptyText: teacherNextUpEmpty,
@@ -163,6 +168,7 @@ class LopScreen extends StatelessWidget {
                 failed: vm.scheduleFailed,
                 expanded: true,
                 staleAt: vm.scheduleStaleAt,
+                oldDay: vm.todayListIsOtherDay ? vm.todayListDay : null,
                 onToggle: () {},
                 onRetry: vm.loadOverview,
               ),
