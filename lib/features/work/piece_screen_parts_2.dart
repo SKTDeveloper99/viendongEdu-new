@@ -107,14 +107,35 @@ extension _PieceScreenStatePart2 on _PieceScreenState {
           ),
         ),
         const SizedBox(height: 6),
+        // LAW T-69 (as the web's task window): when it was given and by
+        // whom, and for a Lịch tuần line piece the day(s) it begins.
         Text(
-          [
-            'Giao bởi ${t['created_by_name'] ?? '—'}',
-            if (dueLabel(t['due_at']).isNotEmpty) dueLabel(t['due_at']),
-            if (total > 0) '$done/$total đã duyệt',
-          ].join(' · '),
+          givenLabel(t).isNotEmpty
+              ? givenLabel(t)
+              : 'Giao bởi ${t['created_by_name'] ?? '—'}',
+          key: const ValueKey('piece-given'),
           style: TextStyle(color: vd.inkMuted),
         ),
+        if (startOnLabel(t).isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Text(
+              startOnLabel(t),
+              key: const ValueKey('piece-start'),
+              style: TextStyle(color: vd.ink, fontWeight: FontWeight.w600),
+            ),
+          ),
+        if (dueLabel(t['due_at']).isNotEmpty || total > 0)
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Text(
+              [
+                if (dueLabel(t['due_at']).isNotEmpty) dueLabel(t['due_at']),
+                if (total > 0) '$done/$total đã duyệt',
+              ].join(' · '),
+              style: TextStyle(color: vd.inkMuted),
+            ),
+          ),
         if (line != null || t['space_name'] != null) ...[
           const SizedBox(height: 10),
           Wrap(
