@@ -203,6 +203,61 @@ void main() {
     });
 
     test(
+      'a today_date that is not a plain YYYY-MM-DD is not trusted',
+      () async {
+        // A timestamp whose first ten characters are yesterday's UTC date.
+        final ts = CrmTeacherOverview.fromJson({
+          'teacher': {'teacher_id': 'T-TEST-1'},
+          'today_date': '2026-11-29T17:00:00.000Z',
+          'today_sessions': [
+            {'mhten': 'Môn hôm nay', 'thoigianbd': '07:30'},
+          ],
+        });
+        repo.overviewFn = (_) async =>
+            (data: ts, savedAt: DateTime.now(), fresh: true);
+        final vm = make();
+        await vm.loadOverview();
+        expect(vm.todayListIsOtherDay, isFalse); // fresh answer: today's
+        expect(vm.checkDay(), isFalse); // no endless reload
+        expect(vm.upNext.entry?.subject, 'Môn hôm nay');
+
+        // A stored copy with such a value is dated by when it was saved.
+        late TeacherHomeViewModel vm2;
+        List<String>? whileStored;
+        repo.overviewFn = (onStored) async {
+          onStored!(ts, _savedYesterday);
+          whileStored = _subjects(vm2);
+          return (data: _new, savedAt: DateTime.now(), fresh: true);
+        };
+        vm2 = make();
+        await vm2.loadOverview();
+        expect(whileStored, isEmpty);
+        vm.dispose();
+        vm2.dispose();
+      },
+    );
+
+    test('offline retry keeps the marked old list on screen', () async {
+      repo.overviewFn = _offline;
+      final vm = make();
+      await vm.loadOverview();
+      expect(vm.todayListIsOtherDay, isTrue);
+
+      final gate = Completer<CachedOverview>();
+      repo.overviewFn = (_) => gate.future;
+      final retry = vm.loadOverview();
+      expect(vm.scheduleLoading, isFalse); // no skeleton
+      expect(_subjects(vm), ['Môn hôm qua']);
+      expect(vm.todayListIsOtherDay, isTrue); // still marked, never today's
+      expect(vm.upNext.entry, isNull);
+      expect(vm.checkDay(), isFalse); // one reload at a time
+      gate.complete((data: _new, savedAt: DateTime.now(), fresh: true));
+      await retry;
+      expect(_subjects(vm), ['Môn hôm nay']);
+      vm.dispose();
+    });
+
+    test(
       'checkDay does nothing on a today list and is rate-limited offline',
       () async {
         final vm = make();

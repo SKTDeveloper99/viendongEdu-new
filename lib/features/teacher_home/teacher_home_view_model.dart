@@ -67,6 +67,7 @@ class TeacherHomeViewModel extends ChangeNotifier {
   /// while nothing is loaded.
   String? _listDate;
   DateTime? _lastDayReload;
+  bool _overviewInFlight = false;
 
   List<Map<String, dynamic>> get todayClasses => _todayClasses;
   bool get scheduleLoading => _scheduleLoading;
@@ -162,10 +163,16 @@ class TeacherHomeViewModel extends ChangeNotifier {
 
   /// The day an overview's `today_sessions` are for: its `today_date`, else
   /// (an older server) the Vietnam day it was fetched or stored.
-  static String _dayOf(CrmTeacherOverview o, DateTime at) {
-    final d = o.todayDate?.trim() ?? '';
-    if (d.length >= 10) return d.substring(0, 10);
-    return SchoolCalendar(clock: () => at).todayIso;
+  static String _dayOf(CrmTeacherOverview o, DateTime at) =>
+      _plainDay(o.todayDate) ?? SchoolCalendar(clock: () => at).todayIso;
+
+  static final _ymd = RegExp(r'^\d{4}-\d{2}-\d{2}$');
+
+  /// `today_date` only as a plain YYYY-MM-DD; anything else (a timestamp, a
+  /// malformed value) is not trusted as a day.
+  static String? _plainDay(String? raw) {
+    final d = raw?.trim() ?? '';
+    return _ymd.hasMatch(d) ? d : null;
   }
 
   /// Profile and the weekly pattern hold for any day; the "today" list only
@@ -223,7 +230,7 @@ class TeacherHomeViewModel extends ChangeNotifier {
   /// [minGap] keeps an offline phone from asking more than that often.
   /// Returns true when it started a reload.
   bool checkDay({Duration minGap = const Duration(seconds: 30)}) {
-    if (_disposed || _scheduleLoading || !todayListIsOtherDay) return false;
+    if (_disposed || _overviewInFlight || !todayListIsOtherDay) return false;
     final t = DateTime.now();
     final last = _lastDayReload;
     if (last != null && t.difference(last).abs() < minGap) return false;
@@ -291,15 +298,13 @@ class TeacherHomeViewModel extends ChangeNotifier {
 
   Future<void> loadOverview() async {
     if (!_disposed) {
-      // Another day's list is dropped, not shown while today's loads.
-      if (todayListIsOtherDay) {
-        _todayClasses = [];
-        _listDate = null;
-        _scheduleStaleAt = null;
-      }
-      _scheduleLoading = true;
+      // Another day's list stays on screen, marked with its date and
+      // "dữ liệu cũ" (never as today's, never a next class), while today's
+      // loads: an offline retry does not blank it into a skeleton.
+      if (!todayListIsOtherDay) _scheduleLoading = true;
       notifyListeners();
     }
+    _overviewInFlight = true;
     try {
       // Một lời gọi CRM duy nhất: hồ sơ + lịch dạy hôm nay + tóm tắt học kỳ
       // (`GET /api/teacher/me/overview`) — thay cho IMS `giangvien/tkbtheongay`.
@@ -323,10 +328,10 @@ class TeacherHomeViewModel extends ChangeNotifier {
       );
       if (_disposed) return;
       _scheduleStaleAt = r.fresh ? null : r.savedAt;
-      // A fresh answer without today_date (older server) is today's.
+      // A fresh answer without a usable today_date (older server) is today's.
       _applyOverview(
         r.data,
-        r.fresh && (r.data.todayDate ?? '').trim().isEmpty
+        r.fresh && _plainDay(r.data.todayDate) == null
             ? todayIso
             : _dayOf(r.data, r.savedAt),
       );
@@ -345,6 +350,8 @@ class TeacherHomeViewModel extends ChangeNotifier {
       _scheduleFailed = true;
       _scheduleLoading = false;
       notifyListeners();
+    } finally {
+      _overviewInFlight = false;
     }
   }
 
