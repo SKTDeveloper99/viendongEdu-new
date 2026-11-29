@@ -37,9 +37,16 @@ String startOnLabel(Map task) {
 /// "Giao: 29/11/2026 19:22 · Cao đẳng Viễn Đông" (the web's tdGivenHtml),
 /// in Vietnam time whatever the phone's zone; '' without `created_at`.
 String givenLabel(Map task) {
-  final at = DateTime.tryParse('${task['created_at'] ?? ''}');
+  final raw = '${task['created_at'] ?? ''}'.trim();
+  final at = DateTime.tryParse(raw);
   if (at == null) return '';
-  final d = at.toUtc().add(const Duration(hours: 7));
+  // A time with a zone (Z, +07:00) is turned into Vietnam time; one without
+  // is already Vietnam wall time and is read as it stands.
+  final zoned = RegExp(
+    r'[T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?\s*(Z|[+-]\d{2}(:?\d{2})?)$',
+    caseSensitive: false,
+  ).hasMatch(raw);
+  final d = zoned ? at.toUtc().add(const Duration(hours: 7)) : at;
   final by = '${task['created_by_name'] ?? ''}'.trim();
   return 'Giao: ${_two(d.day)}/${_two(d.month)}/${d.year} '
       '${_two(d.hour)}:${_two(d.minute)}${by.isEmpty ? '' : ' · $by'}';

@@ -47,6 +47,21 @@ void main() {
   }
 
   group('header: Giao and Bắt đầu (task-dates.js wording)', () {
+    test('a created_at with no zone is already Vietnam wall time', () {
+      for (final raw in [
+        '2026-11-29 19:22:00',
+        '2026-11-29T19:22:00',
+        '2026-11-29T19:22:00+07:00',
+        '2026-11-29T12:22:00Z',
+      ]) {
+        expect(
+          givenLabel({'created_at': raw}),
+          'Giao: 29/11/2026 19:22',
+          reason: raw,
+        );
+      }
+    });
+
     test('Giao in Vietnam time with the giver', () {
       expect(
         givenLabel({
