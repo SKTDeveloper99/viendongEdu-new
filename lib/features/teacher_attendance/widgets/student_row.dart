@@ -157,7 +157,10 @@ class _Pill extends StatelessWidget {
       child: AnimatedContainer(
         duration: VdMotion.of(context).quick,
         curve: VdMotion.curve,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        // About 44 px tall (was 29): the teacher's most frequent tap, where
+        // a slip marks a student Vắng. Width is unchanged so the row still
+        // fits a 360 dp phone at larger text.
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
         decoration: BoxDecoration(
           color: selected ? color : context.vd.surfaceAlt,
           borderRadius: BorderRadius.circular(20),

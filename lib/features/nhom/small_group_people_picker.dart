@@ -8,12 +8,16 @@ class PeoplePicker extends StatefulWidget {
 
   /// Most people that can be ticked; a further tap says so (null: no limit).
   final int? max;
+
+  /// User ids not offered at all (e.g. people already in the group).
+  final Set<String> exclude;
   const PeoplePicker({
     super.key,
     this.work = true,
     required this.title,
     this.single = false,
     this.max,
+    this.exclude = const {},
   });
 
   @override
@@ -45,6 +49,7 @@ class _PeoplePickerState extends State<PeoplePicker> {
         .where(
           (x) =>
               '${x['id']}' != me &&
+              !widget.exclude.contains('${x['id']}') &&
               (!widget.work || x['can_receive_work'] != false),
         )
         .toList();

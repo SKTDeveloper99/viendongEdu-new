@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../theme/vd_tokens.dart';
+import '../../../components/vd_back_button.dart';
 
 /// Orange header of the detail page: back arrow, subject name, semester.
 class ClassDetailHeader extends StatelessWidget {
@@ -24,12 +25,7 @@ class ClassDetailHeader extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          GestureDetector(
-            onTap: () => Navigator.pop(context),
-            child: Icon(Icons.arrow_back_ios,
-                color: context.vd.onPrimary, size: 20),
-          ),
-          const SizedBox(height: 10),
+          VdBackButton(color: context.vd.onPrimary),
           Text(title,
               style: TextStyle(
                   fontSize: 19,

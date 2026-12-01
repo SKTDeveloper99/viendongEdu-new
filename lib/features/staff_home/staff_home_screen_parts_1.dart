@@ -3,6 +3,9 @@ part of 'staff_home_screen.dart';
 class _StaffHomeScreenState extends State<StaffHomeScreen> {
   Map<String, dynamic>? _counts;
 
+  /// The last load failed: said on screen, never a silent "Đang tải…".
+  bool _failed = false;
+
   @override
   void initState() {
     super.initState();
@@ -13,12 +16,20 @@ class _StaffHomeScreenState extends State<StaffHomeScreen> {
     try {
       final me = await AppMeApi.me();
       if (mounted) {
-        setState(
-          () => _counts = (me['counts'] as Map?)?.cast<String, dynamic>(),
-        );
+        setState(() {
+          _counts = (me['counts'] as Map?)?.cast<String, dynamic>();
+          _failed = false;
+        });
       }
     } on EmsException catch (e) {
-      if (mounted && e.statusCode == 401) handleCrmAuthError(context, e);
+      if (!mounted) return;
+      if (e.statusCode == 401) {
+        handleCrmAuthError(context, e);
+      } else {
+        setState(() => _failed = true);
+      }
+    } catch (_) {
+      if (mounted) setState(() => _failed = true);
     }
   }
 
@@ -85,9 +96,12 @@ class _StaffHomeScreenState extends State<StaffHomeScreen> {
             const SizedBox(height: 4),
             Text(
               c == null
-                  ? 'Đang tải…'
-                  : '${n('to_review')} bài nộp chờ duyệt · ${n('received_open')} việc đang chờ bạn',
-              style: TextStyle(color: vd.inkMuted),
+                  ? (_failed
+                        ? 'Chưa tải được số liệu. Kéo xuống để thử lại.'
+                        : 'Đang tải…')
+                  : '${n('to_review')} bài nộp chờ duyệt · ${n('received_open')} việc đang chờ bạn'
+                        '${_failed ? ' · chưa cập nhật được, kéo xuống để thử lại' : ''}',
+              style: TextStyle(color: _failed ? vd.danger : vd.inkMuted),
             ),
             const SizedBox(height: 16),
             GridView.count(

@@ -44,6 +44,14 @@ class ClassStudentsScreen extends StatelessWidget {
                   ),
                   if (staleSince != null) StaleNote(staleSince!, fontSize: 16),
                   const SizedBox(height: 14),
+                  if (c.students.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 24),
+                      child: Text(
+                        'Lớp này chưa có sinh viên.',
+                        style: TextStyle(color: context.vd.inkMuted),
+                      ),
+                    ),
                 ],
               );
             }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/crm_teacher_profile.dart';
 import '../theme/vd_tokens.dart';
+import '../components/vd_back_button.dart';
 
 /// Chỉ hiển thị số liệu — nhưng có nút sửa (góc phải header), điều hướng
 /// sang `ProfileEditScreen` (route '/profile_edit'). Khi màn đó pop về với
@@ -64,12 +65,7 @@ class GvProfileInfoScreen extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  GestureDetector(
-                    onTap: () => Navigator.pop(context),
-                    child: Icon(Icons.arrow_back_ios,
-                        color: context.vd.onPrimary, size: 20),
-                  ),
-                  const SizedBox(width: 8),
+                  VdBackButton(color: context.vd.onPrimary),
                   Expanded(
                     child: Text(
                       'Thông tin cá nhân',

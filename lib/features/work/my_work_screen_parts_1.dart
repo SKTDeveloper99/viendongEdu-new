@@ -139,7 +139,7 @@ extension _MyWorkScreenStatePart1 on _MyWorkScreenState {
     return RefreshIndicator(
       onRefresh: _loadReceived,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
         children: [
           if (open.isEmpty) _empty('Không có việc nào đang chờ bạn.'),
           for (final a in open) _receivedCard(a),
@@ -158,7 +158,7 @@ extension _MyWorkScreenStatePart1 on _MyWorkScreenState {
     return RefreshIndicator(
       onRefresh: _loadGiven,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
         children: [
           if (_activeGiven.isEmpty)
             _empty('Chưa có việc nào người nhận đang làm.'),
@@ -189,7 +189,7 @@ extension _MyWorkScreenStatePart1 on _MyWorkScreenState {
     return RefreshIndicator(
       onRefresh: () => Future.wait([_loadGiven(), _loadReviewQueue()]),
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
         children: [
           if (list.isEmpty && extra.isEmpty)
             _empty('Không có bài nộp nào chờ bạn duyệt.'),

@@ -117,10 +117,34 @@ class _ConversationThreadScreenState extends State<ConversationThreadScreen> {
         ),
       );
     }
-    return ListView(
-      controller: _scroll,
-      padding: const EdgeInsets.all(16),
-      children: [for (final m in _vm.messages) MessageBubble(message: m)],
+    // The thread loads once on open: a pull brings in a student's new reply
+    // (the list keeps showing meanwhile). An empty thread says so.
+    return RefreshIndicator(
+      // load() keeps the thread on a failure: say so instead of a silent
+      // spinner (a 401 is handled by _onChanged).
+      onRefresh: () async {
+        await _vm.load();
+        if (mounted && _vm.error != null && _vm.authError == null) {
+          _toast('Chưa tải lại được tin nhắn: ${_vm.error}');
+        }
+      },
+      child: ListView(
+        controller: _scroll,
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(16),
+        children: [
+          if (_vm.messages.isEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 48),
+              child: Text(
+                'Chưa có tin nhắn nào.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: context.vd.inkMuted),
+              ),
+            ),
+          for (final m in _vm.messages) MessageBubble(message: m),
+        ],
+      ),
     );
   }
 

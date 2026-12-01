@@ -6,6 +6,7 @@ import '../services/crm_session_guard.dart';
 import '../components/skeleton.dart';
 import '../theme/vd_tokens.dart';
 import '../core/schedule/buoi.dart';
+import '../components/vd_back_button.dart';
 
 typedef _Semester = CrmSemester;
 
@@ -163,12 +164,7 @@ class _GvLopHocScreenState extends State<GvLopHocScreen> {
               children: [
                 Row(
                   children: [
-                    GestureDetector(
-                      onTap: () => Navigator.pop(context),
-                      child: Icon(Icons.arrow_back_ios,
-                          color: context.vd.onPrimary, size: 20),
-                    ),
-                    const SizedBox(width: 8),
+                    VdBackButton(color: context.vd.onPrimary),
                     Text(
                       'Lớp học',
                       style: TextStyle(

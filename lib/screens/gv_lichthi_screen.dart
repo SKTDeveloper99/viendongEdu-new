@@ -4,6 +4,7 @@ import '../services/crm_teacher_api.dart';
 import '../services/crm_session_guard.dart';
 import '../components/skeleton.dart';
 import '../theme/vd_tokens.dart';
+import '../components/vd_back_button.dart';
 
 class _Semester {
   final int id;
@@ -140,12 +141,7 @@ class _GvLichThiScreenState extends State<GvLichThiScreen> {
               children: [
                 Row(
                   children: [
-                    GestureDetector(
-                      onTap: () => Navigator.pop(context),
-                      child: Icon(Icons.arrow_back_ios,
-                          color: context.vd.onPrimary, size: 20),
-                    ),
-                    const SizedBox(width: 8),
+                    VdBackButton(color: context.vd.onPrimary),
                     Text(
                       'Lịch thi',
                       style: TextStyle(

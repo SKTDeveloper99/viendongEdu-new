@@ -14,6 +14,30 @@ List<HomeTileSpec> _six() => [
 ];
 
 void main() {
+  testWidgets(
+    'large phone text: tile content shrinks, never paints past the tile',
+    (t) async {
+      await t.pumpWidget(
+        MediaQuery(
+          data: const MediaQueryData(
+            size: Size(360, 640),
+            textScaler: TextScaler.linear(2.0),
+          ),
+          child: _app(
+            SizedBox(
+              width: 340,
+              height: 150,
+              child: HomeTileGrid(tiles: _six()),
+            ),
+          ),
+        ),
+      );
+      expect(t.takeException(), isNull);
+      final tile = t.getSize(find.byType(HomeTile).first);
+      expect(tile.height, lessThan(homeTileHeight));
+    },
+  );
+
   testWidgets('tiles keep one comfortable height on an empty tall home', (
     t,
   ) async {

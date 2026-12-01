@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../models/teaching_report_models.dart';
 import '../../../theme/vd_tokens.dart';
+import 'confirm_cancelled.dart';
 
 /// "Báo cáo giảng dạy buổi này" (LAW T-28). The teacher always taps: one tap
 /// for the full timetable periods (when known), a stepper for fewer, or
@@ -157,7 +158,12 @@ class _TeachingReportSheetState extends State<TeachingReportSheet> {
               const SizedBox(height: 12),
             ],
             OutlinedButton.icon(
-              onPressed: () => _done(TeachingOutcome.cancelled, 0),
+              onPressed: () async {
+                if (await confirmClassCancelled(context, widget.title) &&
+                    mounted) {
+                  _done(TeachingOutcome.cancelled, 0);
+                }
+              },
               icon: const Icon(Icons.event_busy_outlined),
               label: const Text('Buổi học nghỉ'),
             ),

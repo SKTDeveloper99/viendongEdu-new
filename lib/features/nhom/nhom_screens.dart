@@ -142,8 +142,21 @@ class _NhomListScreenState extends State<NhomListScreen> {
           : RefreshIndicator(
               onRefresh: _load,
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
                 children: [
+                  // In no group: say so and what to do, not a blank page.
+                  if (mine.isEmpty && others.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 48),
+                      child: Text(
+                        _canCreate
+                            ? 'Bạn chưa ở nhóm nào. Bấm "Nhóm mới" để mở một nhóm.'
+                            : 'Bạn chưa ở nhóm nào. Khi được thêm vào một nhóm, '
+                                  'nhóm đó sẽ hiện ở đây.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: vd.inkMuted),
+                      ),
+                    ),
                   for (final s in mine) _tile(vd, s),
                   if (others.isNotEmpty) ...[
                     Padding(
@@ -218,6 +231,9 @@ class _NhomScreenState extends State<NhomScreen> {
 
   /// A post is on its way: a second tap does nothing (no double post).
   bool _posting = false;
+
+  /// A member is being added or removed: the buttons wait.
+  bool _membersBusy = false;
 
   List<Map<String, dynamic>> _feed = const [];
 

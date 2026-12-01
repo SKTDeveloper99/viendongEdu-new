@@ -7,6 +7,7 @@ import '../features/teacher_attendance/schedule_card.dart';
 import '../core/school_calendar.dart';
 import '../models/crm_teacher_class.dart';
 import '../theme/vd_tokens.dart';
+import '../components/vd_back_button.dart';
 
 class GvScheduleScreen extends StatefulWidget {
   final SchoolCalendar? calendar;
@@ -181,15 +182,7 @@ class _GvScheduleScreenState extends State<GvScheduleScreen>
                 children: [
                   Row(
                     children: [
-                      GestureDetector(
-                        onTap: () => Navigator.pop(context),
-                        child: Icon(
-                          Icons.arrow_back_ios,
-                          color: context.vd.onPrimary,
-                          size: 20,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
+                      VdBackButton(color: context.vd.onPrimary),
                       Text(
                         'Lịch dạy',
                         style: TextStyle(

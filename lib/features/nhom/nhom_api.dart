@@ -6,9 +6,26 @@ abstract final class NhomApi {
   static Future<Map<String, dynamic>> list() =>
       EmsApiService.sendMap('GET', '/spaces');
 
-  /// `GET /spaces/:id` → `{space, members, counts, can_manage, me}`.
+  /// `GET /spaces/:id` → `{space, members, counts, can_manage,
+  /// can_manage_members, me}`. `can_manage_members` (LAW P-32): admins, and
+  /// the group's own active head.
   static Future<Map<String, dynamic>> one(String id) =>
       EmsApiService.sendMap('GET', '/spaces/$id');
+
+  /// `POST /spaces/:id/members {user_id}` — LAW P-32: the group's head adds
+  /// ordinary members (any active staff account); the server keeps the ring
+  /// limits and answers a refusal in Vietnamese.
+  static Future<Map<String, dynamic>> addMember(String id, String userId) =>
+      EmsApiService.sendMap(
+        'POST',
+        '/spaces/$id/members',
+        body: {'user_id': userId},
+      );
+
+  /// `DELETE /spaces/:id/members/:userId` — LAW P-32: the head removes
+  /// ordinary members, never a head. Work already given is not deleted.
+  static Future<Map<String, dynamic>> removeMember(String id, String userId) =>
+      EmsApiService.sendMap('DELETE', '/spaces/$id/members/$userId');
 
   static Future<List<Map<String, dynamic>>> feed(String id) async {
     final b = await EmsApiService.sendMap('GET', '/spaces/$id/feed');

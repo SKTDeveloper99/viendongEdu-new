@@ -138,9 +138,34 @@ class HomeTile extends StatelessWidget {
                               Flexible(child: label),
                             ],
                           )
-                        : Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [icon, const SizedBox(height: 10), label],
+                        // Large phone text (×1.3, ×1.5) made icon + label
+                        // taller than the fixed tile and painted past it.
+                        // The tile keeps its height (owner 2026-11-17); the
+                        // content shrinks to fit instead. At the default
+                        // size nothing changes: the label still ellipsizes
+                        // at the tile's width.
+                        : LayoutBuilder(
+                            builder: (context, box) => Center(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: SizedBox(
+                                  width: box.maxWidth,
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 4,
+                                    ),
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        icon,
+                                        const SizedBox(height: 10),
+                                        label,
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
                           ),
                   ),
                   if (spec.badge > 0)

@@ -308,12 +308,28 @@ void main() {
       );
     });
 
-    testWidgets('Buổi học nghỉ records 0', (t) async {
+    testWidgets('Buổi học nghỉ asks once, then records 0', (t) async {
       await offer(t);
       await t.tap(find.text('Buổi học nghỉ'));
       await t.pumpAndSettle();
+      expect(find.text('Báo buổi học này nghỉ?'), findsOneWidget);
+      expect(posts, isEmpty);
+      await t.tap(find.text('Báo nghỉ'));
+      await t.pumpAndSettle();
       expect(posts.single['outcome'], 'cancelled');
       expect(posts.single['actual_periods'], 0);
+    });
+
+    testWidgets('Buổi học nghỉ then Thôi: nothing sent, sheet stays', (
+      t,
+    ) async {
+      await offer(t);
+      await t.tap(find.text('Buổi học nghỉ'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Thôi'));
+      await t.pumpAndSettle();
+      expect(posts, isEmpty);
+      expect(find.text('Buổi học nghỉ'), findsOneWidget);
     });
 
     testWidgets('already reported on the server: not asked', (t) async {

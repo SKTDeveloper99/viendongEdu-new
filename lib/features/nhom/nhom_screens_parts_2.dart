@@ -62,23 +62,145 @@ extension _NhomScreenStatePart2 on _NhomScreenState {
     ),
   );
 
-  Widget _membersTab(VdTokens vd) => ListView(
-    padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
-    children: [
-      for (final m in _members)
-        ListTile(
-          leading: CircleAvatar(
-            backgroundColor: vd.accentSoft,
-            child: Text(
-              _initialOf('${m['full_name'] ?? ''}'),
-              style: TextStyle(color: vd.accent),
+  /// LAW P-32: admins and the group's own active head add and remove
+  /// ordinary members; the server says who (`can_manage_members`).
+  bool get _canManageMembers => _one?['can_manage_members'] == true;
+
+  Widget _membersTab(VdTokens vd) {
+    final me = AppSession.instance.userId;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
+      children: [
+        if (_canManageMembers)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: OutlinedButton.icon(
+              onPressed: _membersBusy ? null : _addMembers,
+              icon: const Icon(Icons.person_add_alt_1_outlined),
+              label: const Text('Thêm người vào nhóm'),
             ),
           ),
-          title: Text('${m['teacher_name'] ?? m['full_name'] ?? ''}'),
-          subtitle: Text(m['role'] == 'lead' ? 'Trưởng nhóm' : 'Thành viên'),
+        for (final m in _members)
+          ListTile(
+            leading: CircleAvatar(
+              backgroundColor: vd.accentSoft,
+              child: Text(
+                _initialOf('${m['full_name'] ?? ''}'),
+                style: TextStyle(color: vd.accent),
+              ),
+            ),
+            title: Text('${m['teacher_name'] ?? m['full_name'] ?? ''}'),
+            subtitle: Text(m['role'] == 'lead' ? 'Trưởng nhóm' : 'Thành viên'),
+            // A head is never removed here (admins do that on Viva).
+            trailing:
+                _canManageMembers &&
+                    m['role'] != 'lead' &&
+                    '${m['user_id']}' != me
+                ? IconButton(
+                    tooltip: 'Bỏ khỏi nhóm',
+                    onPressed: _membersBusy ? null : () => _removeMember(m),
+                    icon: Icon(
+                      Icons.person_remove_outlined,
+                      color: vd.inkMuted,
+                    ),
+                  )
+                : null,
+          ),
+      ],
+    );
+  }
+
+  Future<void> _addMembers() async {
+    final have = {for (final m in _members) '${m['user_id']}'};
+    final picked = await Navigator.push<Map<String, String>>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => PeoplePicker(
+          work: false,
+          title: 'Thêm người vào nhóm',
+          exclude: have,
         ),
-    ],
-  );
+      ),
+    );
+    if (picked == null || picked.isEmpty || !mounted) return;
+    _set(() => _membersBusy = true);
+    final ids = picked.keys.toList();
+    var done = 0; // answered by the server, in order
+    var added = 0; // `added: false` = already in the group
+    try {
+      for (final id in ids) {
+        final r = await NhomApi.addMember(widget.spaceId, id);
+        done++;
+        if (r['added'] != false) added++;
+      }
+      if (mounted) {
+        showSuccessSnack(
+          context,
+          added == 0
+              ? 'Những người này đã ở trong nhóm.'
+              : 'Đã thêm $added người vào nhóm.',
+        );
+      }
+    } catch (e) {
+      // Stopped at the first refusal: name that person, keep the server's
+      // own sentence (e.g. the ring limit and whom to ask), count the rest.
+      final who = picked[ids[done]] ?? 'người tiếp theo';
+      final left = ids.length - done - 1;
+      if (mounted) {
+        await _guard(
+          context,
+          e,
+          (m) => showErrorSnack(
+            context,
+            [
+              if (added > 0) 'Đã thêm $added người.',
+              'Chưa thêm được $who: $m',
+              if (left > 0) '$left người sau chưa được thêm.',
+            ].join(' '),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) _set(() => _membersBusy = false);
+    }
+    if (mounted) await _load();
+  }
+
+  Future<void> _removeMember(Map<String, dynamic> m) async {
+    final raw = '${m['teacher_name'] ?? m['full_name'] ?? ''}'.trim();
+    final name = raw.isEmpty ? 'người này' : raw;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text('Bỏ $name khỏi nhóm?'),
+        content: const Text(
+          'Họ sẽ không còn là thành viên của nhóm. '
+          'Việc đã giao cho họ không bị xoá.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(c, false),
+            child: const Text('Thôi'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(c, true),
+            child: const Text('Bỏ khỏi nhóm'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    _set(() => _membersBusy = true);
+    try {
+      await NhomApi.removeMember(widget.spaceId, '${m['user_id']}');
+      if (mounted) showSuccessSnack(context, 'Đã bỏ $name khỏi nhóm.');
+    } catch (e) {
+      if (mounted) await _guard(context, e, (s) => showErrorSnack(context, s));
+    } finally {
+      if (mounted) _set(() => _membersBusy = false);
+    }
+    if (mounted) await _load();
+  }
 }
 
 /// "Giao việc" inside a group: title, note, hạn, who (default: everyone else).

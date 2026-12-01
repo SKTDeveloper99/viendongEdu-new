@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../class_manager_models.dart';
 import '../../../theme/vd_tokens.dart';
+import '../../../components/vd_back_button.dart';
 
 /// Orange header: back arrow, title, class-count pill and semester dropdown.
 class ClassManagerHeader extends StatelessWidget {
@@ -40,15 +41,7 @@ class ClassManagerHeader extends StatelessWidget {
         children: [
           Row(
             children: [
-              GestureDetector(
-                onTap: () => Navigator.pop(context),
-                child: Icon(
-                  Icons.arrow_back_ios,
-                  color: context.vd.onPrimary,
-                  size: 20,
-                ),
-              ),
-              const SizedBox(width: 8),
+              VdBackButton(color: context.vd.onPrimary),
               Expanded(
                 child: Text(
                   'Lớp của tôi',
