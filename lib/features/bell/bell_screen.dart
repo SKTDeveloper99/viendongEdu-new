@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/crm_web/crm_web_target.dart';
 import '../../services/crm_session_guard.dart';
 import '../../services/ems_api_service.dart';
 import '../../theme/vd_tokens.dart';
@@ -81,6 +82,11 @@ class _BellScreenState extends State<BellScreen> {
       to = NhomScreen(spaceId: spaceId, name: 'Nhóm');
     } else if (noticeId != null && noticeId.isNotEmpty) {
       to = NoticeDetailScreen(id: noticeId);
+    } else if (_isCaseBell(p)) {
+      // "Câu trả lời chờ duyệt" and the daily digest say "Vào Sinh viên
+      // quan tâm": open that Viva page instead of nothing.
+      await Navigator.pushNamed(context, const CrmTarget.students().routeName);
+      return;
     }
     if (to != null) {
       await Navigator.push(context, MaterialPageRoute(builder: (_) => to!));
@@ -131,7 +137,8 @@ class _BellScreenState extends State<BellScreen> {
                         final hasPiece =
                             pl['task_id'] != null ||
                             pl['space_id'] != null ||
-                            pl['notice_id'] != null;
+                            pl['notice_id'] != null ||
+                            _isCaseBell(pl);
                         return ListTile(
                           onTap: () => _open(n),
                           leading: Icon(
@@ -168,3 +175,7 @@ class _BellScreenState extends State<BellScreen> {
     );
   }
 }
+
+/// Student-care bells (server `lib/students/case-notify.js`, `case-digest.js`)
+/// carry `case_id` / `case_ids` and no task, group or notice.
+bool _isCaseBell(Map p) => p['case_id'] != null || p['case_ids'] != null;

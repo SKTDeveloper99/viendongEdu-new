@@ -113,8 +113,8 @@ class _NoticeComposeScreenState extends State<NoticeComposeScreen> {
     final vd = context.vd;
     final kinds = [
       'person',
-      'space',
-      'line',
+      for (final (l, k) in [('spaces', 'space'), ('lines', 'line')])
+        if (_t == null || _kind == k || _list(l).isNotEmpty) k,
       if (_t?['khoa_allowed'] != false) 'khoa',
       'people',
       if (_t?['school'] == true) 'school',

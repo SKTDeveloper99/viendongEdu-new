@@ -228,10 +228,13 @@ extension _MyWorkScreenStatePart1 on _MyWorkScreenState {
       chip: workSection(a) == 'closed' && a['status'] != 'cancelled'
           ? 'Không hoàn thành'
           : statusLabel(
-              '${a['status']}',
-              acknowledged: a['acknowledged_at'] != null,
-              returned: asInt(a['returned_count']),
-            ),
+                  '${a['status']}',
+                  acknowledged: a['acknowledged_at'] != null,
+                  returned: asInt(a['returned_count']),
+                ) +
+                (a['is_overdue'] == true && workSection(a) == 'open'
+                    ? ' · quá hạn'
+                    : ''),
       chipTone: workSection(a) == 'closed'
           ? _Tone.neutral
           : returned || a['is_overdue'] == true
