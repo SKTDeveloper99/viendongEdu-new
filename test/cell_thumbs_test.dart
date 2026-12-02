@@ -1,7 +1,6 @@
 // Nhóm table photo cells: thumbnails asked with ?size=thumb, at most three
 // at a time (the DataTable builds every row at once), and reused from the
 // phone on the next opening. Fixtures fictional.
-import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
