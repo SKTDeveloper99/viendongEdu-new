@@ -16,7 +16,7 @@ import 'package:viendongedu2_flutter/features/student_home/student_home_screen.d
 import 'package:viendongedu2_flutter/features/student_home/student_home_view_model.dart';
 import 'package:viendongedu2_flutter/models/crm_identity.dart';
 import 'package:viendongedu2_flutter/screens/ems_attendance_student_screen.dart';
-import 'package:viendongedu2_flutter/screens/exam_screen.dart';
+import 'package:viendongedu2_flutter/features/student_exam/student_exam_screen.dart';
 import 'package:viendongedu2_flutter/screens/schedule_screen.dart';
 import 'package:viendongedu2_flutter/services/app_session.dart';
 import 'package:viendongedu2_flutter/services/crm_api_service.dart';

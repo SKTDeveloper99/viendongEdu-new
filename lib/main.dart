@@ -24,7 +24,7 @@ import 'screens/splash_screen.dart';
 import 'screens/login_screen.dart';
 import 'features/student_home/student_home_screen.dart';
 import 'screens/schedule_screen.dart';
-import 'screens/exam_screen.dart';
+import 'features/student_exam/student_exam_screen.dart';
 import 'screens/tuition_screen.dart';
 import 'features/grades/grades_screen.dart';
 import 'features/classes/classes_screen.dart';

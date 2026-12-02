@@ -30,7 +30,7 @@ class StudentScheduleCard extends StatelessWidget {
     final off = data.buoi?.isCancelled == true;
     final shownStatus = off ? 'cancelled' : status;
     // CRM /me/schedule chỉ trả buổi HỌC — lịch thi nằm ở /me/exams riêng
-    // (xem exam_screen.dart), nên không còn khái niệm "loaitkb == lichthi"
+    // (xem features/student_exam), nên không còn khái niệm "loaitkb == lichthi"
     // trộn trong cùng một feed như IMS `tkbtheongay` nữa. `isLichThi` giữ lại
     // như một cờ luôn false (thay vì xoá hẳn nhánh hiển thị) để badge "Lịch
     // thi" bên dưới không chết hẳn nếu một bot khác sau này gộp lịch thi vào

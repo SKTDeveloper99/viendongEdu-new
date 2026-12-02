@@ -14,7 +14,7 @@ import 'package:viendongedu2_flutter/features/classes/class_models.dart';
 import 'package:viendongedu2_flutter/features/student_home/student_home_view_model.dart';
 import 'package:viendongedu2_flutter/models/crm_identity.dart';
 import 'package:viendongedu2_flutter/models/crm_student_schedule.dart';
-import 'package:viendongedu2_flutter/screens/exam_screen.dart';
+import 'package:viendongedu2_flutter/features/student_exam/student_exam_screen.dart';
 import 'package:viendongedu2_flutter/screens/capbu_screen.dart';
 import 'package:viendongedu2_flutter/features/lephi/lephi_screen.dart';
 import 'package:viendongedu2_flutter/screens/registration_screen.dart';
