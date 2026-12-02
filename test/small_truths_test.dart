@@ -7,7 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:viendongedu2_flutter/screens/capbu_screen.dart';
 import 'package:viendongedu2_flutter/screens/hv_profile_info_screen.dart';
-import 'package:viendongedu2_flutter/screens/lephi_screen.dart';
+import 'package:viendongedu2_flutter/features/lephi/lephi_screen.dart';
 import 'package:viendongedu2_flutter/screens/schedule_screen.dart';
 import 'package:viendongedu2_flutter/services/app_session.dart';
 import 'package:viendongedu2_flutter/services/crm_api_service.dart';
