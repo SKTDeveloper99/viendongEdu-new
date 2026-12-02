@@ -38,7 +38,7 @@ import 'screens/gv_lichthi_screen.dart';
 import 'features/class_manager/class_manager_screen.dart';
 import 'features/teacher_conversations/conversation_inbox_screen.dart';
 import 'screens/capbu_screen.dart';
-import 'screens/change_password_screen.dart';
+import 'features/change_password/change_password_screen.dart';
 import 'screens/registration_screen.dart';
 import 'screens/notifications_screen.dart';
 import 'screens/student_board_screen.dart';
