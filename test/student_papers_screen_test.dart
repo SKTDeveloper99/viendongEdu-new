@@ -17,7 +17,7 @@ import 'package:viendongedu2_flutter/features/student_papers/papers_screen.dart'
 import 'package:viendongedu2_flutter/features/work/hand_in_sheet.dart'
     show PickedFile;
 import 'package:viendongedu2_flutter/services/app_session.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 
 Map<String, dynamic> _item(
   String code,
@@ -56,10 +56,10 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     AppSession.instance.emsToken = 'crm-student-token';
   });
-  tearDown(() => EmsApiService.client = http.Client());
+  tearDown(() => CrmApiService.client = http.Client());
 
   test('đọc danh sách từ GET /student/me/papers', () async {
-    EmsApiService.client = MockClient((req) async {
+    CrmApiService.client = MockClient((req) async {
       expect(req.url.path, '/api/student/me/papers');
       expect(req.headers['Authorization'], 'Bearer crm-student-token');
       return http.Response(
@@ -246,7 +246,7 @@ void main() {
   testWidgets('máy chủ chưa có Nộp hồ sơ (404 chung): nói rõ là chưa mở', (
     tester,
   ) async {
-    EmsApiService.client = MockClient(
+    CrmApiService.client = MockClient(
       (_) async => http.Response(
         jsonEncode({'error': 'Endpoint not found'}),
         404,

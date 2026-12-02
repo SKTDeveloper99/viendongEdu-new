@@ -4,7 +4,7 @@ import '../components/vd_brand_lockup.dart';
 import '../services/app_session.dart';
 import '../services/app_update_gate.dart';
 import '../services/notification_service.dart';
-import 'change_password_screen.dart';
+import '../features/change_password/change_password_screen.dart';
 import '../theme/vd_tokens.dart';
 
 /// After home has replaced the splash: wait (at most 2 s) for the push that

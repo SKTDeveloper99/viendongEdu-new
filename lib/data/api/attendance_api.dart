@@ -1,5 +1,5 @@
 import '../../models/student_notice.dart';
-import '../../services/ems_api_service.dart';
+import '../../services/crm_api_service.dart';
 
 abstract final class AttendanceApi {
   // ── Điểm danh EMS ──────────────────────────────────────────────────────────
@@ -13,7 +13,7 @@ abstract final class AttendanceApi {
 
   static Future<List<EmsSession>> mySessions({String? date}) async {
     final q = (date == null || date.isEmpty) ? '' : '?date=$date';
-    final body = await EmsApiService.sendMap(
+    final body = await CrmApiService.sendMap(
       'GET',
       '/attendance/my-sessions$q',
     );
@@ -23,10 +23,10 @@ abstract final class AttendanceApi {
     // và ngày 14/09 nó đã sinh ra 21 dấu điểm danh cho lớp chưa khai giảng.
     // Hiện danh sách trống — hôm nay không có buổi học là hôm nay không có.
     if (body['from_schedule'] == false) return <EmsSession>[];
-    final list = EmsApiService.rows(body['sessions']);
+    final list = CrmApiService.rows(body['sessions']);
     return list
         .whereType<Map<String, dynamic>>()
-        .map((row) => EmsApiService.parse(() => EmsSession.fromJson(row)))
+        .map((row) => CrmApiService.parse(() => EmsSession.fromJson(row)))
         .toList();
   }
 
@@ -37,8 +37,8 @@ abstract final class AttendanceApi {
         '&start_time=${Uri.encodeQueryComponent(s.startTime ?? '')}'
         '&end_time=${Uri.encodeQueryComponent(s.endTime ?? '')}'
         '${s.scheduleSessionId == null || s.scheduleSessionId!.isEmpty ? '' : '&session_id=${Uri.encodeQueryComponent(s.scheduleSessionId!)}'}';
-    final body = await EmsApiService.sendMap('GET', '/attendance/roster$q');
-    return EmsApiService.parse(() => EmsRoster.fromJson(body));
+    final body = await CrmApiService.sendMap('GET', '/attendance/roster$q');
+    return CrmApiService.parse(() => EmsRoster.fromJson(body));
   }
 
   /// Trạng thái EMS của MỘT buổi, theo `session_key` (`<lmhid>:<HH-MM>:<yyyy-MM-dd>`).
@@ -46,12 +46,12 @@ abstract final class AttendanceApi {
   /// vẫn là của IMS, nhưng ai có mặt / vắng là EMS nói — không phải IMS.
   /// Trả về map mssv → status ('present' | 'late' | 'absent' | 'excused').
   static Future<Map<String, String>> sessionMarks(String sessionKey) async {
-    final body = await EmsApiService.sendMap(
+    final body = await CrmApiService.sendMap(
       'GET',
       '/attendance/session-marks?session_key=${Uri.encodeQueryComponent(sessionKey)}',
     );
     final out = <String, String>{};
-    for (final m in EmsApiService.rows(body['marks'])) {
+    for (final m in CrmApiService.rows(body['marks'])) {
       final mssv = m['mssv']?.toString();
       final st = m['status']?.toString();
       if (mssv != null && st != null) out[mssv] = st;
@@ -79,7 +79,7 @@ abstract final class AttendanceApi {
     List<EmsMark> marks, {
     List<String> remove = const [],
   }) async {
-    final body = await EmsApiService.sendMap(
+    final body = await CrmApiService.sendMap(
       'POST',
       '/attendance/marks',
       body: {
@@ -94,7 +94,7 @@ abstract final class AttendanceApi {
         if (remove.isNotEmpty) 'remove': remove,
       },
     );
-    return EmsApiService.parse(() => EmsSaveResult.fromJson(body));
+    return CrmApiService.parse(() => EmsSaveResult.fromJson(body));
   }
 
   /// Học viên xem điểm danh EMS của chính mình.
@@ -104,16 +104,16 @@ abstract final class AttendanceApi {
   /// [myAttendance] plus the server notices for Điểm danh (contract S3).
   static Future<({List<EmsStudentMark> marks, List<StudentNotice> notices})>
   myAttendanceView({int limit = 100}) async {
-    final body = await EmsApiService.sendMap(
+    final body = await CrmApiService.sendMap(
       'GET',
       '/student/me/attendance-ems?limit=$limit',
     );
-    final list = EmsApiService.rows(
+    final list = CrmApiService.rows(
       body['marks'] ?? body['history'] ?? body['items'],
     );
     final marks = list
         .whereType<Map<String, dynamic>>()
-        .map((row) => EmsApiService.parse(() => EmsStudentMark.fromJson(row)))
+        .map((row) => CrmApiService.parse(() => EmsStudentMark.fromJson(row)))
         .toList();
     return (marks: marks, notices: parseStudentNotices(body));
   }

@@ -11,7 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:viendongedu2_flutter/models/crm_identity.dart';
 import 'package:viendongedu2_flutter/screens/registration_screen.dart';
 import 'package:viendongedu2_flutter/services/app_session.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 
 http.Response _ok(Object b) => http.Response.bytes(
   utf8.encode(jsonEncode(b)),
@@ -27,10 +27,10 @@ void main() {
       ..role = CrmRole.student
       ..mssv = 'TEST2600001';
   });
-  tearDown(() => EmsApiService.client = http.Client());
+  tearDown(() => CrmApiService.client = http.Client());
 
   void serve(List<Map<String, dynamic>> results) {
-    EmsApiService.client = MockClient((req) async {
+    CrmApiService.client = MockClient((req) async {
       final p = req.url.path;
       if (p.endsWith('/registration/periods')) {
         return _ok({

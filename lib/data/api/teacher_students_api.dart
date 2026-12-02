@@ -1,5 +1,5 @@
 import '../../models/teacher_care_student.dart';
-import '../../services/ems_api_service.dart';
+import '../../services/crm_api_service.dart';
 import '../../services/offline_snapshot.dart';
 import '../../services/app_session.dart';
 
@@ -34,7 +34,7 @@ class TeacherStudentsApi {
       int? total;
       int? limit;
       for (var page = 1; ; page++) {
-        final body = await EmsApiService.send(
+        final body = await CrmApiService.send(
           'GET',
           '/student-care',
           query: {'limit': '100', 'page': '$page'},
@@ -62,7 +62,7 @@ class TeacherStudentsApi {
         }
         for (final row in rows) {
           if (row is! Map<String, dynamic>) throw _invalid();
-          final student = EmsApiService.parse(
+          final student = CrmApiService.parse(
             () => TeacherCareStudent.fromJson(row).forList(),
           );
           if (student.mssv.isEmpty || !seen.add(student.mssv)) {
@@ -105,7 +105,7 @@ class TeacherStudentsApi {
       final seen = <String>{};
       for (final row in rows) {
         if (row is! Map<String, dynamic>) throw _invalid();
-        final student = EmsApiService.parse(
+        final student = CrmApiService.parse(
           () => TeacherCareStudent.fromJson(row).forList(),
         );
         if (student.mssv.isEmpty || !seen.add(student.mssv)) throw _invalid();
@@ -119,7 +119,7 @@ class TeacherStudentsApi {
     final token = AppSession.instance.emsToken;
     final teacherId = AppSession.instance.teacherId;
     try {
-      final body = await EmsApiService.send(
+      final body = await CrmApiService.send(
         'GET',
         '/student-care/student/${Uri.encodeComponent(mssv)}',
       );
@@ -128,7 +128,7 @@ class TeacherStudentsApi {
       if (row is! Map<String, dynamic> || body['available'] == false) {
         throw _invalid();
       }
-      final student = EmsApiService.parse(
+      final student = CrmApiService.parse(
         () => TeacherCareStudent.fromJson(row),
       );
       if (student.mssv != mssv.trim()) throw _invalid();

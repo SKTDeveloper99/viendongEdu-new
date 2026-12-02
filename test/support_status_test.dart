@@ -11,7 +11,7 @@ import 'package:viendongedu2_flutter/models/crm_identity.dart';
 import 'package:viendongedu2_flutter/models/support_status.dart';
 import 'package:viendongedu2_flutter/screens/student_questions_screen.dart';
 import 'package:viendongedu2_flutter/services/app_session.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 
 const _json = {'content-type': 'application/json; charset=utf-8'};
 
@@ -101,7 +101,7 @@ void main() {
       posted = [];
       support = null;
       request = null;
-      EmsApiService.client = MockClient((req) async {
+      CrmApiService.client = MockClient((req) async {
         final p = req.url.path;
         if (req.method == 'POST' && p.endsWith('/messages')) {
           posted.add(jsonDecode(req.body)['body'] as String);
@@ -153,7 +153,7 @@ void main() {
       });
     });
     tearDown(() {
-      EmsApiService.client = http.Client();
+      CrmApiService.client = http.Client();
       AppSession.instance
         ..emsToken = null
         ..role = null

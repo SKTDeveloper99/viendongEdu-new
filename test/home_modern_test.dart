@@ -15,7 +15,7 @@ import 'package:viendongedu2_flutter/models/crm_student_exams.dart';
 import 'package:viendongedu2_flutter/models/crm_teacher_class.dart';
 import 'package:viendongedu2_flutter/models/crm_teacher_profile.dart';
 import 'package:viendongedu2_flutter/services/crm_teacher_api.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 import 'package:viendongedu2_flutter/theme/vd_theme.dart';
 import 'package:viendongedu2_flutter/models/student_notice.dart';
 

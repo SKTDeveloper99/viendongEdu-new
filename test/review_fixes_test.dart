@@ -9,13 +9,13 @@ import 'package:viendongedu2_flutter/features/work/work_api.dart';
 import 'package:viendongedu2_flutter/features/work_home/work_home_screen.dart';
 import 'package:viendongedu2_flutter/models/crm_identity.dart';
 import 'package:viendongedu2_flutter/services/app_session.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 import 'package:viendongedu2_flutter/theme/vd_theme.dart';
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
   tearDown(() {
-    EmsApiService.client = http.Client();
+    CrmApiService.client = http.Client();
     AppSession.instance
       ..emsToken = null
       ..role = null
@@ -65,7 +65,7 @@ void main() {
 
   testWidgets('the home reloads /app/me when the app comes back', (t) async {
     var me = 0;
-    EmsApiService.client = MockClient((req) async {
+    CrmApiService.client = MockClient((req) async {
       if (req.url.path.endsWith('/auth/app/me')) me++;
       return http.Response.bytes(
         utf8.encode(

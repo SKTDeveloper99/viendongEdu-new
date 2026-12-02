@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../../data/grades_repository.dart';
 import '../../models/crm_student_graduation_summary.dart';
 import '../../models/student_notice.dart';
-import '../../services/ems_api_service.dart';
+import '../../services/crm_api_service.dart';
 import 'grade_item.dart';
 
 /// State of the grades screen: loading / error / data.

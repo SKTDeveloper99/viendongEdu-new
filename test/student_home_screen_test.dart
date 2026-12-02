@@ -29,7 +29,7 @@ import 'package:viendongedu2_flutter/models/crm_identity.dart';
 import 'package:viendongedu2_flutter/models/crm_student_schedule.dart';
 import 'package:viendongedu2_flutter/screens/student_board_screen.dart';
 import 'package:viendongedu2_flutter/services/app_session.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 
 const _json = {'content-type': 'application/json; charset=utf-8'};
 
@@ -94,7 +94,7 @@ void main() {
     hits = {};
   });
   tearDown(() {
-    EmsApiService.client = http.Client();
+    CrmApiService.client = http.Client();
     AppSession.instance
       ..emsToken = null
       ..role = null
@@ -109,7 +109,7 @@ void main() {
     bool boardFails = false,
     Map<String, dynamic>? schedule,
   }) {
-    EmsApiService.client = MockClient((req) async {
+    CrmApiService.client = MockClient((req) async {
       final p = req.url.path;
       hits[p] = (hits[p] ?? 0) + 1;
       if (p.endsWith('/student/me/exams')) {

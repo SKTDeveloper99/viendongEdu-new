@@ -13,14 +13,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:viendongedu2_flutter/models/crm_registration_models.dart';
 import 'package:viendongedu2_flutter/services/app_session.dart';
 import 'package:viendongedu2_flutter/services/crm_registration_api.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     AppSession.instance.emsToken = 'test-token';
   });
-  tearDown(() => EmsApiService.client = http.Client());
+  tearDown(() => CrmApiService.client = http.Client());
 
   group('CrmRegistrationPeriod.fromJson', () {
     test('is_open đọc thẳng từ server, không tự tính lại từ start/end', () {
@@ -109,7 +109,7 @@ void main() {
 
   group('CrmRegistrationApi network', () {
     test('getOfferings mặc định KHÔNG gửi scope=all', () async {
-      EmsApiService.client = MockClient((request) async {
+      CrmApiService.client = MockClient((request) async {
         expect(
           request.url.path,
           endsWith('/student/me/registration/offerings'),
@@ -133,7 +133,7 @@ void main() {
     test(
       'getOfferings(allSections: true) gửi scope=all ("Xem tất cả lớp")',
       () async {
-        EmsApiService.client = MockClient((request) async {
+        CrmApiService.client = MockClient((request) async {
           expect(request.url.queryParameters['scope'], 'all');
           return http.Response(
             jsonEncode({'period_id': '125', 'offerings': []}),
@@ -149,7 +149,7 @@ void main() {
     );
 
     test('register gửi offering_id, đọc recorded_in/synced_to_ims', () async {
-      EmsApiService.client = MockClient((request) async {
+      CrmApiService.client = MockClient((request) async {
         expect(request.method, 'POST');
         expect(request.url.path, endsWith('/student/me/registration'));
         final body = jsonDecode(request.body) as Map<String, dynamic>;
@@ -178,7 +178,7 @@ void main() {
     test(
       'register: lỗi period_closed hiện nguyên văn message máy chủ',
       () async {
-        EmsApiService.client = MockClient(
+        CrmApiService.client = MockClient(
           (_) async => http.Response(
             jsonEncode({
               'error': 'registration_period_closed',
@@ -200,7 +200,7 @@ void main() {
     );
 
     test('cancel DELETE đúng đường dẫn /:id', () async {
-      EmsApiService.client = MockClient((request) async {
+      CrmApiService.client = MockClient((request) async {
         expect(request.method, 'DELETE');
         expect(request.url.path, endsWith('/student/me/registration/req-1'));
         return http.Response(

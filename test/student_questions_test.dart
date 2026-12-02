@@ -9,7 +9,7 @@ import 'package:viendongedu2_flutter/models/crm_identity.dart';
 import 'package:viendongedu2_flutter/screens/student_questions_screen.dart';
 import 'package:viendongedu2_flutter/services/app_session.dart';
 import 'package:viendongedu2_flutter/services/crm_questions_api.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 
 void main() {
   setUp(() {
@@ -19,14 +19,14 @@ void main() {
     AppSession.instance.mssv = '2600000001';
   });
   tearDown(() {
-    EmsApiService.client = http.Client();
+    CrmApiService.client = http.Client();
     AppSession.instance.emsToken = null;
     AppSession.instance.role = null;
     AppSession.instance.mssv = null;
   });
 
   test('question list cache belongs to the signed-in student', () async {
-    EmsApiService.client = MockClient(
+    CrmApiService.client = MockClient(
       (request) async => http.Response(
         jsonEncode({
           'conversations': [
@@ -51,7 +51,7 @@ void main() {
   testWidgets('offline student sees no connection and no saved list', (
     tester,
   ) async {
-    EmsApiService.client = MockClient(
+    CrmApiService.client = MockClient(
       (request) async => http.Response(
         jsonEncode({
           'conversations': [
@@ -63,7 +63,7 @@ void main() {
       ),
     );
     await CrmQuestionsApi.list();
-    EmsApiService.client = MockClient(
+    CrmApiService.client = MockClient(
       (request) async => throw http.ClientException('offline'),
     );
 
@@ -76,7 +76,7 @@ void main() {
   testWidgets('offline draft cannot be sent to an unverified destination', (
     tester,
   ) async {
-    EmsApiService.client = MockClient(
+    CrmApiService.client = MockClient(
       (request) async => throw http.ClientException('offline'),
     );
     await tester.pumpWidget(const MaterialApp(home: StudentQuestionsScreen()));

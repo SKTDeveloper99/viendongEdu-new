@@ -9,7 +9,7 @@ import 'package:viendongedu2_flutter/features/common/load_error.dart';
 import 'package:viendongedu2_flutter/features/nhom/small_group_screens.dart';
 import 'package:viendongedu2_flutter/features/work/work_api.dart';
 import 'package:viendongedu2_flutter/services/app_session.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 import 'package:viendongedu2_flutter/services/ems_upload.dart';
 import 'package:viendongedu2_flutter/theme/vd_theme.dart';
 
@@ -17,14 +17,14 @@ Widget _app(Widget child) => MaterialApp(theme: VdTheme.light(), home: child);
 
 void main() {
   tearDown(() {
-    EmsApiService.client = http.Client();
+    CrmApiService.client = http.Client();
     AppSession.instance.emsToken = null;
   });
 
   test('Duyệt carries on when the first step answers 409', () async {
     AppSession.instance.emsToken = 'tok';
     final to = <String>[];
-    EmsApiService.client = MockClient((req) async {
+    CrmApiService.client = MockClient((req) async {
       final s = req.body.contains('in_review') ? 'in_review' : 'done';
       to.add(s);
       return s == 'in_review'
@@ -68,7 +68,7 @@ void main() {
   });
 
   testWidgets('people picker refuses a pick beyond max', (tester) async {
-    EmsApiService.client = MockClient(
+    CrmApiService.client = MockClient(
       (_) async => http.Response(
         '{"people":[{"id":"1","full_name":"An"},{"id":"2","full_name":"Bình"}]}',
         200,
@@ -91,7 +91,7 @@ void main() {
     tester,
   ) async {
     var fail = true;
-    EmsApiService.client = MockClient(
+    CrmApiService.client = MockClient(
       (_) async => fail
           ? http.Response('{"error":"x"}', 500)
           : http.Response('{"people":[{"id":"1","full_name":"An"}]}', 200),

@@ -8,7 +8,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:viendongedu2_flutter/features/work/piece_screen.dart';
 import 'package:viendongedu2_flutter/services/app_session.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 import 'package:viendongedu2_flutter/theme/vd_theme.dart';
 
 http.Response _json(Object body, [int status = 200]) => http.Response.bytes(
@@ -22,7 +22,7 @@ void main() {
     AppSession.instance
       ..emsToken = 'tok'
       ..userId = 'me';
-    EmsApiService.client = MockClient((req) async {
+    CrmApiService.client = MockClient((req) async {
       final p = req.url.path;
       if (p.endsWith('/v1/tasks/T1')) {
         return _json({
@@ -40,7 +40,7 @@ void main() {
     });
   });
   tearDown(() {
-    EmsApiService.client = http.Client();
+    CrmApiService.client = http.Client();
     AppSession.instance
       ..emsToken = null
       ..userId = null

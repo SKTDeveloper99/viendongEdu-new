@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:viendongedu2_flutter/data/teacher_attendance_repository.dart';
 import 'package:viendongedu2_flutter/features/teacher_attendance/session_list_view_model.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 import 'package:viendongedu2_flutter/services/ems_attendance_cache.dart';
 
 class _Repo implements TeacherAttendanceRepository {

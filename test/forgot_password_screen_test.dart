@@ -13,14 +13,14 @@ import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:viendongedu2_flutter/screens/forgot_password_screen.dart';
 import 'package:viendongedu2_flutter/screens/login_screen.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 
 const _fail =
     'Không đặt lại được mật khẩu với thông tin này. Vui lòng liên hệ GVCN hoặc Phòng Đào tạo để được hỗ trợ.';
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
-  tearDown(() => EmsApiService.client = http.Client());
+  tearDown(() => CrmApiService.client = http.Client());
 
   Widget app() => const MaterialApp(home: LoginScreen());
 
@@ -56,7 +56,7 @@ void main() {
   ) async {
     Map<String, dynamic>? sent;
     String? path;
-    EmsApiService.client = MockClient((req) async {
+    CrmApiService.client = MockClient((req) async {
       path = req.url.path;
       sent = jsonDecode(req.body) as Map<String, dynamic>;
       expect(req.headers['authorization'], isNull);
@@ -95,7 +95,7 @@ void main() {
   testWidgets('sai: hiện đúng câu của máy chủ và ở lại màn hình', (
     tester,
   ) async {
-    EmsApiService.client = MockClient((_) async => json({'error': _fail}, 400));
+    CrmApiService.client = MockClient((_) async => json({'error': _fail}, 400));
     await tester.pumpWidget(
       const MaterialApp(home: ForgotPasswordScreen(initialMssv: 'TEST26APP09')),
     );
@@ -110,7 +110,7 @@ void main() {
 
   testWidgets('ngày sinh sai dạng: báo ngay, không gửi gì', (tester) async {
     var calls = 0;
-    EmsApiService.client = MockClient((_) async {
+    CrmApiService.client = MockClient((_) async {
       calls++;
       return json({'ok': true}, 200);
     });
@@ -128,7 +128,7 @@ void main() {
   testWidgets(
     'máy chủ chưa có Quên mật khẩu (404 chung): báo chưa mở, gặp GVCN/PĐT',
     (tester) async {
-      EmsApiService.client = MockClient(
+      CrmApiService.client = MockClient(
         (_) async => json({'error': 'Endpoint not found'}, 404),
       );
       await tester.pumpWidget(
@@ -164,7 +164,7 @@ void main() {
     'over the limit (429): the server\'s Vietnamese words are shown',
     (tester) async {
       const limit = 'Bạn đã thử quá nhiều lần. Vui lòng thử lại sau một giờ.';
-      EmsApiService.client = MockClient(
+      CrmApiService.client = MockClient(
         (_) async => json({'error': limit}, 429),
       );
       await tester.pumpWidget(

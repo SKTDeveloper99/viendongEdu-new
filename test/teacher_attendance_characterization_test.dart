@@ -12,7 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:viendongedu2_flutter/models/crm_identity.dart';
 import 'package:viendongedu2_flutter/services/app_session.dart';
 import 'package:viendongedu2_flutter/features/teacher_attendance/teacher_attendance_screen.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 import 'package:viendongedu2_flutter/services/ems_attendance_cache.dart';
 
 const _key = '123:18-00:2026-09-08';
@@ -111,7 +111,7 @@ void main() {
     AppSession.instance.teacherId = 'teacher-1';
   });
   tearDown(() {
-    EmsApiService.client = http.Client();
+    CrmApiService.client = http.Client();
     AppSession.instance.emsToken = null;
     AppSession.instance.role = null;
     AppSession.instance.teacherId = null;
@@ -132,7 +132,7 @@ void main() {
         ],
       );
       final posts = <Map<String, dynamic>>[];
-      EmsApiService.client = _mock(
+      CrmApiService.client = _mock(
         posts: posts,
         roster: () => [_st(_a, null), _st(_b, null)],
         onPost: (_) => _ok(2),
@@ -165,7 +165,7 @@ void main() {
         ],
       );
       final posts = <Map<String, dynamic>>[];
-      EmsApiService.client = _mock(
+      CrmApiService.client = _mock(
         posts: posts,
         roster: () => [_st(_a, null)],
         onPost: (_) => _ok(1),
@@ -183,7 +183,7 @@ void main() {
   group('invariant 3: save proves every row by read-back', () {
     testWidgets('read-back mismatch keeps the draft queued', (tester) async {
       final posts = <Map<String, dynamic>>[];
-      EmsApiService.client = _mock(
+      CrmApiService.client = _mock(
         posts: posts,
         roster: () => [_st(_a, null)], // server never stores it
         onPost: (_) => _ok(1),
@@ -213,7 +213,7 @@ void main() {
       final log = <String>[];
       String? status;
       EmsAttendanceDraft? atSend;
-      EmsApiService.client = _mock(
+      CrmApiService.client = _mock(
         posts: posts,
         log: log,
         roster: () => [_st(_a, status)],
@@ -244,7 +244,7 @@ void main() {
     tester,
   ) async {
     final posts = <Map<String, dynamic>>[];
-    EmsApiService.client = _mock(
+    CrmApiService.client = _mock(
       posts: posts,
       roster: () => [_st(_a, null, scanned: true)],
       onPost: (_) => _conflict(),
@@ -283,7 +283,7 @@ void main() {
       String toast,
     ) async {
       final posts = <Map<String, dynamic>>[];
-      EmsApiService.client = _mock(
+      CrmApiService.client = _mock(
         posts: posts,
         roster: () => [_st(_a, null)],
         onPost: (_) => answer(),
@@ -323,7 +323,7 @@ void main() {
 
     testWidgets('network failure keeps the draft queued', (tester) async {
       final posts = <Map<String, dynamic>>[];
-      EmsApiService.client = _mock(
+      CrmApiService.client = _mock(
         posts: posts,
         roster: () => [_st(_a, null)],
         onPost: (_) => throw http.ClientException('offline'),

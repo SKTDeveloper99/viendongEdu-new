@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../data/exam_list_repository.dart';
 import '../../services/crm_session_guard.dart';
-import '../../services/ems_api_service.dart';
+import '../../services/crm_api_service.dart';
 import '../../theme/vd_tokens.dart';
 import 'exam_roster_screen.dart';
 import '../../core/school_calendar.dart';

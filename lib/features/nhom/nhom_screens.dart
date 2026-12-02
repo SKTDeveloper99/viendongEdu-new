@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../services/app_session.dart';
 import '../../services/crm_session_guard.dart';
-import '../../services/ems_api_service.dart';
+import '../../services/crm_api_service.dart';
 import '../../theme/vd_tokens.dart';
 import '../../utils/snack.dart';
 import '../common/load_error.dart';
@@ -54,7 +54,7 @@ class _NhomListScreenState extends State<NhomListScreen> {
   Future<void> _load() async {
     try {
       final b = await NhomApi.list();
-      final rows = EmsApiService.rows(
+      final rows = CrmApiService.rows(
         b['spaces'] ?? const [],
       ).where((s) => s['archived_at'] == null).toList();
       rows.sort((a, b) {

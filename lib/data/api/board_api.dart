@@ -1,4 +1,4 @@
-import '../../services/ems_api_service.dart';
+import '../../services/crm_api_service.dart';
 
 abstract final class BoardApi {
   // ── Bảng tin ───────────────────────────────────────────────────────────────
@@ -8,14 +8,14 @@ abstract final class BoardApi {
   // 401), gọi AppSession.clear() rồi điều hướng về '/login'.
 
   static Future<List<AnnouncementItem>> board({int limit = 50}) async {
-    final body = await EmsApiService.sendMap(
+    final body = await CrmApiService.sendMap(
       'GET',
       '/v1/student/board?limit=$limit',
     );
-    final items = EmsApiService.rows(body['items']);
+    final items = CrmApiService.rows(body['items']);
     return items
         .whereType<Map<String, dynamic>>()
-        .map((row) => EmsApiService.parse(() => AnnouncementItem.fromJson(row)))
+        .map((row) => CrmApiService.parse(() => AnnouncementItem.fromJson(row)))
         .toList();
   }
 
@@ -35,12 +35,12 @@ abstract final class BoardApi {
       return items
           .whereType<Map<String, dynamic>>()
           .map(
-            (row) => EmsApiService.parse(() => AnnouncementItem.fromJson(row)),
+            (row) => CrmApiService.parse(() => AnnouncementItem.fromJson(row)),
           )
           .toList();
     }
 
-    final r = await EmsApiService.sendCached(
+    final r = await CrmApiService.sendCached(
       '/v1/student/board',
       validate: parse,
       query: {'limit': '$limit'},
@@ -50,11 +50,11 @@ abstract final class BoardApi {
   }
 
   static Future<BoardUnread> unreadCount() async {
-    final body = await EmsApiService.sendMap(
+    final body = await CrmApiService.sendMap(
       'GET',
       '/v1/student/board/unread-count',
     );
-    return EmsApiService.parse(() => BoardUnread(
+    return CrmApiService.parse(() => BoardUnread(
       unread: (body['unread'] as num?)?.toInt() ?? 0,
       mustReadPending: (body['must_read_pending'] as num?)?.toInt() ?? 0,
     ));
@@ -67,7 +67,7 @@ abstract final class BoardApi {
     String? platform,
     String? appVersion,
   }) async {
-    await EmsApiService.sendMap(
+    await CrmApiService.sendMap(
       'POST',
       '/v1/student/board/devices',
       body: {
@@ -79,7 +79,7 @@ abstract final class BoardApi {
   }
 
   static Future<void> revokeStudentDevice(String fcmToken) async {
-    await EmsApiService.sendMap(
+    await CrmApiService.sendMap(
       'DELETE',
       '/v1/student/board/devices',
       body: {'fcm_token': fcmToken},
@@ -88,11 +88,11 @@ abstract final class BoardApi {
 
   /// Đóng dấu đã đọc. Idempotent ở phía server: gọi lại không đổi mốc thời gian.
   static Future<void> markRead(String id) {
-    return EmsApiService.sendMap('POST', '/v1/student/board/$id/read');
+    return CrmApiService.sendMap('POST', '/v1/student/board/$id/read');
   }
 
   /// Xác nhận đã đọc và hiểu. Server đóng cả hai mốc trong một câu lệnh.
   static Future<void> acknowledge(String id) {
-    return EmsApiService.sendMap('POST', '/v1/student/board/$id/acknowledge');
+    return CrmApiService.sendMap('POST', '/v1/student/board/$id/acknowledge');
   }
 }

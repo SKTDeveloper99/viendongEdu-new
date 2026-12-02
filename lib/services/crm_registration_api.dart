@@ -1,4 +1,4 @@
-import 'ems_api_service.dart';
+import 'crm_api_service.dart';
 import '../models/crm_registration_models.dart';
 
 /// Đăng ký môn học — thay cho `ApiService.getDotDangKy/getMonHocDuKien/
@@ -13,19 +13,19 @@ class CrmRegistrationApi {
   static Future<List<CrmRegistrationPeriod>> getPeriods({
     String? semester,
   }) async {
-    final body = await EmsApiService.sendMap(
+    final body = await CrmApiService.sendMap(
       'GET',
       '/student/me/registration/periods',
       query: (semester == null || semester.isEmpty)
           ? null
           : {'semester': semester},
     );
-    final list = EmsApiService.rows(body['periods']);
+    final list = CrmApiService.rows(body['periods']);
     return list
         .whereType<Map<String, dynamic>>()
         .map(
           (row) =>
-              EmsApiService.parse(() => CrmRegistrationPeriod.fromJson(row)),
+              CrmApiService.parse(() => CrmRegistrationPeriod.fromJson(row)),
         )
         .toList();
   }
@@ -44,12 +44,12 @@ class CrmRegistrationApi {
     required String periodId,
     bool allSections = false,
   }) async {
-    final body = await EmsApiService.sendMap(
+    final body = await CrmApiService.sendMap(
       'GET',
       '/student/me/registration/offerings',
       query: {'period_id': periodId, if (allSections) 'scope': 'all'},
     );
-    return EmsApiService.parse(
+    return CrmApiService.parse(
       () => CrmRegistrationOfferingsPage.fromJson(body),
     );
   }
@@ -62,19 +62,19 @@ class CrmRegistrationApi {
   static Future<List<CrmRegistrationResult>> getResults({
     String? semester,
   }) async {
-    final body = await EmsApiService.sendMap(
+    final body = await CrmApiService.sendMap(
       'GET',
       '/student/me/registration/results',
       query: (semester == null || semester.isEmpty)
           ? null
           : {'semester': semester},
     );
-    final list = EmsApiService.rows(body['results']);
+    final list = CrmApiService.rows(body['results']);
     return list
         .whereType<Map<String, dynamic>>()
         .map(
           (row) =>
-              EmsApiService.parse(() => CrmRegistrationResult.fromJson(row)),
+              CrmApiService.parse(() => CrmRegistrationResult.fromJson(row)),
         )
         .toList();
   }
@@ -85,23 +85,23 @@ class CrmRegistrationApi {
   static Future<CrmRegistrationRequestResult> register(
     String offeringId,
   ) async {
-    final body = await EmsApiService.sendMap(
+    final body = await CrmApiService.sendMap(
       'POST',
       '/student/me/registration',
       body: {'offering_id': offeringId},
     );
-    return EmsApiService.parse(
+    return CrmApiService.parse(
       () => CrmRegistrationRequestResult.fromJson(body),
     );
   }
 
   /// `DELETE /api/student/me/registration/:id`.
   static Future<CrmRegistrationCancelResult> cancel(String id) async {
-    final body = await EmsApiService.sendMap(
+    final body = await CrmApiService.sendMap(
       'DELETE',
       '/student/me/registration/$id',
     );
-    return EmsApiService.parse(
+    return CrmApiService.parse(
       () => CrmRegistrationCancelResult.fromJson(body),
     );
   }

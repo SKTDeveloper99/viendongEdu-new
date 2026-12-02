@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:viendongedu2_flutter/features/nhom/table_file_cell.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 import 'package:viendongedu2_flutter/services/ems_upload.dart';
 
 void main() {
@@ -21,7 +21,7 @@ void main() {
   });
   tearDown(() async {
     EmsUpload.filesRoot = root;
-    EmsApiService.client = http.Client();
+    CrmApiService.client = http.Client();
     await dir.delete(recursive: true);
   });
 
@@ -30,7 +30,7 @@ void main() {
     () async {
       var inFlight = 0, most = 0;
       final asked = <Uri>[];
-      EmsApiService.client = MockClient((req) async {
+      CrmApiService.client = MockClient((req) async {
         asked.add(req.url);
         inFlight++;
         most = inFlight > most ? inFlight : most;

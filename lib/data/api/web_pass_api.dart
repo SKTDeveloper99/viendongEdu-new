@@ -1,6 +1,6 @@
 import '../../core/crm_web/crm_web_policy.dart';
 import '../../core/crm_web/crm_web_target.dart';
-import '../../services/ems_api_service.dart';
+import '../../services/crm_api_service.dart';
 
 /// A one-use sign-in pass for one CRM page (60 s, single use).
 class WebPass {
@@ -12,10 +12,10 @@ class WebPass {
 /// `POST /api/v1/auth/web-pass {target}` → `{url, expires_in}`.
 abstract final class WebPassApi {
   /// Host of the CRM the app talks to; the only host the web view loads.
-  static String get crmHost => Uri.parse(EmsApiService.baseUrl).host;
+  static String get crmHost => Uri.parse(CrmApiService.baseUrl).host;
 
   static Future<WebPass> mint(CrmTarget target) async {
-    final body = await EmsApiService.sendMap(
+    final body = await CrmApiService.sendMap(
       'POST',
       '/v1/auth/web-pass',
       body: {'target': target.relative},

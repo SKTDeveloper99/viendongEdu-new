@@ -6,12 +6,12 @@ import 'package:viendongedu2_flutter/features/work/hand_in_sheet.dart';
 import 'package:viendongedu2_flutter/features/work/report_sheet.dart';
 import 'package:viendongedu2_flutter/features/work/work_api.dart';
 import 'package:viendongedu2_flutter/services/app_session.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 import 'package:viendongedu2_flutter/theme/vd_theme.dart';
 
 void main() {
   tearDown(() {
-    EmsApiService.client = http.Client();
+    CrmApiService.client = http.Client();
     AppSession.instance.emsToken = null;
   });
 
@@ -42,7 +42,7 @@ void main() {
   test(
     'the rule comes from my own list, where the template is folded in',
     () async {
-      EmsApiService.client = MockClient(
+      CrmApiService.client = MockClient(
         (_) async => http.Response(
           '{"tasks":[{"assignment_id":"A1","is_report":true,'
           '"min_words":200,"min_photos":2,"max_photos":8}]}',
@@ -59,7 +59,7 @@ void main() {
   test('a report goes in one request: note and photos to /report', () async {
     AppSession.instance.emsToken = 'tok';
     late http.Request seen;
-    EmsApiService.client = MockClient((req) async {
+    CrmApiService.client = MockClient((req) async {
       seen = req;
       return http.Response('{"ok":true}', 200);
     });

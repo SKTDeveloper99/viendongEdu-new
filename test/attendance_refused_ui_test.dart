@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:viendongedu2_flutter/features/teacher_attendance/attendance_outbox.dart';
 import 'package:viendongedu2_flutter/features/teacher_attendance/widgets/pending_send_badge.dart';
 import 'package:viendongedu2_flutter/features/teacher_attendance/widgets/session_card.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 import 'package:viendongedu2_flutter/theme/vd_theme.dart';
 
 Widget _app(Widget child) => MaterialApp(

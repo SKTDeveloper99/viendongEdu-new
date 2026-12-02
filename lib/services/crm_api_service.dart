@@ -12,7 +12,7 @@ import 'app_session.dart';
 import 'offline_snapshot.dart';
 
 /// Shared CRM transport. All requests retain normal TLS verification.
-class EmsApiService {
+class CrmApiService {
   /// Production; override with --dart-define=EMS_API_BASE_URL=https://.../api
   static const String baseUrl = String.fromEnvironment(
     'EMS_API_BASE_URL',
@@ -115,24 +115,11 @@ class EmsApiService {
     // 422 riêng của điểm danh: có học viên đã quẹt cổng mà bị ghi VẮNG không
     // kèm lý do. Không phải lỗi — là câu hỏi. Màn hình hỏi lý do rồi gửi lại,
     // nên nó cần biết ĐÍCH DANH ai, không chỉ là "lưu thất bại".
-    if (map?['code'] == 'punch_conflict_needs_reason') {
-      final raw = map?['students'];
-      throw EmsPunchConflict(
+    if (map != null && map['code'] == 'punch_conflict_needs_reason') {
+      throw EmsPunchConflict.fromBody(
+        map,
         rawError ?? 'Cần nêu lý do.',
-        students: (raw is List)
-            ? raw
-                  .whereType<Map<String, dynamic>>()
-                  .map(
-                    (e) => EmsPunchedStudent(
-                      mssv: e['mssv']?.toString() ?? '',
-                      punchedAt: DateTime.tryParse(
-                        e['punched_at']?.toString() ?? '',
-                      )?.toLocal(),
-                    ),
-                  )
-                  .toList()
-            : const [],
-        statusCode: res.statusCode,
+        res.statusCode,
       );
     }
 
@@ -259,6 +246,7 @@ class EmsApiService {
     Map<String, dynamic>? body,
     bool auth = true,
     Map<String, String>? extraHeaders,
+    Duration? timeout,
   }) async {
     // Not awaited: a slow/absent plugin must never delay or hang a request;
     // the header simply appears from the next request on.
@@ -277,7 +265,9 @@ class EmsApiService {
                   : method == 'DELETE'
                   ? client.delete(uri, headers: headers, body: encoded)
                   : client.get(uri, headers: headers))
-              .timeout(method == 'GET' ? _readTimeout : _writeTimeout);
+              .timeout(
+                timeout ?? (method == 'GET' ? _readTimeout : _writeTimeout),
+              );
       _lastContact = DateTime.now();
       _lastFailed = false;
       _checkSession(token, auth: auth);
@@ -384,6 +374,12 @@ class EmsApiService {
     final data = await send(method, path, body: body, auth: auth, query: query);
     return parse(() => data as Map<String, dynamic>);
   }
+
+  /// Unauthenticated one-shot GET of a JSON object (public start-up data).
+  static Future<Map<String, dynamic>> publicGetMap(String path, Duration t) =>
+      _once('GET', _buildUri(path, null), auth: false, timeout: t).then(
+        (res) => parse(() => _decode(res, auth: false) as Map<String, dynamic>),
+      );
 
   /// Typed response parsing shares the same Vietnamese failure contract.
   static T parse<T>(T Function() decode) => parseCrmResponse(decode);

@@ -1,12 +1,12 @@
 import 'app_session.dart';
-import 'ems_api_service.dart';
+import 'crm_api_service.dart';
 import 'offline_snapshot.dart';
 import '../models/crm_money_tuition.dart';
 import '../models/crm_money_fees.dart';
 import '../models/crm_money_capbu.dart';
 
 /// Học phí / lệ phí / cấp bù — thay cho `ApiService.getTuition/getLePhi/
-/// getCapBu` (IMS). Mọi hàm ở đây đi qua [EmsApiService.send]; không tự viết
+/// getCapBu` (IMS). Mọi hàm ở đây đi qua [CrmApiService.send]; không tự viết
 /// http.get/post riêng.
 ///
 /// LUẬT TIỀN (CLAUDE.md, nhắc lại ở đây vì đây là nơi màn hình đọc số):
@@ -25,8 +25,8 @@ class CrmMoneyApi {
     }
 
     try {
-      final body = await EmsApiService.sendMap('GET', '/student/me/tuition');
-      final result = EmsApiService.parse(
+      final body = await CrmApiService.sendMap('GET', '/student/me/tuition');
+      final result = CrmApiService.parse(
         () => CrmTuitionResponse.fromJson(body),
       );
       checkSession();
@@ -45,7 +45,7 @@ class CrmMoneyApi {
       final saved = await OfflineSnapshot.load('student_tuition');
       checkSession();
       if (saved == null || saved.data is! Map<String, dynamic>) rethrow;
-      return EmsApiService.parse(
+      return CrmApiService.parse(
         () => CrmTuitionResponse.fromJson(saved.data),
       ).withOfflineSavedAt(saved.savedAt);
     }
@@ -54,21 +54,21 @@ class CrmMoneyApi {
   /// `GET /api/student/me/cong-no` → sổ công nợ IMS sống, nguồn RIÊNG với
   /// [getTuition] — không gộp hai bên.
   static Future<CrmCongNo> getCongNo() async {
-    final body = await EmsApiService.sendMap('GET', '/student/me/cong-no');
-    return EmsApiService.parse(() => CrmCongNo.fromJson(body));
+    final body = await CrmApiService.sendMap('GET', '/student/me/cong-no');
+    return CrmApiService.parse(() => CrmCongNo.fromJson(body));
   }
 
   /// `GET /api/student/me/fees` → lệ phí/miễn giảm/hoàn phí (không phải học
   /// phí), thay `ApiService.getLePhi`.
   static Future<CrmFeesResponse> getFees() async {
-    final body = await EmsApiService.sendMap('GET', '/student/me/fees');
-    return EmsApiService.parse(() => CrmFeesResponse.fromJson(body));
+    final body = await CrmApiService.sendMap('GET', '/student/me/fees');
+    return CrmApiService.parse(() => CrmFeesResponse.fromJson(body));
   }
 
   /// `GET /api/student/me/capbu` → hóa đơn cấp bù, mirror IMS nguyên văn,
   /// thay `ApiService.getCapBu`.
   static Future<CrmCapBuResponse> getCapBu() async {
-    final body = await EmsApiService.sendMap('GET', '/student/me/capbu');
-    return EmsApiService.parse(() => CrmCapBuResponse.fromJson(body));
+    final body = await CrmApiService.sendMap('GET', '/student/me/capbu');
+    return CrmApiService.parse(() => CrmCapBuResponse.fromJson(body));
   }
 }

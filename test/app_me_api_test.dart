@@ -7,7 +7,7 @@ import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:viendongedu2_flutter/features/work_home/app_me_api.dart';
 import 'package:viendongedu2_flutter/services/app_session.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 
 void main() {
   setUp(() {
@@ -15,7 +15,7 @@ void main() {
     AppSession.instance.emsToken = 'a-real-token';
   });
   tearDown(() {
-    EmsApiService.client = http.Client();
+    CrmApiService.client = http.Client();
     AppSession.instance.emsToken = null;
   });
 
@@ -23,7 +23,7 @@ void main() {
     'a first /app/me that never answers is retried once by itself',
     () async {
       var calls = 0;
-      EmsApiService.client = MockClient((req) async {
+      CrmApiService.client = MockClient((req) async {
         calls++;
         if (calls == 1) throw TimeoutException('slow cold start');
         return http.Response(
@@ -42,7 +42,7 @@ void main() {
 
   test('a refusal is not retried', () async {
     var calls = 0;
-    EmsApiService.client = MockClient((req) async {
+    CrmApiService.client = MockClient((req) async {
       calls++;
       return http.Response('{"error":"no"}', 403);
     });

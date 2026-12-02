@@ -13,11 +13,11 @@ import 'package:viendongedu2_flutter/features/student_home/student_home_view_mod
 import 'package:viendongedu2_flutter/features/student_home/widgets/today_schedule.dart';
 import 'package:viendongedu2_flutter/models/crm_identity.dart';
 import 'package:viendongedu2_flutter/models/crm_student_exams.dart';
-import 'package:viendongedu2_flutter/screens/exam_screen.dart';
+import 'package:viendongedu2_flutter/features/student_exam/student_exam_screen.dart';
 import 'package:viendongedu2_flutter/screens/schedule_screen.dart';
 import 'package:viendongedu2_flutter/services/app_session.dart';
 import 'package:viendongedu2_flutter/services/crm_student_api.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 import 'package:viendongedu2_flutter/theme/vd_theme.dart';
 
 final today = DateTime(2026, 11, 5, 7);
@@ -49,7 +49,7 @@ void main() {
     examFailure = false;
     classFailure = false;
     offline = false;
-    EmsApiService.client = MockClient((req) async {
+    CrmApiService.client = MockClient((req) async {
       if (offline) throw http.ClientException('offline');
       final isExam = req.url.path.endsWith('/exams');
       final isSchedule = req.url.path.endsWith('/schedule');
@@ -86,7 +86,7 @@ void main() {
   });
 
   tearDown(() {
-    EmsApiService.client = http.Client();
+    CrmApiService.client = http.Client();
     AppSession.instance
       ..emsToken = null
       ..mssv = null

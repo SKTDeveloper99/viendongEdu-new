@@ -12,7 +12,7 @@ import 'package:viendongedu2_flutter/features/teacher_home/widgets/menu_grid.dar
 import 'package:viendongedu2_flutter/models/crm_identity.dart';
 import 'package:viendongedu2_flutter/models/exam_status_models.dart';
 import 'package:viendongedu2_flutter/services/app_session.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 
 const _json = {'content-type': 'application/json; charset=utf-8'};
 
@@ -61,7 +61,7 @@ void main() {
       ..teacherId = 'T-TEST-1';
     offline = false;
     calls = [];
-    EmsApiService.client = MockClient((req) async {
+    CrmApiService.client = MockClient((req) async {
       calls.add(req.url);
       if (offline) throw http.ClientException('test-offline');
       if (req.url.path.endsWith('/exam-money')) {
@@ -97,7 +97,7 @@ void main() {
     });
   });
   tearDown(() {
-    EmsApiService.client = http.Client();
+    CrmApiService.client = http.Client();
     AppSession.instance
       ..emsToken = null
       ..role = null

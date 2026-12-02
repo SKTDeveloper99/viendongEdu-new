@@ -5,7 +5,7 @@ import 'package:viendongedu2_flutter/data/teacher_students_repository.dart';
 import 'package:viendongedu2_flutter/features/teacher_students/student_detail_view_model.dart';
 import 'package:viendongedu2_flutter/features/teacher_students/teacher_students_view_model.dart';
 import 'package:viendongedu2_flutter/models/teacher_care_student.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 
 import 'helpers/teacher_care_fixture.dart';
 

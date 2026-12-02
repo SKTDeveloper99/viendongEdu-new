@@ -5,7 +5,7 @@ import 'package:viendongedu2_flutter/features/class_manager/class_manager_view_m
 import 'package:viendongedu2_flutter/features/class_manager/session_detail_view_model.dart';
 import 'package:viendongedu2_flutter/models/crm_teacher_class.dart';
 import 'package:viendongedu2_flutter/models/crm_teacher_profile.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 
 CrmTeacherClass _lop(String id, String code, {int enrolled = 3}) =>
     CrmTeacherClass(

@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../data/teacher_students_repository.dart';
 import '../../models/teacher_care_student.dart';
-import '../../services/ems_api_service.dart';
+import '../../services/crm_api_service.dart';
 import 'care_read_error.dart';
 
 /// One of the teacher's classes with the students the CRM follows in it.

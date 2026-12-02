@@ -10,7 +10,7 @@ import 'package:viendongedu2_flutter/features/classes/widgets/attendance_card.da
 import 'package:viendongedu2_flutter/features/classes/widgets/session_list_card.dart';
 import 'package:viendongedu2_flutter/screens/ems_attendance_student_screen.dart';
 import 'package:viendongedu2_flutter/services/app_session.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 import 'package:viendongedu2_flutter/theme/vd_tokens.dart';
 
 final _today = DateTime(2026, 11, 10, 9);
@@ -105,7 +105,7 @@ void main() {
       'subject_name': 'Môn thử nghiệm $date',
       'status': null,
     };
-    EmsApiService.client = MockClient(
+    CrmApiService.client = MockClient(
       (_) async => http.Response(
         jsonEncode({
           'marks': [
@@ -123,7 +123,7 @@ void main() {
         headers: {'content-type': 'application/json'},
       ),
     );
-    addTearDown(() => EmsApiService.client = http.Client());
+    addTearDown(() => CrmApiService.client = http.Client());
     await t.pumpWidget(
       MaterialApp(home: EmsAttendanceStudentScreen(now: () => _today)),
     );

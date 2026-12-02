@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
-import '../../services/ems_api_service.dart';
+import '../../services/crm_api_service.dart';
 import '../../services/ems_upload.dart';
 import '../../theme/vd_tokens.dart';
 
@@ -100,7 +100,7 @@ class CellFilesApi {
   );
 
   Future<void> remove(String fileId) =>
-      EmsApiService.sendMap('DELETE', fileUrl(fileId));
+      CrmApiService.sendMap('DELETE', fileUrl(fileId));
 }
 
 /// Thumbnails of a table's photo cells: once per file id on this screen, at

@@ -13,7 +13,7 @@ import 'package:viendongedu2_flutter/features/nhom/small_group_screens.dart';
 import 'package:viendongedu2_flutter/features/work/piece_table_link.dart';
 import 'package:viendongedu2_flutter/features/work/work_api.dart';
 import 'package:viendongedu2_flutter/services/app_session.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 import 'package:viendongedu2_flutter/theme/vd_theme.dart';
 
 Widget _app(Widget child) => MaterialApp(theme: VdTheme.light(), home: child);
@@ -47,7 +47,7 @@ void main() {
       ..userId = 'me';
   });
   tearDown(() {
-    EmsApiService.client = http.Client();
+    CrmApiService.client = http.Client();
     AppSession.instance
       ..emsToken = null
       ..userId = null;
@@ -114,7 +114,7 @@ void main() {
   testWidgets('own-rows table, member: only my row, no "Thêm dòng"; Nộp '
       'starts then hands in', (tester) async {
     final moves = <String>[];
-    EmsApiService.client = MockClient((req) async {
+    CrmApiService.client = MockClient((req) async {
       if (req.method == 'GET' && req.url.path.endsWith('/student-lists/L1')) {
         return _json(
           _ownList(
@@ -176,7 +176,7 @@ void main() {
       'adds my own person row', (tester) async {
     final added = <Object?>[];
     var rows = <Map<String, dynamic>>[];
-    EmsApiService.client = MockClient((req) async {
+    CrmApiService.client = MockClient((req) async {
       if (req.method == 'GET' && req.url.path.endsWith('/student-lists/L1')) {
         return _json(_ownList(shape: false, rows: rows));
       }
@@ -215,7 +215,7 @@ void main() {
     tester,
   ) async {
     var puts = 0;
-    EmsApiService.client = MockClient((req) async {
+    CrmApiService.client = MockClient((req) async {
       if (req.method == 'PUT') {
         puts++;
         return _json({'ok': true});
@@ -251,7 +251,7 @@ void main() {
   testWidgets('own-rows table, its maker: "Thêm cả nhóm" adds each member '
       'not yet on it', (tester) async {
     List? sent;
-    EmsApiService.client = MockClient((req) async {
+    CrmApiService.client = MockClient((req) async {
       final p = req.url.path;
       if (req.method == 'GET' && p.endsWith('/spaces/S1')) {
         return _json({
@@ -301,7 +301,7 @@ void main() {
   testWidgets('a piece with a table: the lead sees each line, "Đã điền 1/2"', (
     tester,
   ) async {
-    EmsApiService.client = MockClient((req) async {
+    CrmApiService.client = MockClient((req) async {
       expect(req.url.path, endsWith('/spaces/S1/tasks/T1'));
       return _json({
         'assignments': [],
@@ -352,7 +352,7 @@ void main() {
   testWidgets('a receiver with an open part gets "Mở dòng của bạn"', (
     tester,
   ) async {
-    EmsApiService.client = MockClient(
+    CrmApiService.client = MockClient(
       (_) async => _json({
         'linked_list': {
           'id': 'L1',
@@ -387,7 +387,7 @@ void main() {
   });
 
   testWidgets('no table on the piece: nothing is shown', (tester) async {
-    EmsApiService.client = MockClient(
+    CrmApiService.client = MockClient(
       (_) async => _json({'assignments': [], 'linked_list': null}),
     );
     await tester.pumpWidget(
@@ -410,7 +410,7 @@ void main() {
     tester,
   ) async {
     final asked = <String?>[];
-    EmsApiService.client = MockClient((req) async {
+    CrmApiService.client = MockClient((req) async {
       asked.add(req.url.queryParameters['q']);
       return req.url.queryParameters['q'] == null
           ? _json({
@@ -463,7 +463,7 @@ void main() {
   test('Duyệt in a Nhóm whose head gave the work: one call finishes it, '
       'no second call (LAW T-46)', () async {
     final sent = <String>[];
-    EmsApiService.client = MockClient((req) async {
+    CrmApiService.client = MockClient((req) async {
       final to = jsonDecode(req.body)['to_status'] as String;
       sent.add(to);
       return _json({
@@ -478,7 +478,7 @@ void main() {
   test('Duyệt when a second signer is still due: the 409 after my signature '
       'is not an error', () async {
     final sent = <String>[];
-    EmsApiService.client = MockClient((req) async {
+    CrmApiService.client = MockClient((req) async {
       final to = jsonDecode(req.body)['to_status'] as String;
       sent.add(to);
       return to == 'in_review'
@@ -494,7 +494,7 @@ void main() {
 
   test('Duyệt outside a Nhóm still goes in_review then done', () async {
     final sent = <String>[];
-    EmsApiService.client = MockClient((req) async {
+    CrmApiService.client = MockClient((req) async {
       final to = jsonDecode(req.body)['to_status'] as String;
       sent.add(to);
       return _json({
@@ -507,7 +507,7 @@ void main() {
   });
 
   test('a 409 on done without my signature first is still an error', () async {
-    EmsApiService.client = MockClient(
+    CrmApiService.client = MockClient(
       (_) async => _json({'error': 'Việc này chưa được nộp để duyệt'}, 409),
     );
     expect(

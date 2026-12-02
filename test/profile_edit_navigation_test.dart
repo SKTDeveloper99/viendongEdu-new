@@ -16,13 +16,13 @@ import 'package:viendongedu2_flutter/screens/gv_profile_info_screen.dart';
 import 'package:viendongedu2_flutter/screens/hv_profile_info_screen.dart';
 import 'package:viendongedu2_flutter/screens/profile_edit_screen.dart';
 import 'package:viendongedu2_flutter/services/app_session.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
   });
-  tearDown(() => EmsApiService.client = http.Client());
+  tearDown(() => CrmApiService.client = http.Client());
 
   Widget testApp(Widget home) => MaterialApp(
     home: home,
@@ -36,7 +36,7 @@ void main() {
       ..mssv = 'TEST2600001'
       ..fullName = 'Thử Nghiệm';
 
-    EmsApiService.client = MockClient((request) async {
+    CrmApiService.client = MockClient((request) async {
       if (request.url.path.endsWith('/student/me')) {
         return http.Response(
           jsonEncode({
@@ -73,7 +73,7 @@ void main() {
       ..teacherCode = 'GV-TEST'
       ..fullName = 'Thử Nghiệm';
 
-    EmsApiService.client = MockClient((request) async {
+    CrmApiService.client = MockClient((request) async {
       if (request.url.path.endsWith('/teacher/me')) {
         return http.Response(
           jsonEncode({

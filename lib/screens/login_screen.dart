@@ -3,11 +3,11 @@ import 'package:flutter/foundation.dart'
 import 'package:flutter/material.dart';
 
 import '../models/crm_identity.dart';
-import '../services/ems_api_service.dart';
+import '../services/crm_api_service.dart';
 import '../services/app_session.dart';
 import '../services/notification_service.dart';
 import '../services/startup_pace.dart';
-import 'change_password_screen.dart';
+import '../features/change_password/change_password_screen.dart';
 import 'forgot_password_screen.dart';
 import '../data/api/auth_api.dart';
 import '../theme/vd_tokens.dart';

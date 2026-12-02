@@ -14,9 +14,9 @@ import 'package:viendongedu2_flutter/features/classes/class_models.dart';
 import 'package:viendongedu2_flutter/features/student_home/student_home_view_model.dart';
 import 'package:viendongedu2_flutter/models/crm_identity.dart';
 import 'package:viendongedu2_flutter/models/crm_student_schedule.dart';
-import 'package:viendongedu2_flutter/screens/exam_screen.dart';
+import 'package:viendongedu2_flutter/features/student_exam/student_exam_screen.dart';
 import 'package:viendongedu2_flutter/screens/capbu_screen.dart';
-import 'package:viendongedu2_flutter/screens/lephi_screen.dart';
+import 'package:viendongedu2_flutter/features/lephi/lephi_screen.dart';
 import 'package:viendongedu2_flutter/screens/registration_screen.dart';
 import 'package:viendongedu2_flutter/screens/schedule_screen.dart';
 import 'package:viendongedu2_flutter/screens/tuition_screen.dart';
@@ -24,7 +24,7 @@ import 'package:viendongedu2_flutter/services/app_session.dart';
 import 'package:viendongedu2_flutter/services/crm_money_api.dart';
 import 'package:viendongedu2_flutter/services/crm_profile_api.dart';
 import 'package:viendongedu2_flutter/services/crm_student_api.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 import 'package:viendongedu2_flutter/services/offline_snapshot.dart';
 
 http.Response _json(Object body, {int status = 200, String? etag}) =>
@@ -61,7 +61,7 @@ Future<void> _refresh(WidgetTester tester) async {
 
 void main() {
   test('home permission denial is separate from a network failure', () async {
-    EmsApiService.client = MockClient(
+    CrmApiService.client = MockClient(
       (_) async => _json({'error': 'Không có quyền'}, status: 403),
     );
     final vm = StudentHomeViewModel(
@@ -71,7 +71,7 @@ void main() {
     await vm.loadTodaySchedule();
     expect(vm.scheduleFailed, isTrue);
     expect(vm.scheduleDenied, isTrue);
-    EmsApiService.client = MockClient((_) async => _json({'schedule': []}));
+    CrmApiService.client = MockClient((_) async => _json({'schedule': []}));
     await vm.loadTodaySchedule();
     expect(vm.scheduleFailed, isFalse);
     expect(vm.scheduleDenied, isFalse);
@@ -83,7 +83,7 @@ void main() {
       (tester) async {
         var revised = false;
         var calls = 0;
-        EmsApiService.client = MockClient((_) async {
+        CrmApiService.client = MockClient((_) async {
           calls++;
           return _json({
             'totals': {'le_phi_khac': 0},
@@ -138,7 +138,7 @@ void main() {
     'timetable attendance distinguishes pending, network failure and denial',
     (tester) async {
       var phase = 0;
-      EmsApiService.client = MockClient((req) async {
+      CrmApiService.client = MockClient((req) async {
         if (req.url.path.endsWith('/schedule')) {
           return _json({
             'schedule': [
@@ -182,7 +182,7 @@ void main() {
     'absent name preserves verified login; explicit unknown replaces it',
     () async {
       var explicitUnknown = false;
-      EmsApiService.client = MockClient(
+      CrmApiService.client = MockClient(
         (_) async => _json({
           'student': {
             'mssv': 'TEST260001',
@@ -205,10 +205,10 @@ void main() {
       ..mssv = 'TEST260001'
       ..fullName = 'Thử Nghiệm A'
       ..dataOpen = null;
-    EmsApiService.retryDelay = (_) => Duration.zero;
+    CrmApiService.retryDelay = (_) => Duration.zero;
   });
   tearDown(() {
-    EmsApiService.client = http.Client();
+    CrmApiService.client = http.Client();
     AppSession.instance
       ..emsToken = null
       ..role = null
@@ -222,7 +222,7 @@ void main() {
       for (final editCaller in [false, true]) {
         for (final gate in [true, false, 'absent', 'true', null, 1]) {
           AppSession.instance.dataOpen = false;
-          EmsApiService.client = MockClient(
+          CrmApiService.client = MockClient(
             (_) async => _json({
               if (gate != 'absent') 'data_open': gate,
               'student': {'mssv': 'TEST260001', 'full_name': 'Thử Nghiệm B'},
@@ -260,7 +260,7 @@ void main() {
     'malformed profile never applies its gate or wipes the session name',
     () async {
       AppSession.instance.dataOpen = false;
-      EmsApiService.client = MockClient(
+      CrmApiService.client = MockClient(
         (_) async => _json({'data_open': true, 'student': []}),
       );
       await expectLater(CrmStudentApi.me(), throwsA(isA<EmsException>()));
@@ -277,7 +277,7 @@ void main() {
     'an old account profile cannot replace the current session gate or name',
     () async {
       final response = Completer<http.Response>();
-      EmsApiService.client = MockClient((_) => response.future);
+      CrmApiService.client = MockClient((_) => response.future);
       final pending = CrmStudentApi.me();
       await Future<void>.delayed(Duration.zero);
       AppSession.instance
@@ -301,7 +301,7 @@ void main() {
     'normal home refresh replaces profile, class, gate and schedule',
     () async {
       var revised = false;
-      EmsApiService.client = MockClient((req) async {
+      CrmApiService.client = MockClient((req) async {
         if (req.url.path.endsWith('/student/me')) {
           return _json({
             'data_open': revised,
@@ -349,7 +349,7 @@ void main() {
     'fresh masked response supersedes cached schedule including offline retry',
     () async {
       var call = 0;
-      EmsApiService.client = MockClient((_) async {
+      CrmApiService.client = MockClient((_) async {
         if (++call == 1) {
           return _json({
             'schedule': [
@@ -378,24 +378,24 @@ void main() {
       'cached read surfaces HTTP $status instead of old successful data',
       () async {
         var call = 0;
-        EmsApiService.client = MockClient(
+        CrmApiService.client = MockClient(
           (_) async => ++call == 1
               ? _json({'schedule': []}, etag: '"old"')
               : _json({'error': 'Từ chối thử nghiệm'}, status: status),
         );
-        await EmsApiService.sendCached('/student/me/schedule');
+        await CrmApiService.sendCached('/student/me/schedule');
         await expectLater(
-          EmsApiService.sendCached('/student/me/schedule'),
+          CrmApiService.sendCached('/student/me/schedule'),
           throwsA(
             isA<EmsException>().having((e) => e.statusCode, 'status', status),
           ),
         );
         if (status == 401 || status == 403) {
-          EmsApiService.client = MockClient(
+          CrmApiService.client = MockClient(
             (_) async => throw http.ClientException('offline'),
           );
           await expectLater(
-            EmsApiService.sendCached('/student/me/schedule'),
+            CrmApiService.sendCached('/student/me/schedule'),
             throwsA(isA<EmsException>()),
           );
         }
@@ -407,8 +407,8 @@ void main() {
     'in-flight cached response never populates a different account cache',
     () async {
       final response = Completer<http.Response>();
-      EmsApiService.client = MockClient((_) => response.future);
-      final pending = EmsApiService.sendCached('/student/me/schedule');
+      CrmApiService.client = MockClient((_) => response.future);
+      final pending = CrmApiService.sendCached('/student/me/schedule');
       final check = expectLater(pending, throwsA(isA<EmsException>()));
       await Future<void>.delayed(Duration.zero);
       AppSession.instance
@@ -428,7 +428,7 @@ void main() {
     'masked tuition replaces stored figures; denied read purges snapshot',
     () async {
       var phase = 0;
-      EmsApiService.client = MockClient((_) async {
+      CrmApiService.client = MockClient((_) async {
         if (phase == 0) {
           return _json({
             'summary': {'owedTotal': 125000, 'balance': 125000},
@@ -467,7 +467,7 @@ void main() {
     'class detail refresh replaces corrected metadata and explicit unknowns',
     () async {
       var phase = 0;
-      EmsApiService.client = MockClient((req) async {
+      CrmApiService.client = MockClient((req) async {
         if (req.url.path.endsWith('/sections')) {
           return _json({
             'sections': [
@@ -536,7 +536,7 @@ void main() {
     'exam refresh replaces correction and unknown duration is not zero',
     (tester) async {
       var phase = 0;
-      EmsApiService.client = MockClient(
+      CrmApiService.client = MockClient(
         (_) async => _json({
           'exams': [
             {
@@ -570,7 +570,7 @@ void main() {
     'tuition distinguishes true zero, unknown, receipts and signed credits',
     (tester) async {
       var masked = false;
-      EmsApiService.client = MockClient(
+      CrmApiService.client = MockClient(
         (req) async => req.url.path.endsWith('/tuition')
             ? _json({
                 'summary': {
@@ -602,7 +602,7 @@ void main() {
   testWidgets('fee credit and refund signs remain as supplied by server', (
     tester,
   ) async {
-    EmsApiService.client = MockClient(
+    CrmApiService.client = MockClient(
       (_) async => _json({
         'totals': {'le_phi_khac': 0, 'mien_giam_khen_thuong': -25000},
         'items': [
@@ -622,7 +622,7 @@ void main() {
     (tester) async {
       var phase = 0;
       var writes = 0;
-      EmsApiService.client = MockClient((req) async {
+      CrmApiService.client = MockClient((req) async {
         if (req.method != 'GET') writes++;
         if (req.url.path.endsWith('/periods')) {
           return _json({

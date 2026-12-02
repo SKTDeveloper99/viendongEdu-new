@@ -112,7 +112,7 @@ void main() {
   );
 
   test('feature views never touch the API services directly', () {
-    final banned = RegExp(r'\b(EmsApiService|CrmStudentApi|CrmTeacherApi)\b');
+    final banned = RegExp(r'\b(CrmApiService|CrmStudentApi|CrmTeacherApi)\b');
     final problems = <String>[];
     for (final f in _dartFiles('lib/features')) {
       final path = _rel(f);
@@ -121,7 +121,7 @@ void main() {
       if (!isView) continue;
       if (banned.hasMatch(f.readAsStringSync())) {
         problems.add(
-          '$path references EmsApiService/CrmStudentApi/'
+          '$path references CrmApiService/CrmStudentApi/'
           'CrmTeacherApi',
         );
       }

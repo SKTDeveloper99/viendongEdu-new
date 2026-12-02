@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../services/crm_session_guard.dart';
-import '../../services/ems_api_service.dart';
+import '../../services/crm_api_service.dart';
 import '../../theme/vd_tokens.dart';
 import '../../utils/snack.dart';
 import '../common/load_error.dart';
@@ -19,15 +19,15 @@ part 'notice_screens_parts_1.dart';
 /// banner, chosen on purpose, with a daily cap the server sets.
 abstract final class NoticeApi {
   static Future<Map<String, dynamic>> targets() =>
-      EmsApiService.sendMap('GET', '/notices/targets');
+      CrmApiService.sendMap('GET', '/notices/targets');
   static Future<Map<String, dynamic>> send(Map<String, dynamic> body) =>
-      EmsApiService.sendMap('POST', '/notices', body: body);
+      CrmApiService.sendMap('POST', '/notices', body: body);
   static Future<Map<String, dynamic>> sent() =>
-      EmsApiService.sendMap('GET', '/notices/sent');
+      CrmApiService.sendMap('GET', '/notices/sent');
   static Future<Map<String, dynamic>> one(String id) =>
-      EmsApiService.sendMap('GET', '/notices/$id');
+      CrmApiService.sendMap('GET', '/notices/$id');
   static Future<Map<String, dynamic>> resend(String id) =>
-      EmsApiService.sendMap('POST', '/notices/$id/resend');
+      CrmApiService.sendMap('POST', '/notices/$id/resend');
 }
 
 Future<void> _fail(BuildContext context, Object e) async {

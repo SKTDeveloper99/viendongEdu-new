@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../services/ems_api_service.dart' show EmsApiService;
+import '../../services/crm_api_service.dart' show CrmApiService;
 import '../../theme/vd_tokens.dart';
 import '../nhom/small_group_api.dart';
 import '../nhom/small_group_screens.dart';
@@ -59,8 +59,8 @@ class _PieceTableLinkState extends State<PieceTableLink> {
     final list = (_d?['linked_list'] as Map?)?.cast<String, dynamic>();
     if (list == null) return const SizedBox.shrink();
     final vd = context.vd;
-    final cols = EmsApiService.rows(list['columns'] ?? const []);
-    final people = EmsApiService.rows(_d?['assignee_rows'] ?? const []);
+    final cols = CrmApiService.rows(list['columns'] ?? const []);
+    final people = CrmApiService.rows(_d?['assignee_rows'] ?? const []);
     final own = list['own_rows_only'] == true;
     final filled = people.where((p) => _filled(p, cols)).length;
     return Column(
@@ -117,7 +117,7 @@ class _PieceTableLinkState extends State<PieceTableLink> {
     Map<String, dynamic> p,
     List<Map<String, dynamic>> cols,
   ) {
-    final rows = EmsApiService.rows(p['rows'] ?? const []);
+    final rows = CrmApiService.rows(p['rows'] ?? const []);
     return [
       const SizedBox(height: 10),
       Text(
@@ -145,7 +145,7 @@ class _PieceTableLinkState extends State<PieceTableLink> {
   }
 
   static bool _filled(Map<String, dynamic> p, List<Map<String, dynamic>> c) {
-    final rows = EmsApiService.rows(p['rows'] ?? const []);
+    final rows = CrmApiService.rows(p['rows'] ?? const []);
     return rows.isNotEmpty &&
         rows.every((r) => c.every((col) => _value(r, col) != null));
   }

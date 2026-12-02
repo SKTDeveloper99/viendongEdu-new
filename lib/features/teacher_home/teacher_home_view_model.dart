@@ -10,7 +10,7 @@ import '../../models/crm_teacher_class.dart';
 import '../../models/crm_teacher_profile.dart';
 import '../../services/crm_teacher_api.dart';
 import '../../core/schedule/next_up.dart';
-import '../../services/ems_api_service.dart';
+import '../../services/crm_api_service.dart';
 import '../../services/startup_pace.dart';
 import 'next_up.dart' as next_up;
 

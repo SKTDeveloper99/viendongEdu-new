@@ -1,5 +1,5 @@
 import '../models/support_status.dart';
-import 'ems_api_service.dart';
+import 'crm_api_service.dart';
 import 'offline_snapshot.dart';
 
 /// The student help desk already exists on EMS. This client only sends the
@@ -8,7 +8,7 @@ class CrmQuestionsApi {
   CrmQuestionsApi._();
 
   static Future<List<QuestionThread>> list() async {
-    final body = await EmsApiService.sendMap('GET', '/student/conversations');
+    final body = await CrmApiService.sendMap('GET', '/student/conversations');
     return _threads(body);
   }
 
@@ -32,29 +32,29 @@ class CrmQuestionsApi {
     }
     return rows
         .whereType<Map<String, dynamic>>()
-        .map((row) => EmsApiService.parse(() => QuestionThread.fromJson(row)))
+        .map((row) => CrmApiService.parse(() => QuestionThread.fromJson(row)))
         .where((item) => item.id.isNotEmpty)
         .toList();
   }
 
   static Future<List<QuestionTarget>> targets() async {
-    final body = await EmsApiService.sendMap(
+    final body = await CrmApiService.sendMap(
       'GET',
       '/student/conversations/targets',
     );
-    final rows = EmsApiService.rows(body['targets']);
+    final rows = CrmApiService.rows(body['targets']);
     return rows
         .whereType<Map<String, dynamic>>()
-        .map((row) => EmsApiService.parse(() => QuestionTarget.fromJson(row)))
+        .map((row) => CrmApiService.parse(() => QuestionTarget.fromJson(row)))
         .toList();
   }
 
   static Future<QuestionDetail> detail(String id) async {
-    final body = await EmsApiService.sendMap(
+    final body = await CrmApiService.sendMap(
       'GET',
       '/student/conversations/${Uri.encodeComponent(id)}',
     );
-    final detail = EmsApiService.parse(() => QuestionDetail.fromJson(body));
+    final detail = CrmApiService.parse(() => QuestionDetail.fromJson(body));
     if (detail.id != id || body['messages'] is! List) {
       throw EmsException(
         'Máy chủ trả về cuộc trao đổi không đọc được. Vui lòng thử lại.',
@@ -69,7 +69,7 @@ class CrmQuestionsApi {
     final value = await OfflineSnapshot.load('question_$id');
     if (value == null || value.data is! Map<String, dynamic>) return null;
     try {
-      final detail = EmsApiService.parse(
+      final detail = CrmApiService.parse(
         () => QuestionDetail.fromJson(value.data),
       );
       if (detail.id != id) return null;
@@ -85,7 +85,7 @@ class CrmQuestionsApi {
     required String targetType,
     String? teacherId,
   }) async {
-    final body = await EmsApiService.sendMap(
+    final body = await CrmApiService.sendMap(
       'POST',
       '/student/conversations',
       body: {
@@ -106,7 +106,7 @@ class CrmQuestionsApi {
   }
 
   static Future<void> sendMessage(String threadId, String message) async {
-    await EmsApiService.sendMap(
+    await CrmApiService.sendMap(
       'POST',
       '/student/conversations/${Uri.encodeComponent(threadId)}/messages',
       body: {'body': message.trim()},

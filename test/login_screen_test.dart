@@ -14,10 +14,10 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:viendongedu2_flutter/models/crm_identity.dart';
-import 'package:viendongedu2_flutter/screens/change_password_screen.dart';
+import 'package:viendongedu2_flutter/features/change_password/change_password_screen.dart';
 import 'package:viendongedu2_flutter/screens/login_screen.dart';
 import 'package:viendongedu2_flutter/services/app_session.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 
 void main() {
   setUp(() {
@@ -34,7 +34,7 @@ void main() {
       ..mustChangePassword = false;
   });
 
-  tearDown(() => EmsApiService.client = http.Client());
+  tearDown(() => CrmApiService.client = http.Client());
 
   /// App giả lập tối thiểu: chỉ đủ để biết đã điều hướng tới đâu, không kéo
   /// theo các màn hình thật (vốn còn gọi IMS và cần rất nhiều dữ liệu mock).
@@ -46,7 +46,7 @@ void main() {
   testWidgets('học viên đăng nhập đúng mật khẩu vào thẳng /home', (
     tester,
   ) async {
-    EmsApiService.client = MockClient((req) async {
+    CrmApiService.client = MockClient((req) async {
       expect(req.url.path, '/api/auth/student/login');
       final body = jsonDecode(req.body) as Map<String, dynamic>;
       expect(body['mssv'], 'TEST2600001');
@@ -81,7 +81,7 @@ void main() {
   // Owner 2026-11-16 (Overlord): one sign-in for office accounts and
   // teachers ("Cán bộ, GV", POST /auth/app/login); a teacher lands on /gv_home.
   testWidgets('giảng viên đăng nhập ở Cán bộ, GV vào /gv_home', (tester) async {
-    EmsApiService.client = MockClient((req) async {
+    CrmApiService.client = MockClient((req) async {
       expect(req.url.path, '/api/auth/app/login');
       final body = jsonDecode(req.body) as Map<String, dynamic>;
       expect(body['login'], '0601030');
@@ -122,7 +122,7 @@ void main() {
 
   testWidgets('must_change_password đưa vào màn đổi mật khẩu bắt buộc, '
       'không vào thẳng app', (tester) async {
-    EmsApiService.client = MockClient((req) async {
+    CrmApiService.client = MockClient((req) async {
       return http.Response(
         jsonEncode({
           'token': 'crm-student-token',
@@ -153,7 +153,7 @@ void main() {
   testWidgets('sai mật khẩu hiện đúng thông báo lỗi từ máy chủ', (
     tester,
   ) async {
-    EmsApiService.client = MockClient(
+    CrmApiService.client = MockClient(
       (_) async => http.Response(
         jsonEncode({'error': 'Sai mã số sinh viên hoặc mật khẩu.'}),
         401,

@@ -1,4 +1,4 @@
-import '../../services/ems_api_service.dart';
+import '../../services/crm_api_service.dart';
 
 /// `GET /auth/app/me` → `{user, kinds, permissions, can, counts, day_card}`
 /// (Overlord slice).
@@ -11,11 +11,11 @@ abstract final class AppMeApi {
     Duration retryAfter = const Duration(seconds: 2),
   }) async {
     try {
-      return await EmsApiService.sendMap('GET', '/auth/app/me');
+      return await CrmApiService.sendMap('GET', '/auth/app/me');
     } on EmsException catch (e) {
       if (e.statusCode != null) rethrow;
       await Future<void>.delayed(retryAfter);
-      return EmsApiService.sendMap('GET', '/auth/app/me');
+      return CrmApiService.sendMap('GET', '/auth/app/me');
     }
   }
 }

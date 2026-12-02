@@ -15,14 +15,14 @@ import 'package:viendongedu2_flutter/models/crm_money_fees.dart';
 import 'package:viendongedu2_flutter/models/crm_money_tuition.dart';
 import 'package:viendongedu2_flutter/services/app_session.dart';
 import 'package:viendongedu2_flutter/services/crm_money_api.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     AppSession.instance.emsToken = 'test-token';
   });
-  tearDown(() => EmsApiService.client = http.Client());
+  tearDown(() => CrmApiService.client = http.Client());
 
   group('CrmTuitionResponse.fromJson', () {
     test('đọc summary đã áp luật + payments, không tự tính lại', () {
@@ -177,7 +177,7 @@ void main() {
 
   group('CrmMoneyApi network', () {
     test('getFees gọi đúng đường dẫn và trả CrmFeesResponse', () async {
-      EmsApiService.client = MockClient((request) async {
+      CrmApiService.client = MockClient((request) async {
         expect(request.url.path, endsWith('/student/me/fees'));
         expect(request.headers['Authorization'], 'Bearer test-token');
         return http.Response(
@@ -191,7 +191,7 @@ void main() {
     });
 
     test('getCapBu gọi đúng đường dẫn', () async {
-      EmsApiService.client = MockClient((request) async {
+      CrmApiService.client = MockClient((request) async {
         expect(request.url.path, endsWith('/student/me/capbu'));
         return http.Response(
           jsonEncode({'mssv': 'TEST2600001', 'count': 0, 'items': []}),
@@ -204,7 +204,7 @@ void main() {
     });
 
     test('404 ném EmsException với thông điệp máy chủ nguyên văn', () async {
-      EmsApiService.client = MockClient(
+      CrmApiService.client = MockClient(
         (_) async => http.Response(
           jsonEncode({'error': 'Student not found'}),
           404,

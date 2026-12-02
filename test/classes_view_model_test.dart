@@ -4,7 +4,7 @@ import 'package:viendongedu2_flutter/features/classes/class_detail_view_model.da
 import 'package:viendongedu2_flutter/features/classes/classes_view_model.dart';
 import 'package:viendongedu2_flutter/models/crm_student_grades.dart';
 import 'package:viendongedu2_flutter/models/crm_student_schedule.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 
 class _FakeRepo extends ClassesRepository {
   Future<List<CrmStudentSection>> Function() all;

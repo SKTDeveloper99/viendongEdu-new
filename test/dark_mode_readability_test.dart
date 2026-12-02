@@ -14,9 +14,9 @@ import 'package:viendongedu2_flutter/features/student_home/student_home_view_mod
 import 'package:viendongedu2_flutter/features/student_home/widgets/qr_tab.dart';
 import 'package:viendongedu2_flutter/models/crm_student_exams.dart';
 import 'package:viendongedu2_flutter/models/crm_student_schedule.dart';
-import 'package:viendongedu2_flutter/screens/exam_screen.dart';
+import 'package:viendongedu2_flutter/features/student_exam/student_exam_screen.dart';
 import 'package:viendongedu2_flutter/services/app_session.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 import 'package:viendongedu2_flutter/theme/vd_theme.dart';
 import 'package:viendongedu2_flutter/theme/vd_tokens.dart';
 
@@ -90,11 +90,11 @@ void main() {
   });
 
   group('Lịch thi states in dark mode', () {
-    tearDown(() => EmsApiService.client = http.Client());
+    tearDown(() => CrmApiService.client = http.Client());
 
     testWidgets('empty: readable text, not black', (t) async {
       AppSession.instance.emsToken = 'test-token';
-      EmsApiService.client = MockClient(
+      CrmApiService.client = MockClient(
         (_) async => http.Response(
           jsonEncode({'exams': []}),
           200,
@@ -110,7 +110,7 @@ void main() {
 
     testWidgets('error: Vietnamese message, readable', (t) async {
       AppSession.instance.emsToken = 'test-token';
-      EmsApiService.client = MockClient(
+      CrmApiService.client = MockClient(
         (_) async => http.Response(
           jsonEncode({'error': 'Máy chủ đang bảo trì, vui lòng thử lại sau.'}),
           400,

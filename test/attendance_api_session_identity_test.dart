@@ -5,7 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:viendongedu2_flutter/data/api/attendance_api.dart';
 import 'package:viendongedu2_flutter/services/app_session.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 
 void main() {
   const key = '44660:2445a34b-af8a-4841-af66-56465e67d05f:2026-10-05';
@@ -15,7 +15,7 @@ void main() {
   setUp(() {
     rosterRequest = null;
     AppSession.instance.emsToken = 'test-token';
-    EmsApiService.client = MockClient((request) async {
+    CrmApiService.client = MockClient((request) async {
       rosterRequest = request.url;
       return http.Response(
         jsonEncode({'session_key': key, 'students': <Object>[]}),
@@ -26,7 +26,7 @@ void main() {
   });
 
   tearDown(() {
-    EmsApiService.client = http.Client();
+    CrmApiService.client = http.Client();
     AppSession.instance.emsToken = null;
   });
 

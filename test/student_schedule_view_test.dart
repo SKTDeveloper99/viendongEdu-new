@@ -8,7 +8,7 @@ import 'package:viendongedu2_flutter/models/crm_identity.dart';
 import 'package:viendongedu2_flutter/models/crm_student_schedule.dart';
 import 'package:viendongedu2_flutter/services/app_session.dart';
 import 'package:viendongedu2_flutter/services/crm_student_api.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 
 const _section = {
   'section_code': 'TEST-SECTION-B',
@@ -32,7 +32,7 @@ void main() {
       ..mssv = 'TEST-STUDENT';
   });
   tearDown(() {
-    EmsApiService.client = http.Client();
+    CrmApiService.client = http.Client();
     AppSession.instance
       ..emsToken = null
       ..role = null
@@ -65,7 +65,7 @@ void main() {
     'cached view preserves subjects through 304 and offline fallback',
     () async {
       var calls = 0;
-      EmsApiService.client = MockClient((req) async {
+      CrmApiService.client = MockClient((req) async {
         expect(req.method, 'GET');
         expect(req.url.path, '/api/student/me/schedule');
         expect(req.url.queryParameters, {'semester': '261'});
@@ -103,7 +103,7 @@ void main() {
   );
 
   test('home APIs still return only timetable slots', () async {
-    EmsApiService.client = MockClient(
+    CrmApiService.client = MockClient(
       (_) async => http.Response(
         jsonEncode(_body),
         200,

@@ -10,7 +10,7 @@ import 'package:viendongedu2_flutter/components/unscheduled_subjects.dart';
 import 'package:viendongedu2_flutter/models/crm_identity.dart';
 import 'package:viendongedu2_flutter/screens/schedule_screen.dart';
 import 'package:viendongedu2_flutter/services/app_session.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 import 'package:viendongedu2_flutter/theme/vd_theme.dart';
 
 const _slot = {
@@ -37,7 +37,7 @@ void main() {
     'permission denial is explicit and retry can load an empty timetable',
     (t) async {
       var denied = true;
-      EmsApiService.client = MockClient(
+      CrmApiService.client = MockClient(
         (_) async => http.Response(
           jsonEncode(
             denied
@@ -71,7 +71,7 @@ void main() {
         ..emsToken = 'test-token'
         ..role = CrmRole.student
         ..mssv = 'TEST-STUDENT';
-      EmsApiService.client = MockClient((req) async {
+      CrmApiService.client = MockClient((req) async {
         final path = req.url.path;
         if (path.endsWith('/attendance-ems') && marksFail) {
           return http.Response('test-server-error', 500);
@@ -89,7 +89,7 @@ void main() {
           headers: {'content-type': 'application/json'},
         );
       });
-      addTearDown(() => EmsApiService.client = http.Client());
+      addTearDown(() => CrmApiService.client = http.Client());
       await t.pumpWidget(MaterialApp(home: ScheduleScreen(now: () => now)));
       await t.pumpAndSettle();
       await t.tap(find.text('T4'));
@@ -137,7 +137,7 @@ void main() {
     };
     offline = false;
     calls = 0;
-    EmsApiService.client = MockClient((req) async {
+    CrmApiService.client = MockClient((req) async {
       expect(req.method, 'GET');
       if (req.url.path.endsWith('/student/me/schedule')) {
         calls++;
@@ -159,7 +159,7 @@ void main() {
     });
   });
   tearDown(() {
-    EmsApiService.client = http.Client();
+    CrmApiService.client = http.Client();
     AppSession.instance
       ..emsToken = null
       ..role = null

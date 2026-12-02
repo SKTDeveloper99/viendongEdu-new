@@ -21,7 +21,7 @@ import 'package:viendongedu2_flutter/models/crm_identity.dart';
 import 'package:viendongedu2_flutter/models/crm_student_schedule.dart';
 import 'package:viendongedu2_flutter/services/app_session.dart';
 import 'package:viendongedu2_flutter/services/crm_teacher_api.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 import 'package:viendongedu2_flutter/theme/vd_theme.dart';
 
 // Sunday 29/11 and Monday 30/11/2026, Vietnam wall time.
@@ -278,7 +278,7 @@ void main() {
   group('teacher home screen', () {
     setUp(() {
       SharedPreferences.setMockInitialValues({});
-      EmsApiService.client = MockClient(
+      CrmApiService.client = MockClient(
         (req) async => http.Response.bytes(
           utf8.encode(jsonEncode({'counts': {}, 'can': {}, 'data': []})),
           200,
@@ -293,7 +293,7 @@ void main() {
         ..isStaff = false;
     });
     tearDown(() {
-      EmsApiService.client = http.Client();
+      CrmApiService.client = http.Client();
       AppSession.instance
         ..emsToken = null
         ..role = null

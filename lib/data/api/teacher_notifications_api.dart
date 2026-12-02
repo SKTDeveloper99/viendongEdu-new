@@ -1,4 +1,4 @@
-import '../../services/ems_api_service.dart';
+import '../../services/crm_api_service.dart';
 
 abstract final class TeacherNotificationsApi {
   // ── Giảng viên — thông báo CRM (thay backend Vercel “noti-backend-eight” (đã gỡ), gỡ bởi
@@ -11,17 +11,17 @@ abstract final class TeacherNotificationsApi {
 
   /// `GET /teacher/notifications?limit=`.
   static Future<List<dynamic>> teacherNotifications({int limit = 50}) async {
-    final body = await EmsApiService.sendMap(
+    final body = await CrmApiService.sendMap(
       'GET',
       '/teacher/notifications',
       query: {'limit': '$limit'},
     );
-    return EmsApiService.rows(body['data']);
+    return CrmApiService.rows(body['data']);
   }
 
   /// `PATCH /teacher/notifications/:id { read: true }`.
   static Future<void> markTeacherNotificationRead(String id) {
-    return EmsApiService.sendMap(
+    return CrmApiService.sendMap(
       'PATCH',
       '/teacher/notifications/$id',
       body: {'read': true},
@@ -30,7 +30,7 @@ abstract final class TeacherNotificationsApi {
 
   /// `POST /teacher/notifications/mark-all-read`.
   static Future<void> markAllTeacherNotificationsRead() {
-    return EmsApiService.sendMap(
+    return CrmApiService.sendMap(
       'POST',
       '/teacher/notifications/mark-all-read',
     );
@@ -38,11 +38,11 @@ abstract final class TeacherNotificationsApi {
 
   /// `GET /teacher/notifications/unread-count` → `{count}`.
   static Future<int> teacherUnreadCount() async {
-    final body = await EmsApiService.sendMap(
+    final body = await CrmApiService.sendMap(
       'GET',
       '/teacher/notifications/unread-count',
     );
-    return EmsApiService.parse(() => (body['count'] as num?)?.toInt() ?? 0);
+    return CrmApiService.parse(() => (body['count'] as num?)?.toInt() ?? 0);
   }
 
   /// `POST /teacher/notifications/devices {fcm_token, platform?, app_version?}`.
@@ -54,7 +54,7 @@ abstract final class TeacherNotificationsApi {
     String? platform,
     String? appVersion,
   }) async {
-    await EmsApiService.sendMap(
+    await CrmApiService.sendMap(
       'POST',
       '/teacher/notifications/devices',
       body: {
@@ -67,7 +67,7 @@ abstract final class TeacherNotificationsApi {
 
   /// `DELETE /teacher/notifications/devices {fcm_token}`.
   static Future<void> revokeTeacherDevice(String fcmToken) async {
-    await EmsApiService.sendMap(
+    await CrmApiService.sendMap(
       'DELETE',
       '/teacher/notifications/devices',
       body: {'fcm_token': fcmToken},

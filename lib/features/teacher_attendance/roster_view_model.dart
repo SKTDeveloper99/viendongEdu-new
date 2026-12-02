@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../../data/teacher_attendance_repository.dart';
-import '../../services/ems_api_service.dart';
+import '../../services/crm_api_service.dart';
 import 'attendance_format.dart';
 import 'attendance_outbox.dart';
 import 'attendance_sender.dart' hide isClientRefusal;

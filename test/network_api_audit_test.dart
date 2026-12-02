@@ -20,7 +20,7 @@ import 'package:viendongedu2_flutter/services/crm_questions_api.dart';
 import 'package:viendongedu2_flutter/services/crm_registration_api.dart';
 import 'package:viendongedu2_flutter/services/crm_student_api.dart';
 import 'package:viendongedu2_flutter/services/crm_teacher_api.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -125,10 +125,10 @@ void main() {
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
-    original = EmsApiService.client;
-    originalProbe = EmsApiService.probe;
-    EmsApiService.probe = () async {};
-    EmsApiService.resetConnectionState();
+    original = CrmApiService.client;
+    originalProbe = CrmApiService.probe;
+    CrmApiService.probe = () async {};
+    CrmApiService.resetConnectionState();
     AppSession.instance
       ..emsToken = 'test-session'
       ..role = CrmRole.teacher
@@ -136,8 +136,8 @@ void main() {
       ..mssv = 'TEST260001';
   });
   tearDown(() {
-    EmsApiService.client = original;
-    EmsApiService.probe = originalProbe;
+    CrmApiService.client = original;
+    CrmApiService.probe = originalProbe;
     AppSession.instance.emsToken = null;
   });
 
@@ -152,7 +152,7 @@ void main() {
     ]) {
       test('${call.key}: $failure', () async {
         var sent = 0;
-        EmsApiService.client = MockClient((_) async {
+        CrmApiService.client = MockClient((_) async {
           sent++;
           switch (failure) {
             case 'offline':

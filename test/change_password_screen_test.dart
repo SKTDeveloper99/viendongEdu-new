@@ -12,16 +12,16 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:viendongedu2_flutter/models/crm_identity.dart';
-import 'package:viendongedu2_flutter/screens/change_password_screen.dart';
+import 'package:viendongedu2_flutter/features/change_password/change_password_screen.dart';
 import 'package:viendongedu2_flutter/services/app_session.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  tearDown(() => EmsApiService.client = http.Client());
+  tearDown(() => CrmApiService.client = http.Client());
 
   _signOutTests();
 
@@ -44,7 +44,7 @@ void main() {
 
       String? calledPath;
       Map<String, dynamic>? login;
-      EmsApiService.client = MockClient((req) async {
+      CrmApiService.client = MockClient((req) async {
         final body = jsonDecode(req.body) as Map<String, dynamic>;
         if (req.url.path.endsWith('/auth/student/login')) {
           // The change ended the old token: sign in again, new password.
@@ -98,7 +98,7 @@ void main() {
         ..mustChangePassword = true;
 
       String? calledPath;
-      EmsApiService.client = MockClient((req) async {
+      CrmApiService.client = MockClient((req) async {
         calledPath = req.url.path;
         return http.Response(
           jsonEncode({'ok': true}),
@@ -129,7 +129,7 @@ void main() {
       ..mssv = 'TEST2600001'
       ..mustChangePassword = false;
 
-    EmsApiService.client = MockClient(
+    CrmApiService.client = MockClient(
       (_) async => http.Response(
         jsonEncode({'ok': true, 'must_change_password': false}),
         200,
@@ -176,7 +176,7 @@ void main() {
       ..mustChangePassword = true;
 
     var called = false;
-    EmsApiService.client = MockClient((_) async {
+    CrmApiService.client = MockClient((_) async {
       called = true;
       return http.Response('{}', 200);
     });
@@ -209,11 +209,11 @@ void main() {
         ..role = CrmRole.staff
         ..mustChangePassword = true;
       var expired = false;
-      final before = EmsApiService.onUnauthorized;
-      EmsApiService.onUnauthorized = (_) => expired = true;
-      addTearDown(() => EmsApiService.onUnauthorized = before);
+      final before = CrmApiService.onUnauthorized;
+      CrmApiService.onUnauthorized = (_) => expired = true;
+      addTearDown(() => CrmApiService.onUnauthorized = before);
       final sent = <String>[];
-      EmsApiService.client = MockClient((req) async {
+      CrmApiService.client = MockClient((req) async {
         final body = jsonDecode(req.body) as Map<String, dynamic>;
         sent.add('${body['current_password']}');
         return http.Response.bytes(
@@ -252,10 +252,10 @@ void main() {
       ..role = CrmRole.student
       ..mustChangePassword = false;
     var expired = false;
-    final before = EmsApiService.onUnauthorized;
-    EmsApiService.onUnauthorized = (_) => expired = true;
-    addTearDown(() => EmsApiService.onUnauthorized = before);
-    EmsApiService.client = MockClient((req) async {
+    final before = CrmApiService.onUnauthorized;
+    CrmApiService.onUnauthorized = (_) => expired = true;
+    addTearDown(() => CrmApiService.onUnauthorized = before);
+    CrmApiService.client = MockClient((req) async {
       expect(req.url.path, endsWith('/student/me/password'));
       return http.Response.bytes(
         utf8.encode(jsonEncode({'error': serverText})),
@@ -313,7 +313,7 @@ void _signOutTests() {
     AppSession.revokeDeviceOverride = (_) async {};
     addTearDown(() => AppSession.revokeDeviceOverride = before);
     var calls = 0;
-    EmsApiService.client = MockClient((_) async {
+    CrmApiService.client = MockClient((_) async {
       calls++;
       return http.Response('{}', 200);
     });

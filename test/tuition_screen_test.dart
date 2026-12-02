@@ -6,16 +6,16 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:viendongedu2_flutter/screens/tuition_screen.dart';
 import 'package:viendongedu2_flutter/services/app_session.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 
 void main() {
-  tearDown(() => EmsApiService.client = http.Client());
+  tearDown(() => CrmApiService.client = http.Client());
 
   testWidgets('unknown tuition amount keeps the reconciliation voice', (
     tester,
   ) async {
     AppSession.instance.emsToken = 'test-token';
-    EmsApiService.client = MockClient((request) async {
+    CrmApiService.client = MockClient((request) async {
       final body = request.url.path.endsWith('/tuition')
           ? {
               'mssv': 'TEST2600001',
@@ -95,7 +95,7 @@ void main() {
 
 void _serve(Map<String, dynamic> tuition, Map<String, dynamic> congNo) {
   AppSession.instance.emsToken = 'test-token';
-  EmsApiService.client = MockClient((request) async {
+  CrmApiService.client = MockClient((request) async {
     final body = request.url.path.endsWith('/tuition') ? tuition : congNo;
     return http.Response(
       jsonEncode(body),

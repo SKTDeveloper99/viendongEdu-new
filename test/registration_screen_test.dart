@@ -14,7 +14,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:viendongedu2_flutter/models/crm_identity.dart';
 import 'package:viendongedu2_flutter/screens/registration_screen.dart';
 import 'package:viendongedu2_flutter/services/app_session.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 
 void main() {
   setUp(() {
@@ -25,12 +25,12 @@ void main() {
       ..mssv = 'TEST2600001'
       ..fullName = 'Thử Nghiệm';
   });
-  tearDown(() => EmsApiService.client = http.Client());
+  tearDown(() => CrmApiService.client = http.Client());
 
   testWidgets(
     'không có đợt đăng ký nào -> hiện trạng thái rỗng, KHÔNG ẩn màn hình',
     (tester) async {
-      EmsApiService.client = MockClient((request) async {
+      CrmApiService.client = MockClient((request) async {
         if (request.url.path.endsWith('/registration/periods')) {
           return http.Response(
             jsonEncode({'semester_code': '261', 'periods': []}),
@@ -56,7 +56,7 @@ void main() {
   testWidgets(
     'đợt mở, không có lớp mở đăng ký -> hiện trạng thái rỗng của danh sách lớp',
     (tester) async {
-      EmsApiService.client = MockClient((request) async {
+      CrmApiService.client = MockClient((request) async {
         final path = request.url.path;
         if (path.endsWith('/registration/periods')) {
           return http.Response(
@@ -113,7 +113,7 @@ void main() {
   testWidgets('403 dang_ky_chua_mo renders the existing closed state', (
     tester,
   ) async {
-    EmsApiService.client = MockClient(
+    CrmApiService.client = MockClient(
       (request) async => http.Response(
         jsonEncode({
           'error': 'dang_ky_chua_mo',
@@ -137,7 +137,7 @@ void main() {
     'đăng ký thành công -> báo rõ mới ghi nhận, Phòng Đào tạo chưa xác nhận',
     (tester) async {
       var registered = false;
-      EmsApiService.client = MockClient((request) async {
+      CrmApiService.client = MockClient((request) async {
         final path = request.url.path;
         if (path.endsWith('/registration/periods')) {
           return http.Response(

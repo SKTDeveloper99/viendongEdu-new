@@ -12,14 +12,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:viendongedu2_flutter/models/crm_profile_models.dart';
 import 'package:viendongedu2_flutter/services/app_session.dart';
 import 'package:viendongedu2_flutter/services/crm_profile_api.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     AppSession.instance.emsToken = 'test-token';
   });
-  tearDown(() => EmsApiService.client = http.Client());
+  tearDown(() => CrmApiService.client = http.Client());
 
   group('CrmStudentProfile', () {
     test('fromGetMeJson đọc {student:{...}}, KHÔNG có cccd ở endpoint đọc', () {
@@ -84,7 +84,7 @@ void main() {
 
   group('CrmProfileApi network', () {
     test('getStudentMe GET đúng đường dẫn /student/me', () async {
-      EmsApiService.client = MockClient((request) async {
+      CrmApiService.client = MockClient((request) async {
         expect(request.method, 'GET');
         expect(request.url.path, endsWith('/student/me'));
         return http.Response(
@@ -102,7 +102,7 @@ void main() {
     test(
       'updateStudentProfile gửi PATCH thật (không phải GET/POST) tới /student/me/profile',
       () async {
-        EmsApiService.client = MockClient((request) async {
+        CrmApiService.client = MockClient((request) async {
           expect(request.method, 'PATCH');
           expect(request.url.path, endsWith('/student/me/profile'));
           expect(request.headers['Authorization'], 'Bearer test-token');
@@ -130,7 +130,7 @@ void main() {
     );
 
     test('updateTeacherProfile PATCH tới /teacher/me/profile', () async {
-      EmsApiService.client = MockClient((request) async {
+      CrmApiService.client = MockClient((request) async {
         expect(request.method, 'PATCH');
         expect(request.url.path, endsWith('/teacher/me/profile'));
         return http.Response(
@@ -150,7 +150,7 @@ void main() {
     });
 
     test('400 validate hiện nguyên văn thông điệp máy chủ', () async {
-      EmsApiService.client = MockClient(
+      CrmApiService.client = MockClient(
         (_) async => http.Response(
           jsonEncode({'error': 'Email không đúng định dạng.'}),
           400,

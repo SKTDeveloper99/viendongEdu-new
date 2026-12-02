@@ -14,7 +14,7 @@ import 'package:viendongedu2_flutter/features/nhom/table_file_cell.dart';
 import 'package:viendongedu2_flutter/features/nhom/table_file_sheet.dart';
 import 'package:viendongedu2_flutter/features/work/hand_in_sheet.dart';
 import 'package:viendongedu2_flutter/services/app_session.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 import 'package:viendongedu2_flutter/services/ems_upload.dart';
 import 'package:viendongedu2_flutter/theme/vd_theme.dart';
 
@@ -67,7 +67,7 @@ void main() {
       ..userId = 'me';
   });
   tearDown(() {
-    EmsApiService.client = http.Client();
+    CrmApiService.client = http.Client();
     AppSession.instance
       ..emsToken = null
       ..userId = null;
@@ -124,7 +124,7 @@ void main() {
     'upload: the web cell route, field "files", progress to the end',
     () async {
       late http.Request seen;
-      EmsApiService.client = MockClient((req) async {
+      CrmApiService.client = MockClient((req) async {
         seen = req;
         return _json({'ok': true, 'files': []}, 201);
       });
@@ -153,7 +153,7 @@ void main() {
 
   test('a file over the server\'s ceiling is never sent', () async {
     var sent = false;
-    EmsApiService.client = MockClient((_) async {
+    CrmApiService.client = MockClient((_) async {
       sent = true;
       return _json({});
     });
@@ -166,7 +166,7 @@ void main() {
 
   test('remove: DELETE on the file', () async {
     late http.Request seen;
-    EmsApiService.client = MockClient((req) async {
+    CrmApiService.client = MockClient((req) async {
       seen = req;
       return _json({'ok': true});
     });
@@ -178,7 +178,7 @@ void main() {
   testWidgets('a refused upload shows the server\'s Vietnamese message', (
     tester,
   ) async {
-    EmsApiService.client = MockClient(
+    CrmApiService.client = MockClient(
       (_) async => _json({
         'error': 'Nội dung tệp không khớp với loại tệp.',
         'code': 'unsupported_type',
@@ -223,7 +223,7 @@ void main() {
     'the cell\'s own words, not the 25 MB default, and never sent',
     (tester) async {
       var sent = false;
-      EmsApiService.client = MockClient((_) async {
+      CrmApiService.client = MockClient((_) async {
         sent = true;
         return _json({});
       });
@@ -277,7 +277,7 @@ void main() {
 
   testWidgets('the table shows a file cell with its count and "+"; a full '
       'cell (server per_cell) has no "+"', (tester) async {
-    EmsApiService.client = MockClient(
+    CrmApiService.client = MockClient(
       (_) async => _json(
         _table(
           rules: {'per_cell': 2},
@@ -330,7 +330,7 @@ void main() {
 
   testWidgets('own-rows table: a row that is not mine shows its files '
       'without "+" or ✕', (tester) async {
-    EmsApiService.client = MockClient(
+    CrmApiService.client = MockClient(
       (_) async => _json(
         _table(
           own: true,

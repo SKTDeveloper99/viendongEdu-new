@@ -6,7 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:viendongedu2_flutter/screens/teacher_my_day_screen.dart';
 import 'package:viendongedu2_flutter/services/app_session.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 import 'package:viendongedu2_flutter/data/api/student_cases_api.dart';
 
 void main() {
@@ -16,7 +16,7 @@ void main() {
   });
 
   tearDown(() {
-    EmsApiService.client = http.Client();
+    CrmApiService.client = http.Client();
     AppSession.instance.emsToken = null;
   });
 
@@ -41,7 +41,7 @@ void main() {
 
   test('case API uses the mirrored CRM token and sends the answer', () async {
     final calls = <http.Request>[];
-    EmsApiService.client = MockClient((request) async {
+    CrmApiService.client = MockClient((request) async {
       calls.add(request);
       if (request.method == 'POST') {
         return http.Response(
@@ -96,7 +96,7 @@ void main() {
   ) async {
     var answered = false;
     final posts = <Map<String, dynamic>>[];
-    EmsApiService.client = MockClient((request) async {
+    CrmApiService.client = MockClient((request) async {
       if (request.url.path.endsWith('/attendance/my-sessions')) {
         return http.Response(
           jsonEncode({
@@ -197,7 +197,7 @@ void main() {
   testWidgets('one failed source does not blank the other section', (
     tester,
   ) async {
-    EmsApiService.client = MockClient((request) async {
+    CrmApiService.client = MockClient((request) async {
       if (request.url.path.endsWith('/attendance/my-sessions')) {
         return http.Response(
           '{"from_schedule":true,"sessions":[]}',
