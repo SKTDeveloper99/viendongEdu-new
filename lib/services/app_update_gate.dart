@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -110,12 +108,8 @@ class AppUpdateGate {
   /// injectable client as other app traffic (no authentication or retries).
   static Future<Map<String, dynamic>?> minimumVersion() async {
     try {
-      final response = await EmsApiService.client
-          .get(Uri.parse('${EmsApiService.baseUrl}/app/min-version'))
-          .timeout(_timeout);
-      if (response.statusCode != 200) return null;
-      final body = jsonDecode(response.body);
-      return body is Map<String, dynamic> ? body : null;
+      // Shared client: base URL, headers, timeout; no sign-in needed.
+      return await EmsApiService.publicGetMap('/app/min-version', _timeout);
     } catch (_) {
       return null;
     }

@@ -44,6 +44,32 @@ class EmsPunchConflict extends EmsException {
   final List<EmsPunchedStudent> students;
   EmsPunchConflict(super.message, {required this.students, super.statusCode})
     : super(code: 'punch_conflict_needs_reason');
+
+  /// Builds the conflict from the 422 JSON body (`students` list).
+  factory EmsPunchConflict.fromBody(
+    Map<String, dynamic> map,
+    String message,
+    int statusCode,
+  ) {
+    final raw = map['students'];
+    return EmsPunchConflict(
+      message,
+      students: (raw is List)
+          ? raw
+                .whereType<Map<String, dynamic>>()
+                .map(
+                  (e) => EmsPunchedStudent(
+                    mssv: e['mssv']?.toString() ?? '',
+                    punchedAt: DateTime.tryParse(
+                      e['punched_at']?.toString() ?? '',
+                    )?.toLocal(),
+                  ),
+                )
+                .toList()
+          : const [],
+      statusCode: statusCode,
+    );
+  }
 }
 
 /// Keep parser/plugin exceptions out of product copy.
