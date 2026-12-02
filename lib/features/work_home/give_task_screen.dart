@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../services/ems_api_service.dart' show EmsException;
+import '../../services/crm_api_service.dart' show EmsException;
 import '../../theme/vd_tokens.dart';
 import '../../utils/snack.dart';
 import '../nhom/small_group_screens.dart';

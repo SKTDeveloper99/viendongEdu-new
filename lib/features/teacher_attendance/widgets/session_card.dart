@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../services/ems_api_service.dart';
+import '../../../services/crm_api_service.dart';
 import '../../../theme/vd_tokens.dart';
 
 /// One of today's sessions: subject, section, time, roster size, room and

@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:viendongedu2_flutter/data/teacher_attendance_repository.dart';
 import 'package:viendongedu2_flutter/features/teacher_attendance/roster_view_model.dart';
 import 'package:viendongedu2_flutter/features/teacher_attendance/save_status.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 import 'package:viendongedu2_flutter/services/ems_attendance_cache.dart';
 
 const _a = 'TEST260001';
@@ -136,7 +136,7 @@ class _Ui {
   );
 }
 
-/// What the transport throws without a connection (ems_api_service.dart).
+/// What the transport throws without a connection (crm_api_service.dart).
 final _offline = EmsException(
   'Không có kết nối Internet hoặc máy chủ không phản hồi. Vui lòng thử lại.',
 );

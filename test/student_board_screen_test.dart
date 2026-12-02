@@ -12,7 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:viendongedu2_flutter/screens/student_board_screen.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 
 const _realBoardJson = '''
 {"items":[{"id":"20ac8e36-a86c-43f0-8ca6-883516608808",
@@ -23,7 +23,7 @@ const _realBoardJson = '''
 ''';
 
 void main() {
-  tearDown(() => EmsApiService.client = http.Client());
+  tearDown(() => CrmApiService.client = http.Client());
 
   Future<void> pump(WidgetTester tester) async {
     await tester.pumpWidget(const MaterialApp(home: StudentBoardScreen()));
@@ -31,7 +31,7 @@ void main() {
   }
 
   testWidgets('hiện thông báo, nhãn KHẨN và dấu bắt buộc đọc', (tester) async {
-    EmsApiService.client = MockClient(
+    CrmApiService.client = MockClient(
       (_) async => http.Response(
         _realBoardJson,
         200,
@@ -51,7 +51,7 @@ void main() {
     tester,
   ) async {
     final calls = <String>[];
-    EmsApiService.client = MockClient((req) async {
+    CrmApiService.client = MockClient((req) async {
       calls.add('${req.method} ${req.url.path}');
       if (req.method == 'POST') {
         return http.Response(
@@ -82,7 +82,7 @@ void main() {
   testWidgets('EMS chết → trạng thái thử lại, KHÔNG phải màn hình trắng', (
     tester,
   ) async {
-    EmsApiService.client = MockClient(
+    CrmApiService.client = MockClient(
       (_) async => http.Response('<html>502</html>', 502),
     );
 
@@ -95,7 +95,7 @@ void main() {
   });
 
   testWidgets('chưa có thông báo nào → trạng thái rỗng', (tester) async {
-    EmsApiService.client = MockClient(
+    CrmApiService.client = MockClient(
       (_) async => http.Response(
         '{"items":[]}',
         200,

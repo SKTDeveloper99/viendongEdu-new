@@ -8,7 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:viendongedu2_flutter/models/crm_identity.dart';
 import 'package:viendongedu2_flutter/services/app_session.dart';
 import 'package:viendongedu2_flutter/services/crm_teacher_api.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 import 'package:viendongedu2_flutter/services/offline_snapshot.dart';
 
 import 'helpers/teacher_care_fixture.dart';
@@ -25,7 +25,7 @@ void main() {
       ..teacherId = 'teacher-test';
   });
   tearDown(() {
-    EmsApiService.client = http.Client();
+    CrmApiService.client = http.Client();
     AppSession.instance
       ..emsToken = null
       ..role = null
@@ -38,7 +38,7 @@ void main() {
     Map<String, dynamic> Function(Map<String, dynamic> body, int page)? alter,
     List<int>? hits,
   }) {
-    EmsApiService.client = MockClient((req) async {
+    CrmApiService.client = MockClient((req) async {
       expect(req.method, 'GET');
       expect(req.url.path, '/api/student-care');
       expect(req.url.queryParameters['limit'], '100');
@@ -72,7 +72,7 @@ void main() {
           hits,
           List.generate(total == 0 ? 1 : (total / 100).ceil(), (i) => i + 1),
         );
-        EmsApiService.client = MockClient(
+        CrmApiService.client = MockClient(
           (_) async => throw StateError('offline'),
         );
         final old = await CrmTeacherApi.studentCare();
@@ -144,7 +144,7 @@ void main() {
   test('failure on a later page keeps the whole previous list', () async {
     pages(101);
     await CrmTeacherApi.studentCare();
-    EmsApiService.client = MockClient((req) async {
+    CrmApiService.client = MockClient((req) async {
       if (req.url.queryParameters['page'] == '2') throw StateError('offline');
       return response({
         'page': 1,
@@ -165,7 +165,7 @@ void main() {
       await CrmTeacherApi.studentCare();
       final pending = Completer<http.Response>();
       var calls = 0;
-      EmsApiService.client = MockClient((_) {
+      CrmApiService.client = MockClient((_) {
         calls++;
         return pending.future;
       });
@@ -185,7 +185,7 @@ void main() {
     test('$status on page two propagates despite the cache', () async {
       pages(1);
       await CrmTeacherApi.studentCare();
-      EmsApiService.client = MockClient(
+      CrmApiService.client = MockClient(
         (req) async => req.url.queryParameters['page'] == '2'
             ? response({'error': 'CRM staff_reason'}, status)
             : response({
@@ -209,7 +209,7 @@ void main() {
     test('detail $status invalidates the list copy too', () async {
       pages(1);
       await CrmTeacherApi.studentCare();
-      EmsApiService.client = MockClient(
+      CrmApiService.client = MockClient(
         (_) async => response({'error': 'denied'}, status),
       );
       await expectLater(
@@ -224,7 +224,7 @@ void main() {
     pages(1);
     await CrmTeacherApi.studentCare();
     AppSession.instance.teacherId = 'another-teacher-test';
-    EmsApiService.client = MockClient((_) async => throw StateError('offline'));
+    CrmApiService.client = MockClient((_) async => throw StateError('offline'));
     await expectLater(
       CrmTeacherApi.studentCare(),
       throwsA(isA<EmsException>()),
@@ -241,7 +241,7 @@ void main() {
   test(
     'legacy partial caches and incomplete envelopes are never presented as complete',
     () async {
-      EmsApiService.client = MockClient(
+      CrmApiService.client = MockClient(
         (_) async => throw StateError('offline'),
       );
       for (final data in [
@@ -269,7 +269,7 @@ void main() {
   test(
     'account change during a request does not save into the new account',
     () async {
-      EmsApiService.client = MockClient((_) async {
+      CrmApiService.client = MockClient((_) async {
         AppSession.instance
           ..emsToken = 'another-token'
           ..teacherId = 'another-teacher-test';
@@ -291,7 +291,7 @@ void main() {
   test(
     'single student validates identity and strips staff fields in the cache',
     () async {
-      EmsApiService.client = MockClient((req) async {
+      CrmApiService.client = MockClient((req) async {
         expect(req.method, 'GET');
         expect(req.url.path, '/api/student-care/student/TEST25-0');
         return response({'available': true, 'student': careStudentJson()});
@@ -303,7 +303,7 @@ void main() {
         RegExp('basis|staff_reason|ims_balance|payment_status').hasMatch(json),
         isFalse,
       );
-      EmsApiService.client = MockClient(
+      CrmApiService.client = MockClient(
         (_) async =>
             response({'available': true, 'student': careStudentJson()}),
       );

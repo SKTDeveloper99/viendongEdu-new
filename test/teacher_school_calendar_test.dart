@@ -14,12 +14,12 @@ import 'package:viendongedu2_flutter/screens/teacher_my_day_screen.dart';
 import 'package:viendongedu2_flutter/services/app_session.dart';
 import 'package:viendongedu2_flutter/models/crm_identity.dart';
 import 'package:viendongedu2_flutter/services/crm_teacher_api.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 import 'package:viendongedu2_flutter/theme/vd_theme.dart';
 
 void main() {
   tearDown(() {
-    EmsApiService.client = http.Client();
+    CrmApiService.client = http.Client();
     AppSession.instance
       ..emsToken = null
       ..role = null
@@ -146,7 +146,7 @@ void main() {
     tester,
   ) async {
     AppSession.instance.emsToken = 'test-token';
-    EmsApiService.client = MockClient(
+    CrmApiService.client = MockClient(
       (_) async => http.Response(
         jsonEncode({'cases': <Object>[]}),
         200,

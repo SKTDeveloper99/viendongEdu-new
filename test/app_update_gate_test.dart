@@ -4,14 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:http/testing.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:viendongedu2_flutter/services/app_update_gate.dart';
 
 void main() {
   late http.Client original;
-  setUp(() => original = EmsApiService.client);
-  tearDown(() => EmsApiService.client = original);
+  setUp(() => original = CrmApiService.client);
+  tearDown(() => CrmApiService.client = original);
 
   for (final failure in [
     'offline',
@@ -22,7 +22,7 @@ void main() {
     'shape',
   ]) {
     test('optional version lookup fails open for $failure', () async {
-      EmsApiService.client = MockClient((_) async {
+      CrmApiService.client = MockClient((_) async {
         switch (failure) {
           case 'offline':
             throw http.ClientException('test-offline');
@@ -44,7 +44,7 @@ void main() {
 
   testWidgets('the start-up prefetch is the one request check uses', (t) async {
     var asked = 0;
-    EmsApiService.client = MockClient((_) async {
+    CrmApiService.client = MockClient((_) async {
       asked++;
       return http.Response('{"min_version":"6.0.4"}', 200);
     });
@@ -75,7 +75,7 @@ void main() {
   testWidgets('a hanging version lookup gives up after two seconds', (
     tester,
   ) async {
-    EmsApiService.client = MockClient((_) => Completer<http.Response>().future);
+    CrmApiService.client = MockClient((_) => Completer<http.Response>().future);
     var finished = false;
     Map<String, dynamic>? result;
     final request = AppUpdateGate.minimumVersion().then((value) {

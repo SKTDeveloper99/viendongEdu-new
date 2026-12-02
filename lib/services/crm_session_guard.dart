@@ -2,14 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'app_session.dart';
-import 'ems_api_service.dart';
+import 'crm_api_service.dart';
 
 bool _handling = false;
 NavigatorState? _handledNavigator;
 
 /// Include silent badge, prefetch and outbox requests in session expiry.
 void installCrmSessionGuard(GlobalKey<NavigatorState> key) {
-  EmsApiService.onUnauthorized = (error) {
+  CrmApiService.onUnauthorized = (error) {
     final context = key.currentState?.overlay?.context;
     if (context != null) unawaited(handleCrmAuthError(context, error));
   };

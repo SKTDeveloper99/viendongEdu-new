@@ -11,7 +11,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:viendongedu2_flutter/features/student_papers/papers_api.dart';
 import 'package:viendongedu2_flutter/services/app_session.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 
 List<int> _pdf() => [...ascii.encode('%PDF-1.7\n'), ...List.filled(64, 32)];
 List<int> _jpeg() => [0xFF, 0xD8, 0xFF, 0xE0, ...List.filled(64, 0)];
@@ -24,13 +24,13 @@ void main() {
   late http.Request seen;
   setUp(() {
     AppSession.instance.emsToken = 'crm-student-token';
-    EmsApiService.client = MockClient((req) async {
+    CrmApiService.client = MockClient((req) async {
       seen = req;
       return http.Response(jsonEncode({'ok': true}), 200);
     });
   });
   tearDown(() {
-    EmsApiService.client = http.Client();
+    CrmApiService.client = http.Client();
     AppSession.instance.emsToken = null;
   });
 

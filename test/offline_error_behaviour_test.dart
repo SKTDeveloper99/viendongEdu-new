@@ -12,7 +12,7 @@ import 'package:viendongedu2_flutter/screens/student_board_screen.dart';
 import 'package:viendongedu2_flutter/screens/tuition_screen.dart';
 import 'package:viendongedu2_flutter/services/app_session.dart';
 import 'package:viendongedu2_flutter/services/crm_money_api.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 
 http.Response json(Object data) => http.Response(
   jsonEncode(data),
@@ -24,22 +24,22 @@ void main() {
   late http.Client original;
   setUp(() {
     SharedPreferences.setMockInitialValues({});
-    original = EmsApiService.client;
-    EmsApiService.resetConnectionState();
+    original = CrmApiService.client;
+    CrmApiService.resetConnectionState();
     AppSession.instance
       ..emsToken = 'test-session'
       ..role = CrmRole.student
       ..mssv = 'TEST260001';
   });
   tearDown(() {
-    EmsApiService.client = original;
+    CrmApiService.client = original;
     AppSession.instance.emsToken = null;
   });
 
   testWidgets(
     'cached tuition survives a failed separate debt lookup and retries',
     (tester) async {
-      EmsApiService.client = MockClient(
+      CrmApiService.client = MockClient(
         (_) async => json({
           'mssv': 'TEST260001',
           'summary': {'money_known': false},
@@ -49,7 +49,7 @@ void main() {
       await CrmMoneyApi.getTuition();
       var offline = true;
       var debtCalls = 0;
-      EmsApiService.client = MockClient((req) async {
+      CrmApiService.client = MockClient((req) async {
         if (req.url.path.endsWith('/cong-no')) {
           debtCalls++;
           if (offline) return http.Response('test-server-error', 500);
@@ -78,7 +78,7 @@ void main() {
   testWidgets(
     'board shows untagged stored data as old while refresh is pending',
     (tester) async {
-      EmsApiService.client = MockClient(
+      CrmApiService.client = MockClient(
         (_) async => json({
           'items': [
             {
@@ -93,7 +93,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.pumpWidget(const SizedBox.shrink());
       final response = Completer<http.Response>();
-      EmsApiService.client = MockClient((_) => response.future);
+      CrmApiService.client = MockClient((_) => response.future);
       await tester.pumpWidget(const MaterialApp(home: StudentBoardScreen()));
       await tester.pump();
       expect(find.textContaining('dữ liệu cũ'), findsOneWidget);
@@ -109,7 +109,7 @@ void main() {
     tester,
   ) async {
     var failed = true;
-    EmsApiService.client = MockClient((req) async {
+    CrmApiService.client = MockClient((req) async {
       if (req.url.path.endsWith('/periods')) {
         return json({
           'periods': [

@@ -12,7 +12,7 @@ import 'app_session.dart';
 import 'offline_snapshot.dart';
 
 /// Shared CRM transport. All requests retain normal TLS verification.
-class EmsApiService {
+class CrmApiService {
   /// Production; override with --dart-define=EMS_API_BASE_URL=https://.../api
   static const String baseUrl = String.fromEnvironment(
     'EMS_API_BASE_URL',

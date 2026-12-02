@@ -4,7 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/crm_web/crm_web_target.dart';
 import '../../data/web_pass_repository.dart';
 import '../../services/crm_session_guard.dart';
-import '../../services/ems_api_service.dart';
+import '../../services/crm_api_service.dart';
 import '../../theme/vd_tokens.dart';
 import 'crm_web_session.dart';
 

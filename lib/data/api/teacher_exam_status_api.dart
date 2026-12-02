@@ -1,12 +1,12 @@
 import '../../models/exam_status_models.dart';
-import '../../services/ems_api_service.dart';
+import '../../services/crm_api_service.dart';
 
 /// `GET /api/teacher/me/classes/:id/exam-money?view=status`. `view=status`
 /// asks the server for statuses only (app-lane ask A2); until it does, the
 /// figures it still sends are dropped by [ExamRosterStatus.fromJson].
 abstract final class TeacherExamStatusApi {
   static Future<ExamRosterStatus> roster(String sectionId) async {
-    final body = await EmsApiService.sendMap(
+    final body = await CrmApiService.sendMap(
       'GET',
       '/teacher/me/classes/${Uri.encodeComponent(sectionId)}/exam-money',
       query: const {'view': 'status'},
@@ -16,6 +16,6 @@ abstract final class TeacherExamStatusApi {
         'Máy chủ trả về danh sách thi không đọc được. Vui lòng thử lại.',
       );
     }
-    return EmsApiService.parse(() => ExamRosterStatus.fromJson(body));
+    return CrmApiService.parse(() => ExamRosterStatus.fromJson(body));
   }
 }

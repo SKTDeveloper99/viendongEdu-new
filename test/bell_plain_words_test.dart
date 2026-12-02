@@ -9,18 +9,18 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:viendongedu2_flutter/features/bell/bell_screen.dart';
 import 'package:viendongedu2_flutter/services/app_session.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 import 'package:viendongedu2_flutter/theme/vd_theme.dart';
 
 void main() {
   tearDown(() {
-    EmsApiService.client = http.Client();
+    CrmApiService.client = http.Client();
     AppSession.instance.emsToken = null;
   });
 
   testWidgets('a rich Nhóm post reads as plain words in Thông báo', (t) async {
     AppSession.instance.emsToken = 'tok';
-    EmsApiService.client = MockClient((req) async {
+    CrmApiService.client = MockClient((req) async {
       final body = req.url.path.endsWith('/v1/notifications')
           ? {
               'notifications': [

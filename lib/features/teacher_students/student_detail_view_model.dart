@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../data/teacher_students_repository.dart';
 import '../../models/teacher_care_student.dart';
-import '../../services/ems_api_service.dart';
+import '../../services/crm_api_service.dart';
 import 'care_read_error.dart';
 
 /// Show the list's last good copy while reading; hide it when access is lost.

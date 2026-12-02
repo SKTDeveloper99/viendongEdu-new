@@ -4,7 +4,7 @@ import '../../core/default_semester.dart';
 import '../../data/classes_repository.dart';
 import '../../models/crm_student_exams.dart' show semesterCodeLabel;
 import '../../models/crm_student_grades.dart';
-import '../../services/ems_api_service.dart';
+import '../../services/crm_api_service.dart';
 import 'class_models.dart';
 import '../../models/student_notice.dart';
 

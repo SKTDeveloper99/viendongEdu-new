@@ -19,7 +19,7 @@ import 'package:viendongedu2_flutter/screens/ems_attendance_student_screen.dart'
 import 'package:viendongedu2_flutter/screens/exam_screen.dart';
 import 'package:viendongedu2_flutter/screens/schedule_screen.dart';
 import 'package:viendongedu2_flutter/services/app_session.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 
 const _json = {'content-type': 'application/json; charset=utf-8'};
 
@@ -74,7 +74,7 @@ Map<String, Map<String, dynamic>> _bodies({required bool withNotices}) {
 
 void _serve({required bool withNotices}) {
   final bodies = _bodies(withNotices: withNotices);
-  EmsApiService.client = MockClient((req) async {
+  CrmApiService.client = MockClient((req) async {
     final body = bodies[req.url.path.replaceFirst('/api', '')] ?? {};
     return http.Response(jsonEncode(body), 200, headers: _json);
   });
@@ -90,7 +90,7 @@ void main() {
       ..fullName = 'Học Viên Thử Nghiệm';
   });
   tearDown(() {
-    EmsApiService.client = http.Client();
+    CrmApiService.client = http.Client();
     AppSession.instance
       ..emsToken = null
       ..role = null

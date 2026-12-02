@@ -4,7 +4,7 @@ import '../components/announcement_body.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'stale_note.dart';
 import 'package:flutter/material.dart';
-import '../services/ems_api_service.dart';
+import '../services/crm_api_service.dart';
 import '../data/api/board_api.dart';
 import '../components/vd_fade_in.dart';
 import '../theme/vd_motion.dart';
@@ -307,7 +307,7 @@ class _BoardImage extends StatelessWidget {
     ).toString();
     final img = CachedNetworkImage(
       imageUrl: url,
-      httpHeaders: EmsApiService.authHeaders,
+      httpHeaders: CrmApiService.authHeaders,
       fit: BoxFit.cover,
       width: double.infinity,
       placeholder: (_, _) => Container(

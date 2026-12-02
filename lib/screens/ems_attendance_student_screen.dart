@@ -15,7 +15,7 @@ import '../core/schedule/unmarked_session.dart';
 import '../components/student_notices.dart';
 import '../models/student_notice.dart';
 import 'package:flutter/material.dart';
-import '../services/ems_api_service.dart';
+import '../services/crm_api_service.dart';
 import '../services/crm_session_guard.dart';
 import '../data/api/attendance_api.dart';
 import '../theme/vd_tokens.dart';

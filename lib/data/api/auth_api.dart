@@ -1,5 +1,5 @@
 import '../../models/crm_identity.dart';
-import '../../services/ems_api_service.dart';
+import '../../services/crm_api_service.dart';
 
 abstract final class AuthApi {
   // ── Đăng nhập CRM ───────────────────────────────────────────────────────────
@@ -9,13 +9,13 @@ abstract final class AuthApi {
   /// `POST /auth/student/login {mssv, password}`.
   /// Mật khẩu mặc định là MSSV (quyết định của chủ trường).
   static Future<CrmIdentity> studentLogin(String mssv, String password) async {
-    final body = await EmsApiService.sendMap(
+    final body = await CrmApiService.sendMap(
       'POST',
       '/auth/student/login',
       body: {'mssv': mssv, 'password': password},
       auth: false,
     );
-    final identity = EmsApiService.parse(
+    final identity = CrmApiService.parse(
       () => CrmIdentity.fromStudentLogin(body),
     );
     if (identity.token.isEmpty) {
@@ -32,7 +32,7 @@ abstract final class AuthApi {
     String? fcmToken,
     String? platform,
   }) async {
-    final body = await EmsApiService.sendMap(
+    final body = await CrmApiService.sendMap(
       'POST',
       '/auth/teacher/login',
       body: {
@@ -43,7 +43,7 @@ abstract final class AuthApi {
       },
       auth: false,
     );
-    final identity = EmsApiService.parse(
+    final identity = CrmApiService.parse(
       () => CrmIdentity.fromTeacherLogin(body),
     );
     if (identity.token.isEmpty) {
@@ -60,7 +60,7 @@ abstract final class AuthApi {
     String? fcmToken,
     String? platform,
   }) async {
-    final body = await EmsApiService.sendMap(
+    final body = await CrmApiService.sendMap(
       'POST',
       '/auth/app/login',
       body: {
@@ -71,7 +71,7 @@ abstract final class AuthApi {
       },
       auth: false,
     );
-    final identity = EmsApiService.parse(() => CrmIdentity.fromAppLogin(body));
+    final identity = CrmApiService.parse(() => CrmIdentity.fromAppLogin(body));
     if (identity.token.isEmpty) {
       throw EmsException('Máy chủ không cấp được phiên đăng nhập.');
     }
@@ -87,7 +87,7 @@ abstract final class AuthApi {
     String mssv, {
     String? dateOfBirth,
   }) async {
-    final body = await EmsApiService.sendMap(
+    final body = await CrmApiService.sendMap(
       'POST',
       '/auth/student/forgot-password',
       body: {'mssv': mssv, 'date_of_birth': ?dateOfBirth},
@@ -109,7 +109,7 @@ abstract final class AuthApi {
     // tại không đúng."). That is this form's own refusal, not an ended
     // session: without this the student was signed out for a typing slip.
     try {
-      final data = await EmsApiService.send(
+      final data = await CrmApiService.send(
         'POST',
         '/student/me/password',
         body: {
@@ -118,12 +118,12 @@ abstract final class AuthApi {
         },
         expireOn401: false,
       );
-      EmsApiService.parse(() => data as Map<String, dynamic>);
+      CrmApiService.parse(() => data as Map<String, dynamic>);
     } on EmsException catch (e) {
       // A session the server itself ended (its text starts "Phiên đăng nhập")
       // still signs the student out.
       if (e.statusCode == 401 && e.message.startsWith('Phiên đăng nhập')) {
-        EmsApiService.onUnauthorized?.call(e);
+        CrmApiService.onUnauthorized?.call(e);
       }
       rethrow;
     }
@@ -140,13 +140,13 @@ abstract final class AuthApi {
     required String newPassword,
   }) async {
     // A 401 here means "Mật khẩu hiện tại không đúng", not an ended session.
-    final data = await EmsApiService.send(
+    final data = await CrmApiService.send(
       'POST',
       '/auth/change-password',
       body: {'current_password': currentPassword, 'new_password': newPassword},
       expireOn401: false,
     );
-    final r = EmsApiService.parse(() => data as Map<String, dynamic>);
+    final r = CrmApiService.parse(() => data as Map<String, dynamic>);
     final token = r['token'];
     return token is String && token.isNotEmpty ? token : null;
   }

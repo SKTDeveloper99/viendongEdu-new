@@ -9,7 +9,7 @@ import 'package:flutter/material.dart';
 import '../models/crm_student_schedule.dart';
 import '../services/app_session.dart';
 import '../services/crm_student_api.dart';
-import '../services/ems_api_service.dart';
+import '../services/crm_api_service.dart';
 import '../services/crm_session_guard.dart';
 import '../data/api/attendance_api.dart';
 import '../theme/vd_tokens.dart';

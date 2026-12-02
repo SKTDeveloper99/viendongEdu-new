@@ -11,7 +11,7 @@ import 'package:viendongedu2_flutter/features/teacher_attendance/teacher_attenda
 import 'package:viendongedu2_flutter/features/teacher_attendance/widgets/reasons_dialog.dart';
 import 'package:viendongedu2_flutter/models/crm_identity.dart';
 import 'package:viendongedu2_flutter/services/app_session.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 
 void main() {
   setUp(() {
@@ -21,7 +21,7 @@ void main() {
     AppSession.instance.teacherId = 'teacher-1';
   });
   tearDown(() {
-    EmsApiService.client = http.Client();
+    CrmApiService.client = http.Client();
     AppSession.instance.emsToken = null;
     AppSession.instance.role = null;
     AppSession.instance.teacherId = null;
@@ -47,7 +47,7 @@ void main() {
     tester,
   ) async {
     var listCalls = 0;
-    EmsApiService.client = MockClient((request) async {
+    CrmApiService.client = MockClient((request) async {
       if (request.url.path.endsWith('/attendance/my-sessions')) {
         listCalls++;
         return http.Response(

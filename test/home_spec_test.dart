@@ -15,7 +15,7 @@ import 'package:viendongedu2_flutter/features/work_home/home_spec.dart';
 import 'package:viendongedu2_flutter/features/work_home/work_home_screen.dart';
 import 'package:viendongedu2_flutter/models/crm_identity.dart';
 import 'package:viendongedu2_flutter/services/app_session.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 import 'package:viendongedu2_flutter/theme/vd_theme.dart';
 
 Map<String, dynamic> _home(List<Map<String, dynamic>> tiles) => {
@@ -151,7 +151,7 @@ void main() {
     setUp(() {
       SharedPreferences.setMockInitialValues({});
       pushed.clear();
-      EmsApiService.client = MockClient((req) async {
+      CrmApiService.client = MockClient((req) async {
         final body = req.url.path.endsWith('/auth/app/me') ? me : {'data': []};
         return http.Response.bytes(
           utf8.encode(jsonEncode(body)),

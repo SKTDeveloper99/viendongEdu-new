@@ -235,7 +235,7 @@ extension _TableScreenOwnRows on _TableScreenState {
           if (r['person_user_id'] != null) '${r['person_user_id']}',
       };
       final ids = [
-        for (final m in EmsApiService.rows(d['members'] ?? const []))
+        for (final m in CrmApiService.rows(d['members'] ?? const []))
           if (m['is_active'] != false &&
               m['user_id'] != null &&
               !have.contains('${m['user_id']}'))

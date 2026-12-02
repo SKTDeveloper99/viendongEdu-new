@@ -6,7 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:viendongedu2_flutter/models/crm_identity.dart';
 import 'package:viendongedu2_flutter/services/app_session.dart';
 import 'package:viendongedu2_flutter/services/crm_session_guard.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 import 'package:viendongedu2_flutter/services/offline_snapshot.dart';
 
 class _Routes extends NavigatorObserver {
@@ -23,15 +23,15 @@ void main() {
   late http.Client original;
   setUp(() {
     SharedPreferences.setMockInitialValues({});
-    original = EmsApiService.client;
+    original = CrmApiService.client;
     AppSession.instance
       ..emsToken = 'test-session'
       ..role = CrmRole.student
       ..mssv = 'TEST260001';
   });
   tearDown(() {
-    EmsApiService.client = original;
-    EmsApiService.onUnauthorized = null;
+    CrmApiService.client = original;
+    CrmApiService.onUnauthorized = null;
     AppSession.instance.emsToken = null;
   });
 
@@ -41,7 +41,7 @@ void main() {
     final key = GlobalKey<NavigatorState>();
     final routes = _Routes();
     installCrmSessionGuard(key);
-    EmsApiService.client = MockClient(
+    CrmApiService.client = MockClient(
       (_) async => http.Response('invalid JSON', 401),
     );
     await tester.pumpWidget(
@@ -59,7 +59,7 @@ void main() {
     await tester.runAsync(() async {
       await Future.wait([
         for (var i = 0; i < 3; i++)
-          EmsApiService.send('GET', '/test/$i').catchError((Object error) {
+          CrmApiService.send('GET', '/test/$i').catchError((Object error) {
             expect(error, isA<EmsException>());
             return null;
           }),

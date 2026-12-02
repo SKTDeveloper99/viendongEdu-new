@@ -1,4 +1,4 @@
-import '../services/ems_api_service.dart';
+import '../services/crm_api_service.dart';
 
 /// Một tấm ảnh kèm theo thông báo.
 ///
@@ -28,7 +28,7 @@ class AnnouncementImage {
   /// Server trả '/api/v1/...' còn baseUrl đã kết thúc bằng '/api' — cắt phần
   /// '/api' trùng để không thành '/api/api/v1/...'.
   String get absoluteUrl {
-    final base = EmsApiService.baseUrl;
+    final base = CrmApiService.baseUrl;
     final path = url.startsWith('/api') ? url.substring(4) : url;
     return '$base$path';
   }

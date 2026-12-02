@@ -4,14 +4,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:viendongedu2_flutter/services/crm_teacher_api.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 
 /// Kiểm tra phân giải JSON cho `CrmTeacherApi` — dữ liệu mẫu bám sát hình dạng
 /// thật của server (`routes/portals/teacher-portal.js` +
 /// `repositories/portals-teacher-portal-repo.js`, crm-clean repo), chỉ đổi
 /// tên/mã sang dữ liệu hư cấu (THUNGHIEM/9990001) theo quy định test data.
 void main() {
-  tearDown(() => EmsApiService.client = http.Client());
+  tearDown(() => CrmApiService.client = http.Client());
 
   MockClient jsonMock(Map<String, dynamic> Function(Uri url) respond) {
     return MockClient((request) async {
@@ -26,7 +26,7 @@ void main() {
 
   group('CrmTeacherApi.me', () {
     test('parses GET /api/teacher/me', () async {
-      EmsApiService.client = jsonMock(
+      CrmApiService.client = jsonMock(
         (_) => {
           'teacher': {
             'teacher_id': 'aaaaaaaa-1111-2222-3333-444444444444',
@@ -54,7 +54,7 @@ void main() {
     test('parses bare array from GET /me/semesters', () async {
       // /me/semesters returns a bare JSON array, not a map — jsonMock()
       // assumes an object, so this test builds its own MockClient.
-      EmsApiService.client = MockClient((request) async {
+      CrmApiService.client = MockClient((request) async {
         return http.Response(
           jsonEncode([
             {
@@ -87,7 +87,7 @@ void main() {
 
   group('CrmTeacherApi.scheduleForDate / scheduleForSemester', () {
     test('parses { data: [...] } for a specific date', () async {
-      EmsApiService.client = jsonMock(
+      CrmApiService.client = jsonMock(
         (_) => {
           'data': [
             {
@@ -126,7 +126,7 @@ void main() {
     });
 
     test('parses semester slots without a specific date', () async {
-      EmsApiService.client = jsonMock(
+      CrmApiService.client = jsonMock(
         (_) => {
           'data': [
             {
@@ -154,7 +154,7 @@ void main() {
 
   group('CrmTeacherApi.classes', () {
     test('parses { classes: [...] } with UUID section_id', () async {
-      EmsApiService.client = jsonMock(
+      CrmApiService.client = jsonMock(
         (_) => {
           'classes': [
             {
@@ -190,7 +190,7 @@ void main() {
 
   group('CrmTeacherApi.classStudents', () {
     test('parses { students: [...] }', () async {
-      EmsApiService.client = jsonMock(
+      CrmApiService.client = jsonMock(
         (_) => {
           'students': [
             {
@@ -225,7 +225,7 @@ void main() {
 
   group('CrmTeacherApi.classAttendance', () {
     test('parses the flat { attendance: [...] } rows', () async {
-      EmsApiService.client = jsonMock(
+      CrmApiService.client = jsonMock(
         (_) => {
           'attendance': [
             {
@@ -282,7 +282,7 @@ void main() {
     };
 
     test('plan present, planned row flagged, extra fields ignored', () async {
-      EmsApiService.client = jsonMock(
+      CrmApiService.client = jsonMock(
         (_) => {
           'attendance': [planned()],
           'plan': {
@@ -311,15 +311,15 @@ void main() {
     });
 
     test('plan null / absent / partial are tolerated', () async {
-      EmsApiService.client = jsonMock((_) => {'attendance': [], 'plan': null});
+      CrmApiService.client = jsonMock((_) => {'attendance': [], 'plan': null});
       expect((await CrmTeacherApi.classAttendanceResult('s')).plan, isNull);
 
-      EmsApiService.client = jsonMock((_) => {'attendance': []});
+      CrmApiService.client = jsonMock((_) => {'attendance': []});
       final old = await CrmTeacherApi.classAttendanceResult('s');
       expect(old.plan, isNull);
       expect(old.rows, isEmpty);
 
-      EmsApiService.client = jsonMock(
+      CrmApiService.client = jsonMock(
         (_) => {
           'attendance': [],
           'plan': {'total_sessions': 5},
@@ -335,7 +335,7 @@ void main() {
 
   group('CrmTeacherApi.exams', () {
     test('parses { exams: [...] } with string-typed numeric fields', () async {
-      EmsApiService.client = jsonMock(
+      CrmApiService.client = jsonMock(
         (_) => {
           'semester_code': '261',
           'exams': [
@@ -376,7 +376,7 @@ void main() {
 
   group('CrmTeacherApi.overview', () {
     test('parses the combined /me/overview payload', () async {
-      EmsApiService.client = jsonMock(
+      CrmApiService.client = jsonMock(
         (_) => {
           'teacher': {
             'teacher_id': 'aaaaaaaa-1111-2222-3333-444444444444',

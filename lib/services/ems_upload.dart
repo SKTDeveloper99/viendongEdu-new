@@ -9,7 +9,7 @@ import 'package:http_parser/http_parser.dart';
 import 'package:mime/mime.dart';
 
 import 'app_session.dart';
-import 'ems_api_service.dart';
+import 'crm_api_service.dart';
 
 /// Files to and from the CRM with the person's session: one file up as
 /// multipart (the web's FormData call), one file down into the app's cache.
@@ -65,7 +65,7 @@ abstract final class EmsUpload {
     }
     final req = http.MultipartRequest(
       'POST',
-      Uri.parse('${EmsApiService.baseUrl}$path'),
+      Uri.parse('${CrmApiService.baseUrl}$path'),
     );
     final t = AppSession.instance.emsToken;
     if (t != null && t.isNotEmpty) req.headers['Authorization'] = 'Bearer $t';
@@ -84,7 +84,7 @@ abstract final class EmsUpload {
     http.Response res;
     try {
       res = await http.Response.fromStream(
-        await EmsApiService.client
+        await CrmApiService.client
             .send(onProgress == null ? req : _Counted(req, onProgress))
             .timeout(uploadLimit(files.fold(0, (n, f) => n + f.bytes.length))),
       );
@@ -121,10 +121,10 @@ abstract final class EmsUpload {
       // for the whole file: a 20 MB PDF on a slow link (minutes) can finish.
       final req = http.Request(
         'GET',
-        Uri.parse('${EmsApiService.baseUrl}$path'),
+        Uri.parse('${CrmApiService.baseUrl}$path'),
       );
       if (t != null && t.isNotEmpty) req.headers['Authorization'] = 'Bearer $t';
-      final streamed = await EmsApiService.client.send(req).timeout(timeout);
+      final streamed = await CrmApiService.client.send(req).timeout(timeout);
       res = http.Response.bytes(
         await http.ByteStream(streamed.stream.timeout(timeout)).toBytes(),
         streamed.statusCode,
@@ -175,7 +175,7 @@ abstract final class EmsUpload {
   /// A refused upload or download. The server's `requireAuth` answers 401
   /// with an English `error` and the Vietnamese `message`: the person reads
   /// the Vietnamese one, and an ended session signs out as every other
-  /// request does ([EmsApiService.onUnauthorized]; it ignores a late 401 of
+  /// request does ([CrmApiService.onUnauthorized]; it ignores a late 401 of
   /// an earlier login through [EmsException.requestToken]).
   static EmsException _refused(
     int status,
@@ -193,7 +193,7 @@ abstract final class EmsUpload {
       statusCode: status,
       requestToken: token,
     );
-    if (status == 401) EmsApiService.onUnauthorized?.call(e);
+    if (status == 401) CrmApiService.onUnauthorized?.call(e);
     return e;
   }
 

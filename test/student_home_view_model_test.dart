@@ -8,7 +8,7 @@ import 'package:viendongedu2_flutter/data/student_home_repository.dart';
 import 'package:viendongedu2_flutter/features/student_home/must_read_gate.dart';
 import 'package:viendongedu2_flutter/features/student_home/student_home_view_model.dart';
 import 'package:viendongedu2_flutter/models/crm_student_schedule.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 import 'package:viendongedu2_flutter/models/student_notice.dart';
 
 // 2026-09-30 is a Wednesday → day_code '4'.

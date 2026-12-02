@@ -1,4 +1,4 @@
-import '../../services/ems_api_service.dart';
+import '../../services/crm_api_service.dart';
 
 /// Small groups and tables (Overlord slice; server migrations 181–182).
 abstract final class SmallGroupApi {
@@ -9,7 +9,7 @@ abstract final class SmallGroupApi {
     bool work = true,
     String? q,
   }) async {
-    final b = await EmsApiService.sendMap(
+    final b = await CrmApiService.sendMap(
       'GET',
       '/v1/directory/report-recipients',
       query: {
@@ -17,7 +17,7 @@ abstract final class SmallGroupApi {
         if (q != null && q.trim().isNotEmpty) 'q': q.trim(),
       },
     );
-    return EmsApiService.rows(b['people'] ?? const []);
+    return CrmApiService.rows(b['people'] ?? const []);
   }
 
   /// One Nhóm task with every person on it and, for list readers, the linked
@@ -27,7 +27,7 @@ abstract final class SmallGroupApi {
   static Future<Map<String, dynamic>> boardTask(
     String spaceId,
     String taskId,
-  ) => EmsApiService.sendMap('GET', '/spaces/$spaceId/tasks/$taskId');
+  ) => CrmApiService.sendMap('GET', '/spaces/$spaceId/tasks/$taskId');
 
   /// "Giao một phần": `POST /week-calendar/pieces/:taskId/delegate`.
   /// Opens the piece's small group when there is none, adds the people,
@@ -40,7 +40,7 @@ abstract final class SmallGroupApi {
     DateTime? dueAt,
     String? listTitle,
     List<Map<String, String>> columns = const [],
-  }) => EmsApiService.sendMap(
+  }) => CrmApiService.sendMap(
     'POST',
     '/week-calendar/pieces/$taskId/delegate',
     body: {
@@ -56,14 +56,14 @@ abstract final class SmallGroupApi {
 
   /// "Giữ nhóm này": `POST /spaces/:id/keep`.
   static Future<void> keep(String spaceId) =>
-      EmsApiService.sendMap('POST', '/spaces/$spaceId/keep');
+      CrmApiService.sendMap('POST', '/spaces/$spaceId/keep');
 
   /// A small group with no piece: temporary unless kept.
   static Future<Map<String, dynamic>> create({
     required String name,
     required List<String> members,
     bool temporary = true,
-  }) => EmsApiService.sendMap(
+  }) => CrmApiService.sendMap(
     'POST',
     '/spaces',
     body: {'name': name, 'member_user_ids': members, 'temporary': temporary},
@@ -71,11 +71,11 @@ abstract final class SmallGroupApi {
 
   // ── Tables (Danh sách) ────────────────────────────────────────────────────
   static Future<List<Map<String, dynamic>>> lists(String spaceId) async {
-    final b = await EmsApiService.sendMap(
+    final b = await CrmApiService.sendMap(
       'GET',
       '/spaces/$spaceId/student-lists',
     );
-    return EmsApiService.rows(b['lists'] ?? const []);
+    return CrmApiService.rows(b['lists'] ?? const []);
   }
 
   /// [ownRowsOnly]: "Mỗi người chỉ thấy và điền dòng của mình" (T-58).
@@ -83,21 +83,21 @@ abstract final class SmallGroupApi {
     String spaceId,
     String title, {
     bool ownRowsOnly = false,
-  }) => EmsApiService.sendMap(
+  }) => CrmApiService.sendMap(
     'POST',
     '/spaces/$spaceId/student-lists',
     body: {'title': title, if (ownRowsOnly) 'own_rows_only': true},
   );
 
   static Future<Map<String, dynamic>> list(String spaceId, String listId) =>
-      EmsApiService.sendMap('GET', '/spaces/$spaceId/student-lists/$listId');
+      CrmApiService.sendMap('GET', '/spaces/$spaceId/student-lists/$listId');
 
   static Future<void> addColumn(
     String spaceId,
     String listId,
     String name,
     String kind,
-  ) => EmsApiService.sendMap(
+  ) => CrmApiService.sendMap(
     'POST',
     '/spaces/$spaceId/student-lists/$listId/columns',
     body: {'name': name, 'kind': kind},
@@ -108,7 +108,7 @@ abstract final class SmallGroupApi {
     String spaceId,
     String listId,
     List<Map<String, String>> rows,
-  ) => EmsApiService.sendMap(
+  ) => CrmApiService.sendMap(
     'POST',
     '/spaces/$spaceId/student-lists/$listId/rows',
     body: {'rows': rows},
@@ -120,7 +120,7 @@ abstract final class SmallGroupApi {
     String rowId,
     String columnId,
     String? value,
-  ) => EmsApiService.sendMap(
+  ) => CrmApiService.sendMap(
     'PUT',
     '/spaces/$spaceId/student-lists/$listId/rows/$rowId/cells/$columnId',
     body: {'value': value},

@@ -4,7 +4,7 @@ import '../models/crm_student_exams.dart';
 import '../models/student_notice.dart';
 import '../services/app_session.dart';
 import '../services/crm_student_api.dart';
-import '../services/ems_api_service.dart';
+import '../services/crm_api_service.dart';
 import 'api/board_api.dart';
 
 typedef CachedSchedule = ({

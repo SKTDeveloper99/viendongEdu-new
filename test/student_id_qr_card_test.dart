@@ -19,7 +19,7 @@ import 'package:viendongedu2_flutter/features/teacher_home/widgets/profile_tab.d
     as teacher;
 import 'package:viendongedu2_flutter/models/crm_identity.dart';
 import 'package:viendongedu2_flutter/services/app_session.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 import 'package:viendongedu2_flutter/theme/vd_theme.dart';
 
 const _name = 'Nguyễn Văn Thử';
@@ -41,14 +41,14 @@ void main() {
     );
     netCalls = 0;
     // Any HTTP request from the app fails the "no network" check.
-    EmsApiService.client = MockClient((_) async {
+    CrmApiService.client = MockClient((_) async {
       netCalls++;
       return http.Response('{}', 500);
     });
   });
 
   tearDown(() {
-    EmsApiService.client = http.Client();
+    CrmApiService.client = http.Client();
     AppSession.instance
       ..emsToken = null
       ..role = null

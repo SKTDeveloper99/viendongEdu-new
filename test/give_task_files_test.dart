@@ -8,7 +8,7 @@ import 'package:viendongedu2_flutter/features/nhom/small_group_screens.dart';
 import 'package:viendongedu2_flutter/features/work/work_api.dart';
 import 'package:viendongedu2_flutter/features/work_home/give_task_screen.dart';
 import 'package:viendongedu2_flutter/services/app_session.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 import 'package:viendongedu2_flutter/theme/vd_theme.dart';
 
 Widget _app(Widget child) => MaterialApp(theme: VdTheme.light(), home: child);
@@ -21,7 +21,7 @@ http.Response _json(Object body, [int status = 200]) => http.Response.bytes(
 
 void main() {
   tearDown(() {
-    EmsApiService.client = http.Client();
+    CrmApiService.client = http.Client();
     AppSession.instance.emsToken = null;
   });
 
@@ -46,7 +46,7 @@ void main() {
     var creates = 0;
     final uploads = <String>[];
     var failWord = true;
-    EmsApiService.client = MockClient((req) async {
+    CrmApiService.client = MockClient((req) async {
       final path = req.url.path;
       if (req.method == 'POST' && path.endsWith('/v1/tasks')) {
         creates++;
@@ -102,7 +102,7 @@ void main() {
   testWidgets('people search finds a sign-in name or a teacher code', (
     tester,
   ) async {
-    EmsApiService.client = MockClient(
+    CrmApiService.client = MockClient(
       (_) async => _json({
         'people': [
           {

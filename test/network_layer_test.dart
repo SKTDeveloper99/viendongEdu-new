@@ -7,7 +7,7 @@ import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:viendongedu2_flutter/models/crm_identity.dart';
 import 'package:viendongedu2_flutter/services/app_session.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 import 'package:viendongedu2_flutter/services/offline_snapshot.dart';
 
 http.Response _json(Object body, {int status = 200, Map<String, String>? h}) =>
@@ -25,11 +25,11 @@ void main() {
   setUp(() {
     TestWidgetsFlutterBinding.ensureInitialized();
     SharedPreferences.setMockInitialValues({});
-    original = EmsApiService.client;
-    originalDelay = EmsApiService.retryDelay;
-    originalProbe = EmsApiService.probe;
-    EmsApiService.retryDelay = (_) => Duration.zero;
-    EmsApiService.resetConnectionState();
+    original = CrmApiService.client;
+    originalDelay = CrmApiService.retryDelay;
+    originalProbe = CrmApiService.probe;
+    CrmApiService.retryDelay = (_) => Duration.zero;
+    CrmApiService.resetConnectionState();
     final s = AppSession.instance;
     s.emsToken = 'test-token';
     s.role = CrmRole.student;
@@ -37,10 +37,10 @@ void main() {
   });
 
   tearDown(() {
-    EmsApiService.client = original;
-    EmsApiService.retryDelay = originalDelay;
-    EmsApiService.probe = originalProbe;
-    EmsApiService.onUnauthorized = null;
+    CrmApiService.client = original;
+    CrmApiService.retryDelay = originalDelay;
+    CrmApiService.probe = originalProbe;
+    CrmApiService.onUnauthorized = null;
     AppSession.instance.emsToken = null;
   });
 
@@ -48,7 +48,7 @@ void main() {
     for (final failure in ['offline', 'timeout', '500', '401', 'json']) {
       test('$method $failure is Vietnamese and can be retried', () async {
         var calls = 0;
-        EmsApiService.client = MockClient((_) async {
+        CrmApiService.client = MockClient((_) async {
           calls++;
           if (calls > 1) return _json({'ok': true});
           switch (failure) {
@@ -68,7 +68,7 @@ void main() {
           }
         });
         await expectLater(
-          EmsApiService.sendMap(method, '/test'),
+          CrmApiService.sendMap(method, '/test'),
           throwsA(
             isA<EmsException>().having(
               (e) => e.message,
@@ -78,7 +78,7 @@ void main() {
           ),
         );
         expect(calls, 1); // No implicit write retry.
-        expect(await EmsApiService.sendMap(method, '/test'), {'ok': true});
+        expect(await CrmApiService.sendMap(method, '/test'), {'ok': true});
         expect(calls, 2);
       });
     }
@@ -87,9 +87,9 @@ void main() {
   testWidgets('a client that never completes is bounded by read timeout', (
     tester,
   ) async {
-    EmsApiService.client = MockClient((_) => Completer<http.Response>().future);
+    CrmApiService.client = MockClient((_) => Completer<http.Response>().future);
     Object? error;
-    final read = EmsApiService.send('GET', '/test').catchError((Object e) {
+    final read = CrmApiService.send('GET', '/test').catchError((Object e) {
       error = e;
       return null;
     });
@@ -101,11 +101,11 @@ void main() {
 
   for (final method in ['POST', 'PATCH', 'DELETE']) {
     testWidgets('$method stops waiting after fifteen seconds', (tester) async {
-      EmsApiService.client = MockClient(
+      CrmApiService.client = MockClient(
         (_) => Completer<http.Response>().future,
       );
       Object? error;
-      final request = EmsApiService.send(method, '/test').catchError((
+      final request = CrmApiService.send(method, '/test').catchError((
         Object e,
       ) {
         error = e;
@@ -122,13 +122,13 @@ void main() {
     tester,
   ) async {
     final methods = <String>[];
-    EmsApiService.probe = EmsApiService.defaultProbe;
-    EmsApiService.client = MockClient((req) {
+    CrmApiService.probe = CrmApiService.defaultProbe;
+    CrmApiService.client = MockClient((req) {
       methods.add(req.method);
       return Completer<http.Response>().future;
     });
     Object? error;
-    final request = EmsApiService.send('POST', '/test').catchError((Object e) {
+    final request = CrmApiService.send('POST', '/test').catchError((Object e) {
       error = e;
       return null;
     });
@@ -143,19 +143,19 @@ void main() {
   });
 
   test('sendMap rejects a JSON array with a Vietnamese error', () async {
-    EmsApiService.client = MockClient((_) async => _json([]));
+    CrmApiService.client = MockClient((_) async => _json([]));
     await expectLater(
-      EmsApiService.sendMap('GET', '/test'),
+      CrmApiService.sendMap('GET', '/test'),
       throwsA(isA<EmsException>()),
     );
   });
 
   test('machine-only validation codes use Vietnamese fallback', () async {
-    EmsApiService.client = MockClient(
+    CrmApiService.client = MockClient(
       (_) async => _json({'error': 'bad_request'}, status: 400),
     );
     await expectLater(
-      EmsApiService.send('GET', '/test'),
+      CrmApiService.send('GET', '/test'),
       throwsA(
         isA<EmsException>().having(
           (e) => e.message,
@@ -168,13 +168,13 @@ void main() {
 
   test('only authenticated 401s notify the shell', () async {
     final errors = <EmsException>[];
-    EmsApiService.onUnauthorized = errors.add;
-    EmsApiService.client = MockClient(
+    CrmApiService.onUnauthorized = errors.add;
+    CrmApiService.client = MockClient(
       (_) async => http.Response('invalid', 401),
     );
     for (final auth in [false, true]) {
       await expectLater(
-        EmsApiService.send('GET', '/test', auth: auth),
+        CrmApiService.send('GET', '/test', auth: auth),
         throwsA(isA<EmsException>()),
       );
     }
@@ -184,14 +184,14 @@ void main() {
 
   test('two parallel identical GETs make one request', () async {
     var calls = 0;
-    EmsApiService.client = MockClient((_) async {
+    CrmApiService.client = MockClient((_) async {
       calls++;
       await Future<void>.delayed(const Duration(milliseconds: 20));
       return _json({'ok': true});
     });
     final r = await Future.wait([
-      EmsApiService.send('GET', '/x'),
-      EmsApiService.send('GET', '/x'),
+      CrmApiService.send('GET', '/x'),
+      CrmApiService.send('GET', '/x'),
     ]);
     expect(calls, 1);
     expect(r[0], r[1]);
@@ -199,34 +199,34 @@ void main() {
 
   test('requests carry X-Request-Id', () async {
     late http.BaseRequest seen;
-    EmsApiService.client = MockClient((req) async {
+    CrmApiService.client = MockClient((req) async {
       seen = req;
       return _json({});
     });
-    await EmsApiService.send('GET', '/x');
+    await CrmApiService.send('GET', '/x');
     expect(seen.headers['X-Request-Id'], matches(RegExp(r'^[0-9a-f]{32}$')));
   });
 
   test('GET is retried once on 503', () async {
     var calls = 0;
-    EmsApiService.client = MockClient((_) async {
+    CrmApiService.client = MockClient((_) async {
       calls++;
       return calls == 1
           ? _json({'code': 'server_busy'}, status: 503, h: {'retry-after': '0'})
           : _json({'ok': 1});
     });
-    expect(await EmsApiService.send('GET', '/x'), {'ok': 1});
+    expect(await CrmApiService.send('GET', '/x'), {'ok': 1});
     expect(calls, 2);
   });
 
   test('persistent 503 gives the busy message after one retry', () async {
     var calls = 0;
-    EmsApiService.client = MockClient((_) async {
+    CrmApiService.client = MockClient((_) async {
       calls++;
       return _json({'code': 'server_busy'}, status: 503);
     });
     await expectLater(
-      EmsApiService.send('GET', '/x'),
+      CrmApiService.send('GET', '/x'),
       throwsA(
         isA<EmsException>().having(
           (e) => e.message,
@@ -240,44 +240,44 @@ void main() {
 
   test('POST is never retried', () async {
     var calls = 0;
-    EmsApiService.client = MockClient((_) async {
+    CrmApiService.client = MockClient((_) async {
       calls++;
       return _json({'code': 'server_busy'}, status: 503);
     });
     await expectLater(
-      EmsApiService.send('POST', '/x', body: {'a': 1}),
+      CrmApiService.send('POST', '/x', body: {'a': 1}),
       throwsA(isA<EmsException>()),
     );
     expect(calls, 1);
   });
 
   test('an untagged response is still available offline', () async {
-    EmsApiService.client = MockClient((_) async => _json({'v': 4}));
-    await EmsApiService.sendCached('/test');
-    EmsApiService.client = MockClient(
+    CrmApiService.client = MockClient((_) async => _json({'v': 4}));
+    await CrmApiService.sendCached('/test');
+    CrmApiService.client = MockClient(
       (_) async => throw TimeoutException('test'),
     );
-    final result = await EmsApiService.sendCached('/test');
+    final result = await CrmApiService.sendCached('/test');
     expect(result.data, {'v': 4});
     expect(result.fresh, isFalse);
   });
 
   for (final status in [401, 403]) {
     test('$status invalidates the cached body instead of using it', () async {
-      EmsApiService.client = MockClient((_) async => _json({'v': 4}));
-      await EmsApiService.sendCached('/test');
-      EmsApiService.client = MockClient((_) async => _json({}, status: status));
+      CrmApiService.client = MockClient((_) async => _json({'v': 4}));
+      await CrmApiService.sendCached('/test');
+      CrmApiService.client = MockClient((_) async => _json({}, status: status));
       await expectLater(
-        EmsApiService.sendCached('/test'),
+        CrmApiService.sendCached('/test'),
         throwsA(
           isA<EmsException>().having((e) => e.statusCode, 'status', status),
         ),
       );
-      EmsApiService.client = MockClient(
+      CrmApiService.client = MockClient(
         (_) async => throw http.ClientException('offline'),
       );
       await expectLater(
-        EmsApiService.sendCached('/test'),
+        CrmApiService.sendCached('/test'),
         throwsA(isA<EmsException>()),
       );
     });
@@ -288,16 +288,16 @@ void main() {
       (data['items'] as List).cast<Map<String, dynamic>>().toList();
     }
 
-    EmsApiService.client = MockClient(
+    CrmApiService.client = MockClient(
       (_) async => _json({
         'items': [
           {'id': 'TEST26'},
         ],
       }),
     );
-    await EmsApiService.sendCached('/test', validate: validate);
-    EmsApiService.client = MockClient((_) async => _json({'items': 'broken'}));
-    final result = await EmsApiService.sendCached('/test', validate: validate);
+    await CrmApiService.sendCached('/test', validate: validate);
+    CrmApiService.client = MockClient((_) async => _json({'items': 'broken'}));
+    final result = await CrmApiService.sendCached('/test', validate: validate);
     expect(result.data, {
       'items': [
         {'id': 'TEST26'},
@@ -310,9 +310,9 @@ void main() {
     await OfflineSnapshot.save('http_cache:/api/test?', {
       'body': {'items': 'broken'},
     });
-    EmsApiService.client = MockClient((_) async => _json({'items': []}));
+    CrmApiService.client = MockClient((_) async => _json({'items': []}));
     var painted = false;
-    final result = await EmsApiService.sendCached(
+    final result = await CrmApiService.sendCached(
       '/test',
       validate: (data) {
         data['items'] as List;
@@ -325,8 +325,8 @@ void main() {
 
   test('an old request cannot populate another account cache', () async {
     final response = Completer<http.Response>();
-    EmsApiService.client = MockClient((_) => response.future);
-    final read = EmsApiService.sendCached('/test');
+    CrmApiService.client = MockClient((_) => response.future);
+    final read = CrmApiService.sendCached('/test');
     // Let the account-scoped disk read finish and the fake request start.
     await Future<void>.delayed(Duration.zero);
     AppSession.instance
@@ -344,14 +344,14 @@ void main() {
   test('304 returns the stored body as fresh', () async {
     var calls = 0;
     String? inm;
-    EmsApiService.client = MockClient((req) async {
+    CrmApiService.client = MockClient((req) async {
       calls++;
       if (calls == 1) return _json({'v': 1}, h: {'etag': '"abc"'});
       inm = req.headers['If-None-Match'];
       return http.Response('', 304);
     });
-    await EmsApiService.sendCached('/student/me/schedule');
-    final r = await EmsApiService.sendCached('/student/me/schedule');
+    await CrmApiService.sendCached('/student/me/schedule');
+    final r = await CrmApiService.sendCached('/student/me/schedule');
     expect(inm, '"abc"');
     expect(r.data, {'v': 1});
     expect(r.fresh, isTrue);
@@ -359,65 +359,65 @@ void main() {
 
   test('failed refresh returns stored data with fresh=false', () async {
     var calls = 0;
-    EmsApiService.client = MockClient((_) async {
+    CrmApiService.client = MockClient((_) async {
       calls++;
       if (calls == 1) return _json({'v': 2}, h: {'etag': '"e"'});
       throw http.ClientException('offline');
     });
-    await EmsApiService.sendCached('/teacher/me/classes');
-    final r = await EmsApiService.sendCached('/teacher/me/classes');
+    await CrmApiService.sendCached('/teacher/me/classes');
+    final r = await CrmApiService.sendCached('/teacher/me/classes');
     expect(r.data, {'v': 2});
     expect(r.fresh, isFalse);
   });
 
   test('failed refresh with nothing stored throws', () async {
-    EmsApiService.client = MockClient((_) async => throw Exception('x'));
+    CrmApiService.client = MockClient((_) async => throw Exception('x'));
     await expectLater(
-      EmsApiService.sendCached('/teacher/me/overview'),
+      CrmApiService.sendCached('/teacher/me/overview'),
       throwsA(isA<EmsException>()),
     );
   });
 
   test('logout clears the cache', () async {
     var calls = 0;
-    EmsApiService.client = MockClient((_) async {
+    CrmApiService.client = MockClient((_) async {
       calls++;
       if (calls == 1) return _json({'v': 3}, h: {'etag': '"z"'});
       throw http.ClientException('offline');
     });
-    await EmsApiService.sendCached('/student/me/schedule');
+    await CrmApiService.sendCached('/student/me/schedule');
     // AppSession.clear() runs this first; the rest needs Firebase.
     await OfflineSnapshot.clearCurrentAccount();
     AppSession.instance.emsToken = 'test-token';
     AppSession.instance.role = CrmRole.student;
     AppSession.instance.mssv = 'TEST260001';
     await expectLater(
-      EmsApiService.sendCached('/student/me/schedule'),
+      CrmApiService.sendCached('/student/me/schedule'),
       throwsA(isA<EmsException>()),
     );
   });
 
   test('tuition path is never written to the cache', () async {
-    EmsApiService.client = MockClient(
+    CrmApiService.client = MockClient(
       (_) async => _json({'owed': 0}, h: {'etag': '"t"'}),
     );
-    await EmsApiService.send('GET', '/student/me/tuition');
+    await CrmApiService.send('GET', '/student/me/tuition');
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getKeys().where((k) => k.startsWith('offline_v1_')), isEmpty);
   });
 
   group('unsure network never sends a write', () {
-    setUp(() => EmsApiService.probe = EmsApiService.defaultProbe);
+    setUp(() => CrmApiService.probe = CrmApiService.defaultProbe);
     test(
       'write after a network failure: probe fails -> nothing sent',
       () async {
         final sent = <String>[];
-        EmsApiService.client = MockClient((req) async {
+        CrmApiService.client = MockClient((req) async {
           sent.add('${req.method} ${req.url.path}');
           throw http.ClientException('offline');
         });
         await expectLater(
-          EmsApiService.send('POST', '/attendance/marks', body: {'x': 1}),
+          CrmApiService.send('POST', '/attendance/marks', body: {'x': 1}),
           throwsA(
             isA<EmsException>().having((e) => e.code, 'code', 'network_unsure'),
           ),
@@ -430,12 +430,12 @@ void main() {
       'recent good contact: write goes straight through, no probe',
       () async {
         final sent = <String>[];
-        EmsApiService.client = MockClient((req) async {
+        CrmApiService.client = MockClient((req) async {
           sent.add('${req.method} ${req.url.path}');
           return _json({'ok': true});
         });
-        await EmsApiService.send('GET', '/student/me');
-        await EmsApiService.send('POST', '/attendance/marks', body: {'x': 1});
+        await CrmApiService.send('GET', '/student/me');
+        await CrmApiService.send('POST', '/attendance/marks', body: {'x': 1});
         expect(sent.where((s) => s.endsWith('/app/min-version')), isEmpty);
         expect(sent.last, 'POST /api/attendance/marks');
       },
@@ -445,14 +445,14 @@ void main() {
       'no recent contact: reachable probe (any status) lets write through',
       () async {
         final sent = <String>[];
-        EmsApiService.client = MockClient((req) async {
+        CrmApiService.client = MockClient((req) async {
           sent.add('${req.method} ${req.url.path}');
           if (req.url.path.endsWith('/app/min-version')) {
             return _json({'error': 'x'}, status: 404);
           }
           return _json({'ok': true});
         });
-        await EmsApiService.send('POST', '/attendance/marks', body: {'x': 1});
+        await CrmApiService.send('POST', '/attendance/marks', body: {'x': 1});
         expect(sent, [
           'GET /api/app/min-version',
           'POST /api/attendance/marks',
@@ -461,7 +461,7 @@ void main() {
     );
 
     test('login is never blocked by the gate', () async {
-      EmsApiService.client = MockClient((req) async {
+      CrmApiService.client = MockClient((req) async {
         if (req.url.path.endsWith('/app/min-version')) {
           throw http.ClientException('offline');
         }
@@ -470,7 +470,7 @@ void main() {
           'student': {'mssv': 'TEST260001'},
         });
       });
-      await EmsApiService.send(
+      await CrmApiService.send(
         'POST',
         '/auth/student/login',
         body: {'mssv': 'TEST260001', 'password': 'x'},

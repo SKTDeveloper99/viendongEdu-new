@@ -21,10 +21,10 @@ import 'package:viendongedu2_flutter/models/crm_student_profile.dart';
 import 'package:viendongedu2_flutter/models/crm_student_schedule.dart';
 import 'package:viendongedu2_flutter/services/app_session.dart';
 import 'package:viendongedu2_flutter/services/crm_student_api.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 
 void main() {
-  tearDown(() => EmsApiService.client = http.Client());
+  tearDown(() => CrmApiService.client = http.Client());
 
   test(
     'nullable-data capability is advertised but a quarantined response still fails without signing out',
@@ -32,7 +32,7 @@ void main() {
       final previous = AppSession.instance.emsToken;
       AppSession.instance.emsToken = 'TEST-SOURCE-CAP';
       try {
-        EmsApiService.client = MockClient((request) async {
+        CrmApiService.client = MockClient((request) async {
           final capability = request.headers.entries.singleWhere(
             (entry) => entry.key.toLowerCase() == 'x-student-data-capabilities',
           );
@@ -94,7 +94,7 @@ void main() {
     'GET /me stores server data_open; absent field leaves fallback unset',
     () async {
       AppSession.instance.dataOpen = null;
-      EmsApiService.client = MockClient(
+      CrmApiService.client = MockClient(
         (request) async => http.Response(
           jsonEncode({
             'data_open': false,
@@ -108,7 +108,7 @@ void main() {
       expect(AppSession.instance.dataOpen, isFalse);
 
       AppSession.instance.dataOpen = null;
-      EmsApiService.client = MockClient(
+      CrmApiService.client = MockClient(
         (request) async => http.Response(
           jsonEncode({
             'student': {'mssv': 'TEST2600001'},
@@ -496,7 +496,7 @@ void main() {
     });
   });
 
-  group('CrmStudentApi (mạng, qua EmsApiService.send)', () {
+  group('CrmStudentApi (mạng, qua CrmApiService.send)', () {
     setUp(() {
       AppSession.instance
         ..emsToken = 'crm-token'
@@ -505,7 +505,7 @@ void main() {
 
     test('me() gọi GET /student/me và trả CrmStudentProfile', () async {
       Uri? calledUri;
-      EmsApiService.client = MockClient((req) async {
+      CrmApiService.client = MockClient((req) async {
         calledUri = req.url;
         return http.Response(
           jsonEncode({
@@ -522,7 +522,7 @@ void main() {
     });
 
     test('401 nổi lên như EmsException để nơi gọi tự đăng xuất', () async {
-      EmsApiService.client = MockClient(
+      CrmApiService.client = MockClient(
         (req) async => http.Response(
           jsonEncode({'error': 'Token expired'}),
           401,

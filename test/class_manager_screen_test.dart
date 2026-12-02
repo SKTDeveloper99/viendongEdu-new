@@ -17,7 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 import 'package:viendongedu2_flutter/features/class_manager/class_manager_screen.dart';
 
 const _json = {'content-type': 'application/json; charset=utf-8'};
@@ -157,7 +157,7 @@ MockClient _server({int semestersStatus = 200, int marksStatus = 200}) {
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
-  tearDown(() => EmsApiService.client = http.Client());
+  tearDown(() => CrmApiService.client = http.Client());
 
   Future<void> pump(WidgetTester tester) async {
     tester.view.physicalSize = const Size(800, 1800);
@@ -180,7 +180,7 @@ void main() {
   }
 
   testWidgets('latest semester first; cards show class info', (tester) async {
-    EmsApiService.client = _server();
+    CrmApiService.client = _server();
     await pump(tester);
 
     expect(find.text('Lớp của tôi'), findsOneWidget);
@@ -201,7 +201,7 @@ void main() {
   });
 
   testWidgets('choosing another semester reloads its classes', (tester) async {
-    EmsApiService.client = _server();
+    CrmApiService.client = _server();
     await pump(tester);
 
     await tester.tap(find.text('Học kỳ 1, 2026 - 2027'));
@@ -221,7 +221,7 @@ void main() {
   });
 
   testWidgets('class sheet: info tab then students tab', (tester) async {
-    EmsApiService.client = _server();
+    CrmApiService.client = _server();
     await pump(tester);
     await openClassA(tester);
 
@@ -245,7 +245,7 @@ void main() {
   testWidgets('class sheet: sessions tab (EMS vs CRM counts) and summary', (
     tester,
   ) async {
-    EmsApiService.client = _server();
+    CrmApiService.client = _server();
     await pump(tester);
     await openClassA(tester);
 
@@ -272,7 +272,7 @@ void main() {
   testWidgets('opening one session shows EMS present/absent/late', (
     tester,
   ) async {
-    EmsApiService.client = _server();
+    CrmApiService.client = _server();
     await pump(tester);
     await openClassA(tester);
     await tester.tap(find.text('Điểm danh'));
@@ -291,7 +291,7 @@ void main() {
   testWidgets('session without EMS marks shows its IMS marks', (
     tester,
   ) async {
-    EmsApiService.client = _server();
+    CrmApiService.client = _server();
     await pump(tester);
     await openClassA(tester);
     await tester.tap(find.text('Điểm danh'));
@@ -305,7 +305,7 @@ void main() {
   });
 
   testWidgets('session marks error shows retry', (tester) async {
-    EmsApiService.client = _server(marksStatus: 500);
+    CrmApiService.client = _server(marksStatus: 500);
     await pump(tester);
     await openClassA(tester);
     await tester.tap(find.text('Điểm danh'));
@@ -322,7 +322,7 @@ void main() {
   testWidgets('server error → retry state; retry loads classes', (
     tester,
   ) async {
-    EmsApiService.client = _server(semestersStatus: 500);
+    CrmApiService.client = _server(semestersStatus: 500);
     await pump(tester);
     await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
@@ -330,14 +330,14 @@ void main() {
     expect(find.text('Thử lại'), findsOneWidget);
     expect(find.byIcon(Icons.error_outline), findsOneWidget);
 
-    EmsApiService.client = _server();
+    CrmApiService.client = _server();
     await tester.tap(find.text('Thử lại'));
     await tester.pumpAndSettle();
     expect(find.text('2 lớp'), findsOneWidget);
   });
 
   testWidgets('401 clears the session and goes to /login', (tester) async {
-    EmsApiService.client = _server(semestersStatus: 401);
+    CrmApiService.client = _server(semestersStatus: 401);
     await pump(tester);
     expect(find.text('route:login'), findsOneWidget);
   });

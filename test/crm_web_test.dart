@@ -14,7 +14,7 @@ import 'package:viendongedu2_flutter/features/crm_web/crm_page_screen.dart';
 import 'package:viendongedu2_flutter/features/crm_web/crm_web_session.dart';
 import 'package:viendongedu2_flutter/models/crm_identity.dart';
 import 'package:viendongedu2_flutter/services/app_session.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 
 const _json = {'content-type': 'application/json; charset=utf-8'};
 const _host = 'ems.viendong.edu.vn';
@@ -87,7 +87,7 @@ void main() {
         'url': 'https://$_host/pass#c=test-code',
         'expires_in': 60,
       };
-      EmsApiService.client = MockClient((req) async {
+      CrmApiService.client = MockClient((req) async {
         mints.add({
           'path': req.url.path,
           ...jsonDecode(req.body) as Map<String, dynamic>,
@@ -98,7 +98,7 @@ void main() {
       });
     });
     tearDown(() {
-      EmsApiService.client = http.Client();
+      CrmApiService.client = http.Client();
       AppSession.instance
         ..emsToken = null
         ..role = null

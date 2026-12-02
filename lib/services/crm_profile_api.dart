@@ -1,4 +1,4 @@
-import 'ems_api_service.dart';
+import 'crm_api_service.dart';
 import '../models/crm_profile_models.dart';
 import 'app_session.dart';
 
@@ -9,7 +9,7 @@ import 'app_session.dart';
 /// false` — ghi vào CRM, CHƯA gửi lên IMS. Màn hình gọi hàm này phải nói rõ
 /// điều đó cho người dùng, không giấu.
 ///
-/// Đi qua [EmsApiService.send] (nay hỗ trợ PATCH) như mọi service EMS khác —
+/// Đi qua [CrmApiService.send] (nay hỗ trợ PATCH) như mọi service EMS khác —
 /// không tự mở `http.Client`/tự dựng lỗi nữa (bot A5, 2026-09-25: gỡ workaround
 /// `_patch` cũ, từ khi `send()`/`_decode()` chưa hỗ trợ PATCH).
 class CrmProfileApi {
@@ -17,11 +17,11 @@ class CrmProfileApi {
   /// này (xem [CrmStudentProfile.fromGetMeJson]).
   static Future<CrmStudentProfile> getStudentMe() async {
     final token = AppSession.instance.emsToken;
-    final body = await EmsApiService.sendMap('GET', '/student/me');
+    final body = await CrmApiService.sendMap('GET', '/student/me');
     if (body['student'] is! Map<String, dynamic>) {
       throw EmsException('Máy chủ không trả về hồ sơ học viên.');
     }
-    final profile = EmsApiService.parse(
+    final profile = CrmApiService.parse(
       () => CrmStudentProfile.fromGetMeJson(body),
     );
     if (token == AppSession.instance.emsToken) {
@@ -35,8 +35,8 @@ class CrmProfileApi {
 
   /// `GET /api/teacher/me` — điền sẵn form.
   static Future<CrmTeacherProfile> getTeacherMe() async {
-    final body = await EmsApiService.sendMap('GET', '/teacher/me');
-    return EmsApiService.parse(() => CrmTeacherProfile.fromGetMeJson(body));
+    final body = await CrmApiService.sendMap('GET', '/teacher/me');
+    return CrmApiService.parse(() => CrmTeacherProfile.fromGetMeJson(body));
   }
 
   /// `PATCH /api/student/me/profile {email?, sdt?, cmnd?}`. Chỉ gửi trường
@@ -53,12 +53,12 @@ class CrmProfileApi {
       if (sdt != null && sdt.isNotEmpty) 'sdt': sdt,
       if (cmnd != null && cmnd.isNotEmpty) 'cmnd': cmnd,
     };
-    final res = await EmsApiService.sendMap(
+    final res = await CrmApiService.sendMap(
       'PATCH',
       '/student/me/profile',
       body: body,
     );
-    return EmsApiService.parse(() => CrmStudentProfile.fromPatchJson(res));
+    return CrmApiService.parse(() => CrmStudentProfile.fromPatchJson(res));
   }
 
   /// `PATCH /api/teacher/me/profile {email?, sdt?}`.
@@ -70,11 +70,11 @@ class CrmProfileApi {
       if (email != null && email.isNotEmpty) 'email': email,
       if (sdt != null && sdt.isNotEmpty) 'sdt': sdt,
     };
-    final res = await EmsApiService.sendMap(
+    final res = await CrmApiService.sendMap(
       'PATCH',
       '/teacher/me/profile',
       body: body,
     );
-    return EmsApiService.parse(() => CrmTeacherProfile.fromPatchJson(res));
+    return CrmApiService.parse(() => CrmTeacherProfile.fromPatchJson(res));
   }
 }

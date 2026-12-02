@@ -7,7 +7,7 @@ import 'package:viendongedu2_flutter/features/teacher_home/widgets/gv_class_chip
 import 'package:viendongedu2_flutter/models/crm_teacher_class.dart';
 import 'package:viendongedu2_flutter/models/crm_teacher_profile.dart';
 import 'package:viendongedu2_flutter/services/crm_teacher_api.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 import 'package:viendongedu2_flutter/services/startup_pace.dart';
 
 CrmTeacherOverview _overview({String type = 'gvch', int sessions = 2}) =>

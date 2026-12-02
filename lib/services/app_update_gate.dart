@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import 'ems_api_service.dart';
+import 'crm_api_service.dart';
 
 /// Cổng bắt buộc cập nhật (2026-09-11).
 ///
@@ -109,7 +109,7 @@ class AppUpdateGate {
   static Future<Map<String, dynamic>?> minimumVersion() async {
     try {
       // Shared client: base URL, headers, timeout; no sign-in needed.
-      return await EmsApiService.publicGetMap('/app/min-version', _timeout);
+      return await CrmApiService.publicGetMap('/app/min-version', _timeout);
     } catch (_) {
       return null;
     }

@@ -11,7 +11,7 @@ import 'package:viendongedu2_flutter/core/crm_web/crm_web_target.dart';
 import 'package:viendongedu2_flutter/features/bell/bell_screen.dart';
 import 'package:viendongedu2_flutter/features/notices/notice_screens.dart';
 import 'package:viendongedu2_flutter/services/app_session.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 import 'package:viendongedu2_flutter/theme/vd_theme.dart';
 
 http.Response _ok(Object body) => http.Response.bytes(
@@ -23,12 +23,12 @@ http.Response _ok(Object body) => http.Response.bytes(
 void main() {
   setUp(() => AppSession.instance.emsToken = 'tok');
   tearDown(() {
-    EmsApiService.client = http.Client();
+    CrmApiService.client = http.Client();
     AppSession.instance.emsToken = null;
   });
 
   testWidgets('a student-care bell opens the Viva student page', (t) async {
-    EmsApiService.client = MockClient((req) async {
+    CrmApiService.client = MockClient((req) async {
       if (req.url.path.endsWith('/v1/notifications')) {
         return _ok({
           'notifications': [
@@ -66,7 +66,7 @@ void main() {
   testWidgets('Gửi thông báo: no Dòng lịch for a sender who chairs no line', (
     t,
   ) async {
-    EmsApiService.client = MockClient(
+    CrmApiService.client = MockClient(
       (req) async => _ok({
         'lines': [],
         'spaces': [

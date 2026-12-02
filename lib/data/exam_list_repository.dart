@@ -1,7 +1,7 @@
 import '../models/crm_teacher_class.dart';
 import '../models/exam_status_models.dart';
 import '../services/crm_teacher_api.dart';
-import '../services/ems_api_service.dart';
+import '../services/crm_api_service.dart';
 import '../services/offline_snapshot.dart';
 import 'api/teacher_exam_status_api.dart';
 

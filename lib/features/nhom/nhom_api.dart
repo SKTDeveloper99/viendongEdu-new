@@ -1,22 +1,22 @@
-import '../../services/ems_api_service.dart';
+import '../../services/crm_api_service.dart';
 
 /// Native Nhóm (Overlord slice) on `routes/spaces/spaces.js` (`/api/spaces`).
 abstract final class NhomApi {
   /// `GET /spaces` → `{spaces:[…], can_create}`.
   static Future<Map<String, dynamic>> list() =>
-      EmsApiService.sendMap('GET', '/spaces');
+      CrmApiService.sendMap('GET', '/spaces');
 
   /// `GET /spaces/:id` → `{space, members, counts, can_manage,
   /// can_manage_members, me}`. `can_manage_members` (LAW P-32): admins, and
   /// the group's own active head.
   static Future<Map<String, dynamic>> one(String id) =>
-      EmsApiService.sendMap('GET', '/spaces/$id');
+      CrmApiService.sendMap('GET', '/spaces/$id');
 
   /// `POST /spaces/:id/members {user_id}` — LAW P-32: the group's head adds
   /// ordinary members (any active staff account); the server keeps the ring
   /// limits and answers a refusal in Vietnamese.
   static Future<Map<String, dynamic>> addMember(String id, String userId) =>
-      EmsApiService.sendMap(
+      CrmApiService.sendMap(
         'POST',
         '/spaces/$id/members',
         body: {'user_id': userId},
@@ -25,17 +25,17 @@ abstract final class NhomApi {
   /// `DELETE /spaces/:id/members/:userId` — LAW P-32: the head removes
   /// ordinary members, never a head. Work already given is not deleted.
   static Future<Map<String, dynamic>> removeMember(String id, String userId) =>
-      EmsApiService.sendMap('DELETE', '/spaces/$id/members/$userId');
+      CrmApiService.sendMap('DELETE', '/spaces/$id/members/$userId');
 
   static Future<List<Map<String, dynamic>>> feed(String id) async {
-    final b = await EmsApiService.sendMap('GET', '/spaces/$id/feed');
-    return EmsApiService.rows(b['feed'] ?? const []);
+    final b = await CrmApiService.sendMap('GET', '/spaces/$id/feed');
+    return CrmApiService.rows(b['feed'] ?? const []);
   }
 
   /// `GET /spaces/:id/tasks` → one row per person per piece.
   static Future<List<Map<String, dynamic>>> work(String id) async {
-    final b = await EmsApiService.sendMap('GET', '/spaces/$id/tasks');
-    return EmsApiService.rows(b['assignments'] ?? const []);
+    final b = await CrmApiService.sendMap('GET', '/spaces/$id/tasks');
+    return CrmApiService.rows(b['assignments'] ?? const []);
   }
 
   /// urgent: "Cần xem ngay" (a banner to the group, the sender's daily cap).
@@ -44,7 +44,7 @@ abstract final class NhomApi {
     String body, {
     bool urgent = false,
     String? requestId,
-  }) => EmsApiService.sendMap(
+  }) => CrmApiService.sendMap(
     'POST',
     '/spaces/$id/posts',
     body: {
@@ -64,7 +64,7 @@ abstract final class NhomApi {
     DateTime? dueAt,
     List<String>? assigneeIds,
     String? listId,
-  }) => EmsApiService.sendMap(
+  }) => CrmApiService.sendMap(
     'POST',
     '/spaces/$id/tasks',
     body: {

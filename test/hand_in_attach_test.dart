@@ -9,13 +9,13 @@ import 'package:viendongedu2_flutter/features/work/file_pick.dart';
 import 'package:viendongedu2_flutter/features/work/hand_in_sheet.dart';
 import 'package:viendongedu2_flutter/features/work/work_api.dart';
 import 'package:viendongedu2_flutter/services/app_session.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 import 'package:viendongedu2_flutter/services/ems_upload.dart';
 import 'package:viendongedu2_flutter/theme/vd_theme.dart';
 
 void main() {
   tearDown(() {
-    EmsApiService.client = http.Client();
+    CrmApiService.client = http.Client();
     AppSession.instance.emsToken = null;
   });
 
@@ -24,7 +24,7 @@ void main() {
     final f = File('${dir.path}/anh.jpg')..writeAsBytesSync([1, 2, 3]);
     AppSession.instance.emsToken = 'tok';
     late http.Request seen;
-    EmsApiService.client = MockClient((req) async {
+    CrmApiService.client = MockClient((req) async {
       seen = req;
       return http.Response('{"ok":true,"attachment":{"id":"9"}}', 201);
     });
@@ -50,7 +50,7 @@ void main() {
   test('a refused upload surfaces the server message', () async {
     final dir = await Directory.systemTemp.createTemp('handin');
     final f = File('${dir.path}/a.jpg')..writeAsBytesSync([1]);
-    EmsApiService.client = MockClient(
+    CrmApiService.client = MockClient(
       (_) async => http.Response.bytes(
         utf8.encode('{"error":"file_too_large"}'),
         413,
@@ -120,7 +120,7 @@ void main() {
     final dir = await Directory.systemTemp.createTemp('handin');
     final f = File('${dir.path}/Báo cáo.pdf')..writeAsBytesSync([37, 80]);
     late http.Request seen;
-    EmsApiService.client = MockClient((req) async {
+    CrmApiService.client = MockClient((req) async {
       seen = req;
       return http.Response('{"ok":true}', 201);
     });
@@ -159,7 +159,7 @@ void main() {
   test('a file opens from a download made with the session', () async {
     AppSession.instance.emsToken = 'tok';
     late http.Request seen;
-    EmsApiService.client = MockClient((req) async {
+    CrmApiService.client = MockClient((req) async {
       seen = req;
       return http.Response.bytes([37, 80, 68, 70], 200);
     });
@@ -177,7 +177,7 @@ void main() {
   });
 
   test('a missing file reads plainly', () async {
-    EmsApiService.client = MockClient(
+    CrmApiService.client = MockClient(
       (_) async => http.Response('{"error":"file_missing"}', 404),
     );
     await expectLater(
@@ -195,9 +195,9 @@ void main() {
   test('an expired session on upload signs out like any request', () async {
     AppSession.instance.emsToken = 'tok';
     final seen = <EmsException>[];
-    EmsApiService.onUnauthorized = seen.add;
-    addTearDown(() => EmsApiService.onUnauthorized = null);
-    EmsApiService.client = MockClient(
+    CrmApiService.onUnauthorized = seen.add;
+    addTearDown(() => CrmApiService.onUnauthorized = null);
+    CrmApiService.client = MockClient(
       (_) async => http.Response.bytes(
         utf8.encode(
           '{"error":"Invalid or expired token",'
@@ -219,7 +219,7 @@ void main() {
   });
 
   test('the Vietnamese message wins over an English error', () async {
-    EmsApiService.client = MockClient(
+    CrmApiService.client = MockClient(
       (_) async => http.Response.bytes(
         utf8.encode('{"error":"Access denied","message":"Không có quyền."}'),
         403,
@@ -242,7 +242,7 @@ void main() {
     final root = EmsUpload.filesRoot;
     EmsUpload.filesRoot = dir.path;
     addTearDown(() => EmsUpload.filesRoot = root);
-    EmsApiService.client = MockClient.streaming((req, _) async {
+    CrmApiService.client = MockClient.streaming((req, _) async {
       // Five chunks 60 ms apart: 300 ms in all, never a 150 ms pause.
       Stream<List<int>> slow() async* {
         for (var i = 0; i < 5; i++) {
@@ -297,7 +297,7 @@ void main() {
 
   test('a file over 25 MB is refused before sending', () async {
     var sent = false;
-    EmsApiService.client = MockClient((_) async {
+    CrmApiService.client = MockClient((_) async {
       sent = true;
       return http.Response('{}', 201);
     });

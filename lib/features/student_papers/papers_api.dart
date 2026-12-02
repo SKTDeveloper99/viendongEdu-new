@@ -1,5 +1,5 @@
 import '../../services/app_session.dart';
-import '../../services/ems_api_service.dart';
+import '../../services/crm_api_service.dart';
 import '../../services/ems_upload.dart';
 
 /// One file the student sent (or staff filed) for an item.
@@ -109,8 +109,8 @@ abstract final class StudentPapersApi {
       'những giấy tờ cần nộp sẽ hiện ở đây.';
 
   static Future<PapersPage> list() async {
-    final b = await EmsApiService.sendMap('GET', '/student/me/papers');
-    return EmsApiService.parse(
+    final b = await CrmApiService.sendMap('GET', '/student/me/papers');
+    return CrmApiService.parse(
       () => PapersPage(
         [
           for (final i in (b['items'] as List))
@@ -146,7 +146,7 @@ abstract final class StudentPapersApi {
 
   /// Full URL and session header of a photo's thumbnail (Image.network).
   static String thumbUrl(String id) =>
-      '${EmsApiService.baseUrl}${filePath(id)}?size=thumb';
+      '${CrmApiService.baseUrl}${filePath(id)}?size=thumb';
   static Map<String, String> get authHeaders {
     final t = AppSession.instance.emsToken;
     return {if (t != null && t.isNotEmpty) 'Authorization': 'Bearer $t'};

@@ -6,12 +6,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:viendongedu2_flutter/models/crm_identity.dart';
 import 'package:viendongedu2_flutter/models/mock_data.dart';
 import 'package:viendongedu2_flutter/services/app_session.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
-    EmsApiService.client = http.Client();
+    CrmApiService.client = http.Client();
     final session = AppSession.instance;
     session
       ..emsToken = null
@@ -24,7 +24,7 @@ void main() {
       ..mustChangePassword = false;
   });
 
-  tearDown(() => EmsApiService.client = http.Client());
+  tearDown(() => CrmApiService.client = http.Client());
 
   // 6.1.0: đăng nhập không còn đi qua IMS, nên không còn "đối chiếu lại"
   // (identity mirror) khi token EMS hết hạn — không còn token IMS đứng sau

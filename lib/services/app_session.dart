@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/crm_identity.dart';
-import 'ems_api_service.dart';
+import 'crm_api_service.dart';
 import 'ems_attendance_cache.dart';
 import 'notification_service.dart';
 import 'offline_snapshot.dart';
@@ -24,7 +24,7 @@ class AppSession {
   // ── CRM / EMS — danh tính đăng nhập chính ──────────────────────────────────
 
   /// Token Bearer của CRM. Tên giữ nguyên 'emsToken' (không đổi thành
-  /// 'crmToken') vì đã được dùng khắp app (EmsApiService.authHeaders, ảnh,
+  /// 'crmToken') vì đã được dùng khắp app (CrmApiService.authHeaders, ảnh,
   /// v.v.) — đổi tên sẽ là một lượt sửa không cần thiết.
   String? emsToken;
 
@@ -138,6 +138,7 @@ class AppSession {
   Future<void> persist() async {
     final prefs = await SharedPreferences.getInstance();
     if (emsToken != null && emsToken!.isNotEmpty) {
+      // Key keeps its pre-rename name: changing it would sign every user out.
       await prefs.setString('ems_token', emsToken!);
     } else {
       await prefs.remove('ems_token');
@@ -303,7 +304,7 @@ class AppSession {
         ? 'android'
         : 'web';
     try {
-      await EmsApiService.sendMap(
+      await CrmApiService.sendMap(
         'POST',
         '/auth/app/devices',
         body: {'fcm_token': fcmToken, 'platform': platform},
@@ -320,7 +321,7 @@ class AppSession {
   Future<void> revokeTeacherDeviceToken(String fcmToken) async {
     if ((role != CrmRole.teacher && role != CrmRole.staff) || !hasEms) return;
     try {
-      await EmsApiService.sendMap(
+      await CrmApiService.sendMap(
         'DELETE',
         '/auth/app/devices',
         body: {'fcm_token': fcmToken},

@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:math';
 
-import '../../services/ems_api_service.dart';
+import '../../services/crm_api_service.dart';
 import '../../services/ems_upload.dart';
 import 'work_rules.dart';
 
@@ -13,33 +13,33 @@ export 'work_rules.dart';
 abstract final class WorkApi {
   /// Work given to me: `GET /v1/tasks/my` → `{tasks:[assignment rows]}`.
   static Future<List<Map<String, dynamic>>> received() async {
-    final b = await EmsApiService.sendMap('GET', '/v1/tasks/my');
-    return EmsApiService.rows(b['tasks'] ?? const []);
+    final b = await CrmApiService.sendMap('GET', '/v1/tasks/my');
+    return CrmApiService.rows(b['tasks'] ?? const []);
   }
 
   /// Work I gave: `GET /v1/tasks?created_by=me` (admin, vice_admin).
   static Future<List<Map<String, dynamic>>> given() async {
-    final b = await EmsApiService.sendMap(
+    final b = await CrmApiService.sendMap(
       'GET',
       '/v1/tasks',
       query: const {'created_by': 'me', 'limit': '200'},
     );
-    return EmsApiService.rows(b['tasks'] ?? const []);
+    return CrmApiService.rows(b['tasks'] ?? const []);
   }
 
   /// One piece: `GET /v1/tasks/:id` → `{task:{…, assignments, attachments}}`.
   static Future<Map<String, dynamic>> task(String id) async {
-    final b = await EmsApiService.sendMap('GET', '/v1/tasks/$id');
-    return EmsApiService.parse(() => b['task'] as Map<String, dynamic>);
+    final b = await CrmApiService.sendMap('GET', '/v1/tasks/$id');
+    return CrmApiService.parse(() => b['task'] as Map<String, dynamic>);
   }
 
   static Future<List<Map<String, dynamic>>> comments(String id) async {
-    final b = await EmsApiService.sendMap('GET', '/v1/tasks/$id/comments');
-    return EmsApiService.rows(b['comments'] ?? const []);
+    final b = await CrmApiService.sendMap('GET', '/v1/tasks/$id/comments');
+    return CrmApiService.rows(b['comments'] ?? const []);
   }
 
   static Future<void> addComment(String id, String body) =>
-      EmsApiService.sendMap(
+      CrmApiService.sendMap(
         'POST',
         '/v1/tasks/$id/comments',
         body: {'body': body},
@@ -52,7 +52,7 @@ abstract final class WorkApi {
     String assignmentId,
     String toStatus, {
     String? note,
-  }) => EmsApiService.sendMap(
+  }) => CrmApiService.sendMap(
     'POST',
     '/v1/tasks/$id/transition',
     body: {
@@ -98,7 +98,7 @@ abstract final class WorkApi {
     String taskId,
     String assignmentId,
     int score,
-  ) => EmsApiService.sendMap(
+  ) => CrmApiService.sendMap(
     'POST',
     '/v1/task-scores/$taskId',
     body: {'assignment_id': assignmentId, 'score': score == 11 ? '10+' : score},
@@ -110,7 +110,7 @@ abstract final class WorkApi {
 
   /// Nhắc one person with her own sentence: `POST /v1/tasks/:id/nudge-one`.
   static Future<void> nudge(String id, String assignmentId, String message) =>
-      EmsApiService.sendMap(
+      CrmApiService.sendMap(
         'POST',
         '/v1/tasks/$id/nudge-one',
         body: {'assignment_id': assignmentId, 'message': message},
@@ -195,7 +195,7 @@ abstract final class WorkApi {
     required List<String> people,
     required String requestId,
   }) async {
-    final r = await EmsApiService.sendMap(
+    final r = await CrmApiService.sendMap(
       'POST',
       '/v1/tasks',
       body: {
@@ -227,13 +227,13 @@ abstract final class WorkApi {
   /// Receiver side: start / hand in. Behind [taskShowsReceipt] only: the
   /// old "Đã nhận" (an acknowledge rings the giver).
   static Future<void> acknowledge(String assignmentId) =>
-      EmsApiService.sendMap('POST', '/v1/tasks/my/$assignmentId/acknowledge');
+      CrmApiService.sendMap('POST', '/v1/tasks/my/$assignmentId/acknowledge');
 
   static Future<void> move(
     String assignmentId,
     String toStatus, {
     String? note,
-  }) => EmsApiService.sendMap(
+  }) => CrmApiService.sendMap(
     'POST',
     '/v1/tasks/my/$assignmentId/transition',
     body: {

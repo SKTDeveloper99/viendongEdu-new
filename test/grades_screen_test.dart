@@ -16,7 +16,7 @@ import 'package:http/testing.dart';
 import 'package:viendongedu2_flutter/features/grades/grades_screen.dart';
 import 'package:viendongedu2_flutter/features/grades/widgets/mini_stat.dart';
 import 'package:viendongedu2_flutter/features/grades/widgets/subjects_tab.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 
 const _json = {'content-type': 'application/json; charset=utf-8'};
 
@@ -104,7 +104,7 @@ MockClient _server({
 });
 
 void main() {
-  tearDown(() => EmsApiService.client = http.Client());
+  tearDown(() => CrmApiService.client = http.Client());
 
   Future<void> pump(WidgetTester tester) async {
     await tester.pumpWidget(const MaterialApp(home: GradesScreen()));
@@ -114,7 +114,7 @@ void main() {
   testWidgets(
     'true zero average remains zero; absent remaining list is unknown',
     (tester) async {
-      EmsApiService.client = _server(
+      CrmApiService.client = _server(
         grades: {'mssv': 'TEST260001', 'summary': {}, 'grades': []},
         summary: {
           'academic': {
@@ -143,7 +143,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    EmsApiService.client = _server(
+    CrmApiService.client = _server(
       summary: {'academic': {}, 'remaining_subjects': []},
     );
     await pump(tester);
@@ -159,7 +159,7 @@ void main() {
       {'required_subjects': 0, 'required_passed': 0}, // flag missing
       {'has_curriculum': true, 'required_subjects': 0, 'required_passed': 0},
     ]) {
-      EmsApiService.client = _server(
+      CrmApiService.client = _server(
         summary: {'academic': academic, 'remaining_subjects': []},
       );
       await pump(tester);
@@ -178,7 +178,7 @@ void main() {
   testWidgets('overview tab shows server totals, distribution and mini stats', (
     tester,
   ) async {
-    EmsApiService.client = _server();
+    CrmApiService.client = _server();
     await pump(tester);
 
     expect(find.text('Bảng điểm'), findsOneWidget);
@@ -206,7 +206,7 @@ void main() {
   testWidgets(
     'detail tab lists graded subjects best score first with letters',
     (tester) async {
-      EmsApiService.client = _server();
+      CrmApiService.client = _server();
       await pump(tester);
       await tester.tap(find.text('Chi tiết'));
       await tester.pumpAndSettle();
@@ -235,7 +235,7 @@ void main() {
   testWidgets(
     'subjects tab: unscored list, then remaining subjects by status',
     (tester) async {
-      EmsApiService.client = _server();
+      CrmApiService.client = _server();
       await pump(tester);
       await tester.tap(find.text('Môn học'));
       await tester.pumpAndSettle();
@@ -262,7 +262,7 @@ void main() {
   testWidgets('empty account: detail and subject tabs show empty states', (
     tester,
   ) async {
-    EmsApiService.client = _server(
+    CrmApiService.client = _server(
       grades: {'mssv': 'TEST260001', 'summary': {}, 'grades': []},
       summary: {'academic': {}, 'remaining_subjects': []},
     );
@@ -292,7 +292,7 @@ void main() {
   testWidgets(
     'partial-open student (CRM T-33/T-35): raw scores show, curriculum says unknown',
     (tester) async {
-      EmsApiService.client = _server(
+      CrmApiService.client = _server(
         summary: {
           'academic': {
             'total': 4,
@@ -336,7 +336,7 @@ void main() {
     tester,
   ) async {
     var fail = true;
-    EmsApiService.client = MockClient((req) async {
+    CrmApiService.client = MockClient((req) async {
       if (fail) return http.Response('{"error":"boom"}', 404, headers: _json);
       final body = req.url.path.endsWith('/student/me/grades')
           ? _gradesBody

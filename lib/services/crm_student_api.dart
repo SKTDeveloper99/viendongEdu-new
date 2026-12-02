@@ -2,11 +2,11 @@
 // ("EMS"), replacing every `ApiService` (IMS, api_service.dart) call the
 // student-facing screens used to make.
 //
-// Deliberately thin: every request goes through `EmsApiService.send`, the ONE
+// Deliberately thin: every request goes through `CrmApiService.send`, the ONE
 // shared network path (base URL, Bearer token, timeout, error decoding —
 // including the 401 = "session expired" contract) that the rest of the app
 // already uses for điểm danh and Bảng tin. This file does not open its own
-// http.Client and does not duplicate `EmsApiService`'s error handling; it
+// http.Client and does not duplicate `CrmApiService`'s error handling; it
 // only adds the paths and typed parsing for the student academic surface.
 //
 // Server contracts read from crm-clean (read-only) on 2026-09-24:
@@ -25,7 +25,7 @@ import '../models/crm_student_grades.dart';
 import '../models/crm_student_graduation_summary.dart';
 import '../models/crm_student_schedule.dart';
 import '../models/crm_student_exams.dart';
-import 'ems_api_service.dart';
+import 'crm_api_service.dart';
 import 'offline_snapshot.dart';
 import 'app_session.dart';
 import '../models/student_notice.dart';
@@ -41,12 +41,12 @@ class CrmStudentApi {
   static Future<({CrmStudentProfile profile, List<StudentNotice> notices})>
   meView() async {
     final token = AppSession.instance.emsToken;
-    final body = await EmsApiService.sendMap('GET', '/student/me');
+    final body = await CrmApiService.sendMap('GET', '/student/me');
     final student = body['student'];
     if (student is! Map<String, dynamic>) {
       throw EmsException('Máy chủ không trả về hồ sơ sinh viên.');
     }
-    final profile = EmsApiService.parse(
+    final profile = CrmApiService.parse(
       () => CrmStudentProfile.fromJson(student),
     );
     if (token == AppSession.instance.emsToken) {
@@ -63,8 +63,8 @@ class CrmStudentApi {
   /// `GET /api/student/me/grades` → { mssv, summary, grades }.
   /// Thay `hocvien/bangdiemtongket` (`ApiService.getBangDiem`).
   static Future<CrmStudentGradesView> grades() async {
-    final body = await EmsApiService.sendMap('GET', '/student/me/grades');
-    return EmsApiService.parse(() => CrmStudentGradesView.fromJson(body));
+    final body = await CrmApiService.sendMap('GET', '/student/me/grades');
+    return CrmApiService.parse(() => CrmStudentGradesView.fromJson(body));
   }
 
   /// `GET /api/student/me/remaining-subjects` → { mssv, has_curriculum,
@@ -74,11 +74,11 @@ class CrmStudentApi {
   /// điểm trung bình, đủ điều kiện) dùng [graduationSummary] thay vì cộng
   /// dồn danh sách này ở client.
   static Future<CrmRemainingSubjectsView> remainingSubjects() async {
-    final body = await EmsApiService.sendMap(
+    final body = await CrmApiService.sendMap(
       'GET',
       '/student/me/remaining-subjects',
     );
-    return EmsApiService.parse(() => CrmRemainingSubjectsView.fromJson(body));
+    return CrmApiService.parse(() => CrmRemainingSubjectsView.fromJson(body));
   }
 
   /// `GET /api/student/me/graduation-summary` → { student, academic,
@@ -90,13 +90,13 @@ class CrmStudentApi {
   /// and eligibility now come straight from this endpoint instead of being
   /// summed client-side over /me/grades.
   static Future<CrmGraduationSummary> graduationSummary() async {
-    final body = await EmsApiService.sendMap(
+    final body = await CrmApiService.sendMap(
       'GET',
       '/student/me/graduation-summary',
       // Academic part only: the server skips the tuition engine.
       query: {'part': 'academic'},
     );
-    return EmsApiService.parse(() => CrmGraduationSummary.fromJson(body));
+    return CrmApiService.parse(() => CrmGraduationSummary.fromJson(body));
   }
 
   /// `GET /api/student/me/sections?semester=` → { mssv, sections }.
@@ -109,18 +109,18 @@ class CrmStudentApi {
     ({List<CrmStudentSection> sections, List<StudentNotice> notices})
   >
   sectionsView({String? semester}) async {
-    final body = await EmsApiService.sendMap(
+    final body = await CrmApiService.sendMap(
       'GET',
       '/student/me/sections',
       query: (semester == null || semester.isEmpty)
           ? null
           : {'semester': semester},
     );
-    final list = EmsApiService.rows(body['sections']);
+    final list = CrmApiService.rows(body['sections']);
     final sections = list
         .whereType<Map<String, dynamic>>()
         .map(
-          (row) => EmsApiService.parse(() => CrmStudentSection.fromJson(row)),
+          (row) => CrmApiService.parse(() => CrmStudentSection.fromJson(row)),
         )
         .toList();
     return (sections: sections, notices: parseStudentNotices(body));
@@ -132,14 +132,14 @@ class CrmStudentApi {
   /// lib/models/crm_student_schedule.dart về khác biệt theo-tuần so với
   /// theo-ngày của IMS.
   static Future<List<CrmScheduleItem>> schedule({String? semester}) async {
-    final body = await EmsApiService.sendMap(
+    final body = await CrmApiService.sendMap(
       'GET',
       '/student/me/schedule',
       query: (semester == null || semester.isEmpty)
           ? null
           : {'semester': semester},
     );
-    return EmsApiService.parse(
+    return CrmApiService.parse(
       () => CrmStudentScheduleView.fromJson(body),
     ).schedule;
   }
@@ -171,14 +171,14 @@ class CrmStudentApi {
           'Máy chủ trả về lịch học không đọc được. Vui lòng thử lại.',
         );
       }
-      EmsApiService.rows(body['schedule']);
+      CrmApiService.rows(body['schedule']);
       if (body['chua_co_lich'] != null) {
-        EmsApiService.rows(body['chua_co_lich']);
+        CrmApiService.rows(body['chua_co_lich']);
       }
-      return EmsApiService.parse(() => CrmStudentScheduleView.fromJson(body));
+      return CrmApiService.parse(() => CrmStudentScheduleView.fromJson(body));
     }
 
-    final r = await EmsApiService.sendCached(
+    final r = await CrmApiService.sendCached(
       '/student/me/schedule',
       validate: parse,
       query: (semester == null || semester.isEmpty)
@@ -200,7 +200,7 @@ class CrmStudentApi {
       items: rows
           .whereType<Map<String, dynamic>>()
           .map(
-            (row) => EmsApiService.parse(() => CrmScheduleItem.fromJson(row)),
+            (row) => CrmApiService.parse(() => CrmScheduleItem.fromJson(row)),
           )
           .toList(),
       savedAt: cached.savedAt,
@@ -214,7 +214,7 @@ class CrmStudentApi {
   /// Xem docs/ims_to_crm_student_academic_map.md.
   static Future<({CrmStudentExamsView data, DateTime savedAt, bool fresh})>
   examsCached({String? semester}) async {
-    final r = await EmsApiService.sendCached(
+    final r = await CrmApiService.sendCached(
       '/student/me/exams',
       query: semester == null || semester.isEmpty
           ? null
@@ -228,13 +228,13 @@ class CrmStudentApi {
   }
 
   static Future<CrmStudentExamsView> exams({String? semester}) async {
-    final body = await EmsApiService.sendMap(
+    final body = await CrmApiService.sendMap(
       'GET',
       '/student/me/exams',
       query: (semester == null || semester.isEmpty)
           ? null
           : {'semester': semester},
     );
-    return EmsApiService.parse(() => CrmStudentExamsView.fromJson(body));
+    return CrmApiService.parse(() => CrmStudentExamsView.fromJson(body));
   }
 }

@@ -14,7 +14,7 @@ class _SentNoticesScreenState extends State<SentNoticesScreen> {
     try {
       final r = await NoticeApi.sent();
       if (mounted) {
-        setState(() => _rows = EmsApiService.rows(r['notices'] ?? const []));
+        setState(() => _rows = CrmApiService.rows(r['notices'] ?? const []));
       }
     } catch (e) {
       if (mounted && _rows == null) setState(() => _failed = true);

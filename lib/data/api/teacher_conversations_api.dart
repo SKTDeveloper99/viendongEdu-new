@@ -1,5 +1,5 @@
 import '../../models/teacher_conversation_models.dart';
-import '../../services/ems_api_service.dart';
+import '../../services/crm_api_service.dart';
 
 /// Teacher chat with students — `/api/v1/teacher/conversations` on the CRM.
 /// The server scopes every call to threads addressed to the signed-in
@@ -27,7 +27,7 @@ abstract final class TeacherConversationsApi {
       return TeacherConversation.listFrom(body);
     }
 
-    final r = await EmsApiService.sendCached(
+    final r = await CrmApiService.sendCached(
       _base,
       validate: parse,
       query: {'status': status, 'limit': '$limit'},
@@ -39,34 +39,34 @@ abstract final class TeacherConversationsApi {
   /// `GET /unread-count` -> `{count}`: threads awaiting the teacher's reply.
   /// For the future home-tile badge.
   static Future<int> unreadCount() async {
-    final body = await EmsApiService.sendMap('GET', '$_base/unread-count');
-    return EmsApiService.parse(() => (body['count'] as num?)?.toInt() ?? 0);
+    final body = await CrmApiService.sendMap('GET', '$_base/unread-count');
+    return CrmApiService.parse(() => (body['count'] as num?)?.toInt() ?? 0);
   }
 
   static Future<TeacherThread> thread(String id) async {
-    final body = await EmsApiService.sendMap(
+    final body = await CrmApiService.sendMap(
       'GET',
       '$_base/${Uri.encodeComponent(id)}',
     );
-    return EmsApiService.parse(() => TeacherThread.fromJson(body));
+    return CrmApiService.parse(() => TeacherThread.fromJson(body));
   }
 
   /// `POST /:id/messages {body}` -> `{message}`.
   static Future<TeacherMessage?> send(String id, String message) async {
-    final body = await EmsApiService.sendMap(
+    final body = await CrmApiService.sendMap(
       'POST',
       '$_base/${Uri.encodeComponent(id)}/messages',
       body: {'body': message.trim()},
     );
     final m = body['message'];
     return m is Map<String, dynamic>
-        ? EmsApiService.parse(() => TeacherMessage.fromJson(m))
+        ? CrmApiService.parse(() => TeacherMessage.fromJson(m))
         : null;
   }
 
   /// `PATCH /:id` — resolves and closes the thread.
   static Future<void> resolve(String id) async {
-    await EmsApiService.sendMap('PATCH', '$_base/${Uri.encodeComponent(id)}');
+    await CrmApiService.sendMap('PATCH', '$_base/${Uri.encodeComponent(id)}');
   }
 
   /// `POST / {mssv, subject?, body}` -> `{conversation, message}`. Returns the
@@ -76,7 +76,7 @@ abstract final class TeacherConversationsApi {
     required String message,
     String? subject,
   }) async {
-    final body = await EmsApiService.sendMap(
+    final body = await CrmApiService.sendMap(
       'POST',
       _base,
       body: {

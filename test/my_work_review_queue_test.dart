@@ -10,7 +10,7 @@ import 'package:http/testing.dart';
 import 'package:viendongedu2_flutter/features/work/my_work_screen.dart';
 import 'package:viendongedu2_flutter/models/crm_identity.dart';
 import 'package:viendongedu2_flutter/services/app_session.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 import 'package:viendongedu2_flutter/theme/vd_theme.dart';
 
 http.Response _json(Object body, [int status = 200]) => http.Response.bytes(
@@ -29,7 +29,7 @@ void main() {
       ..canAssign = true;
   });
   tearDown(() {
-    EmsApiService.client = http.Client();
+    CrmApiService.client = http.Client();
     AppSession.instance
       ..emsToken = null
       ..role = null
@@ -41,7 +41,7 @@ void main() {
   testWidgets('given list refused: the home queue still fills Chờ duyệt', (
     t,
   ) async {
-    EmsApiService.client = MockClient((req) async {
+    CrmApiService.client = MockClient((req) async {
       final p = req.url.path;
       if (p.endsWith('/v1/tasks/my')) return _json({'tasks': []});
       if (p.endsWith('/v1/tasks')) {

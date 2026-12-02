@@ -5,8 +5,8 @@ The app follows Flutter's recommended MVVM layering:
 - **Views** (`*_screen.dart`, `widgets/`) render state and forward user events.
 - **ViewModels** (`*_view_model.dart`) extend `ChangeNotifier` and hold screen state.
 - **Repositories** (`lib/data/`) are the only place a view model gets data from.
-- **Services** (`lib/services/`: `EmsApiService`, `CrmStudentApi`, `CrmTeacherApi`) do the HTTP work.
-  `EmsApiService` is only the network core; the EMS endpoints live in per-domain
+- **Services** (`lib/services/`: `CrmApiService`, `CrmStudentApi`, `CrmTeacherApi`) do the HTTP work.
+  `CrmApiService` is only the network core; the EMS endpoints live in per-domain
   classes under `lib/data/api/`.
 
 ```
@@ -34,7 +34,7 @@ are migrated into `lib/features` one at a time.
 3. View models receive their repositories through the constructor. No singletons
    or static calls inside a view model.
 4. Views (`*_screen.dart` and everything in `widgets/`) never reference
-   `EmsApiService`, `CrmStudentApi` or `CrmTeacherApi`. They talk to the view model.
+   `CrmApiService`, `CrmStudentApi` or `CrmTeacherApi`. They talk to the view model.
    Nothing under `lib/features` references `AuthApi`, `AttendanceApi`,
    `StudentCasesApi`, `BoardApi` or `TeacherNotificationsApi` (`lib/data/api/`)
    either; only repositories in `lib/data/` do.

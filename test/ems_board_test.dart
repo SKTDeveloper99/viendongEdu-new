@@ -7,7 +7,7 @@
 //   flutter test test/ems_board_test.dart
 //
 import 'package:flutter_test/flutter_test.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 
 void main() {
   group('AnnouncementItem.fromJson', () {
@@ -94,7 +94,7 @@ void main() {
       );
       expect(
         img.absoluteUrl,
-        '${EmsApiService.baseUrl}/v1/student/board/images/img-1',
+        '${CrmApiService.baseUrl}/v1/student/board/images/img-1',
       );
       expect(img.absoluteUrl.contains('/api/api'), isFalse);
     });
@@ -156,12 +156,12 @@ void main() {
 
   group('Cấu hình', () {
     test('base URL là https production, không IP/port cứng', () {
-      expect(EmsApiService.baseUrl, startsWith('https://'));
+      expect(CrmApiService.baseUrl, startsWith('https://'));
       expect(
-        EmsApiService.baseUrl,
+        CrmApiService.baseUrl,
         isNot(matches(RegExp(r'\d+\.\d+\.\d+\.\d+'))),
       );
-      expect(EmsApiService.baseUrl, endsWith('/api'));
+      expect(CrmApiService.baseUrl, endsWith('/api'));
     });
   });
 }

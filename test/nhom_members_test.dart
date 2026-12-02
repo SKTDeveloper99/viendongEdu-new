@@ -10,7 +10,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:viendongedu2_flutter/features/nhom/nhom_screens.dart';
 import 'package:viendongedu2_flutter/services/app_session.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 import 'package:viendongedu2_flutter/theme/vd_theme.dart';
 
 http.Response _ok(Object body) => http.Response(
@@ -29,13 +29,13 @@ void main() {
   });
 
   tearDown(() {
-    EmsApiService.client = http.Client();
+    CrmApiService.client = http.Client();
     AppSession.instance.emsToken = null;
     AppSession.instance.userId = null;
   });
 
   void serve({required bool canManageMembers}) {
-    EmsApiService.client = MockClient((req) async {
+    CrmApiService.client = MockClient((req) async {
       calls.add(req);
       final p = req.url.path;
       if (req.method == 'DELETE') return _ok({'ok': true});

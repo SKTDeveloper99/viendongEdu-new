@@ -35,7 +35,7 @@ import 'package:viendongedu2_flutter/screens/login_screen.dart';
 import 'package:viendongedu2_flutter/screens/schedule_screen.dart';
 import 'package:viendongedu2_flutter/screens/student_board_screen.dart';
 import 'package:viendongedu2_flutter/services/app_session.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 import 'package:viendongedu2_flutter/theme/vd_theme.dart';
 
 const _json = {'content-type': 'application/json; charset=utf-8'};
@@ -370,11 +370,11 @@ void main() {
   setUp(() {
     _scheduleDate = null;
     SharedPreferences.setMockInitialValues({});
-    EmsApiService.client = MockClient((req) async => _route(req));
+    CrmApiService.client = MockClient((req) async => _route(req));
   });
 
   tearDown(() {
-    EmsApiService.client = http.Client();
+    CrmApiService.client = http.Client();
     AppSession.instance
       ..emsToken = null
       ..role = null

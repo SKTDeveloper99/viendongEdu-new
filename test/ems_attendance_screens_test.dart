@@ -11,7 +11,7 @@ import 'package:viendongedu2_flutter/models/crm_identity.dart';
 import 'package:viendongedu2_flutter/services/app_session.dart';
 import 'package:viendongedu2_flutter/screens/ems_attendance_student_screen.dart';
 import 'package:viendongedu2_flutter/features/teacher_attendance/teacher_attendance_screen.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 import 'package:viendongedu2_flutter/services/ems_attendance_cache.dart';
 
 /// Mock EMS with a two-student roster. [onPost] decides what POST /marks
@@ -82,7 +82,7 @@ void main() {
     AppSession.instance.mssv = 'student-1';
   });
   tearDown(() {
-    EmsApiService.client = http.Client();
+    CrmApiService.client = http.Client();
     AppSession.instance.emsToken = null;
     AppSession.instance.role = null;
     AppSession.instance.teacherId = null;
@@ -100,7 +100,7 @@ void main() {
         sessionKey: 'old-session',
       ),
     ]);
-    EmsApiService.client = MockClient(
+    CrmApiService.client = MockClient(
       (_) async => throw http.ClientException('offline'),
     );
     await tester.pumpWidget(
@@ -131,7 +131,7 @@ void main() {
       ],
       session: session,
     );
-    EmsApiService.client = MockClient(
+    CrmApiService.client = MockClient(
       (_) async => throw http.ClientException('offline'),
     );
 
@@ -169,7 +169,7 @@ void main() {
         ),
       ]);
       var requests = 0;
-      EmsApiService.client = MockClient((_) async {
+      CrmApiService.client = MockClient((_) async {
         requests++;
         throw http.ClientException('offline');
       });
@@ -198,7 +198,7 @@ void main() {
         ],
       );
       final posts = <Map<String, dynamic>>[];
-      EmsApiService.client = _teacherMock(
+      CrmApiService.client = _teacherMock(
         rosterSize: 1,
         onPost: (body) => http.Response('{}', 200),
         students: () => [
@@ -221,7 +221,7 @@ void main() {
   testWidgets('student sees pending class and independent gate arrival', (
     tester,
   ) async {
-    EmsApiService.client = MockClient(
+    CrmApiService.client = MockClient(
       (_) async => http.Response(
         jsonEncode({
           'marks': [
@@ -259,7 +259,7 @@ void main() {
   ) async {
     var saved = false;
     Map<String, dynamic>? posted;
-    EmsApiService.client = MockClient((request) async {
+    CrmApiService.client = MockClient((request) async {
       if (request.url.path.endsWith('/attendance/my-sessions')) {
         return http.Response(
           jsonEncode({
@@ -343,7 +343,7 @@ void main() {
   ) async {
     final posts = <Map<String, dynamic>>[];
     final status = <String, String?>{'2600000001': null, '2600000002': null};
-    EmsApiService.client = _teacherMock(
+    CrmApiService.client = _teacherMock(
       posts: posts,
       students: () => [
         for (final e in status.entries)
@@ -403,7 +403,7 @@ void main() {
   ) async {
     final posts = <Map<String, dynamic>>[];
     final status = <String, String?>{'2600000001': null, '2600000002': null};
-    EmsApiService.client = _teacherMock(
+    CrmApiService.client = _teacherMock(
       posts: posts,
       students: () => [
         {
@@ -509,7 +509,7 @@ void main() {
     tester,
   ) async {
     final posts = <Map<String, dynamic>>[];
-    EmsApiService.client = _teacherMock(
+    CrmApiService.client = _teacherMock(
       rosterSize: 3,
       posts: posts,
       students: () => [
@@ -559,7 +559,7 @@ void main() {
 
   // 18/09 Dũng: xếp tên A–Z để dò tay. Theo TÊN (chữ cuối), bỏ dấu.
   testWidgets('A–Z sorts by given name without diacritics', (tester) async {
-    EmsApiService.client = _teacherMock(
+    CrmApiService.client = _teacherMock(
       rosterSize: 4,
       posts: [],
       students: () => [

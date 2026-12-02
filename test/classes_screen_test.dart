@@ -15,7 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:viendongedu2_flutter/features/classes/classes_screen.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 
 const _json = {'content-type': 'application/json; charset=utf-8'};
 
@@ -132,7 +132,7 @@ MockClient _server({
 }
 
 void main() {
-  tearDown(() => EmsApiService.client = http.Client());
+  tearDown(() => CrmApiService.client = http.Client());
 
   Future<void> pump(WidgetTester tester) async {
     await tester.pumpWidget(const MaterialApp(home: ClassesScreen()));
@@ -142,7 +142,7 @@ void main() {
   testWidgets('latest semester selected first; cards show class info', (
     tester,
   ) async {
-    EmsApiService.client = _server();
+    CrmApiService.client = _server();
     await pump(tester);
 
     expect(find.text('Lớp học'), findsOneWidget);
@@ -158,7 +158,7 @@ void main() {
   });
 
   testWidgets('choosing another semester reloads its classes', (tester) async {
-    EmsApiService.client = _server();
+    CrmApiService.client = _server();
     await pump(tester);
 
     await tester.tap(find.text('Học kỳ 2, 2025 - 2026'));
@@ -175,7 +175,7 @@ void main() {
   testWidgets(
     'detail page: info, scores (section + subject fallback), attendance',
     (tester) async {
-      EmsApiService.client = _server();
+      CrmApiService.client = _server();
       await pump(tester);
 
       await tester.tap(find.text('Môn thử nghiệm A'));
@@ -224,7 +224,7 @@ void main() {
   );
 
   testWidgets('no enrolments → empty state', (tester) async {
-    EmsApiService.client = _server(sections: []);
+    CrmApiService.client = _server(sections: []);
     await pump(tester);
 
     expect(find.text('Không có lớp học'), findsOneWidget);
@@ -234,14 +234,14 @@ void main() {
   testWidgets('server error → retry state; retry loads classes', (
     tester,
   ) async {
-    EmsApiService.client = _server(sectionsStatus: 404);
+    CrmApiService.client = _server(sectionsStatus: 404);
     await pump(tester);
 
     expect(find.text('Lớp học'), findsOneWidget);
     expect(find.text('Thử lại'), findsOneWidget);
     expect(find.byIcon(Icons.error_outline), findsOneWidget);
 
-    EmsApiService.client = _server();
+    CrmApiService.client = _server();
     await tester.tap(find.text('Thử lại'));
     await tester.pumpAndSettle();
     expect(find.text('Thử lại'), findsNothing);
@@ -249,7 +249,7 @@ void main() {
   });
 
   testWidgets('pull to refresh reloads the selected semester', (tester) async {
-    EmsApiService.client = _server();
+    CrmApiService.client = _server();
     await pump(tester);
     final before = sectionsCalls; // 1 (all) + 1 (semester)
     expect(before, 2);

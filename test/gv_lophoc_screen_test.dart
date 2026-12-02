@@ -5,17 +5,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:viendongedu2_flutter/screens/gv_lophoc_screen.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 
-/// `gv_lophoc_screen` gọi CRM (`CrmTeacherApi` → `EmsApiService.send`), không
+/// `gv_lophoc_screen` gọi CRM (`CrmTeacherApi` → `CrmApiService.send`), không
 /// còn `ApiService` (IMS). Dữ liệu mẫu là fixture — tên/mã hư cấu (THUNGHIEM/
 /// TEST26…) theo quy định test data.
 void main() {
-  tearDown(() => EmsApiService.client = http.Client());
+  tearDown(() => CrmApiService.client = http.Client());
 
   testWidgets('loads semesters then classes for the current semester, '
       'grouped and sorted by day', (tester) async {
-    EmsApiService.client = MockClient((request) async {
+    CrmApiService.client = MockClient((request) async {
       if (request.url.path.endsWith('/teacher/me/semesters')) {
         return http.Response(
           jsonEncode([
@@ -83,7 +83,7 @@ void main() {
 
   testWidgets('shows retry on error and refetches on tap', (tester) async {
     var calls = 0;
-    EmsApiService.client = MockClient((request) async {
+    CrmApiService.client = MockClient((request) async {
       calls++;
       return http.Response(
         '{"error":"lỗi máy chủ"}',

@@ -10,14 +10,14 @@ import 'package:viendongedu2_flutter/screens/hv_profile_info_screen.dart';
 import 'package:viendongedu2_flutter/screens/lephi_screen.dart';
 import 'package:viendongedu2_flutter/screens/schedule_screen.dart';
 import 'package:viendongedu2_flutter/services/app_session.dart';
-import 'package:viendongedu2_flutter/services/ems_api_service.dart';
+import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 import 'package:viendongedu2_flutter/utils/money_text.dart';
 
 const _json = {'content-type': 'application/json; charset=utf-8'};
 
 void _serve(Map<String, Object> bodies) {
   AppSession.instance.emsToken = 'test-token';
-  EmsApiService.client = MockClient((req) async {
+  CrmApiService.client = MockClient((req) async {
     final path = req.url.path.replaceFirst('/api', '');
     return http.Response(jsonEncode(bodies[path] ?? {}), 200, headers: _json);
   });
@@ -25,7 +25,7 @@ void _serve(Map<String, Object> bodies) {
 
 void main() {
   tearDown(() {
-    EmsApiService.client = http.Client();
+    CrmApiService.client = http.Client();
     AppSession.instance.emsToken = null;
   });
 
