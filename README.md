@@ -1,17 +1,35 @@
 # viendongedu2_flutter
 
-A new Flutter project.
+The Viễn Đông school app for students, teachers and staff (Flutter, Android and
+iOS). Current version is in `pubspec.yaml`. It talks to the school CRM and EMS
+APIs and uses Firebase (messaging, Crashlytics).
 
-## Getting Started
+## Run, test, analyze
 
-This project is a starting point for a Flutter application.
+```
+flutter pub get
+flutter run
+flutter analyze
+flutter test
+```
 
-A few resources to get you started if this is your first Flutter project:
+## Version
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+`./bump.sh` raises the build number (6.0.11+1 -> 6.0.11+2); `./bump.sh 6.0.12`
+sets a new version with build 1.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Build
+
+```
+flutter build ipa          # iOS (needs Xcode signing)
+flutter build appbundle    # Android
+```
+
+Release steps and the test checklist: `docs/weekend-release-checklist.md`.
+
+## Where the rules live
+
+- `docs/ARCHITECTURE.md`: MVVM layering and the code rules, enforced by
+  `test/architecture_guard_test.dart`.
+- `docs/CRASHLYTICS.md`: crash reporting and its privacy rule.
+- `docs/HISTORY.md`: how to read retired docs from Git.
