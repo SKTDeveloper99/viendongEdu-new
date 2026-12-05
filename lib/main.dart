@@ -1,4 +1,5 @@
 import 'core/app_route_observer.dart';
+import 'features/gate/gate_host.dart';
 import 'features/work/my_work_screen.dart';
 import 'features/work/piece_screen.dart';
 import 'features/work_home/work_home_screen.dart';
@@ -136,6 +137,11 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       navigatorKey: navigatorKey,
       navigatorObservers: [appRouteObserver],
+      // The server's gate ("Việc phải làm trước") sits above every route.
+      builder: (context, child) => GateHost(
+        navigatorKey: navigatorKey,
+        child: child ?? const SizedBox.shrink(),
+      ),
       title: 'ViendongEdu',
       theme: VdTheme.light(),
       darkTheme: VdTheme.dark(),

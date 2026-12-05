@@ -54,9 +54,8 @@ void main() {
     await t.pumpWidget(_app(posts));
     await t.pumpAndSettle();
     expect(find.text('HOME'), findsNothing);
-    // Not merely hidden: a home running underneath can push its own screens
-    // over the gate.
-    expect(find.text('HOME', skipOffstage: false), findsNothing);
+    // The app stays mounted underneath (state kept), only offstage.
+    expect(find.text('HOME', skipOffstage: false), findsOneWidget);
     expect(find.text('Để sau'), findsNothing);
     expect(find.text('Đăng xuất'), findsOneWidget);
     await t.tap(find.text('Tôi đã đọc'));
@@ -70,6 +69,35 @@ void main() {
     expect(posts, ['g1']);
     final p = await SharedPreferences.getInstance();
     expect(p.getBool('gate_done_u1_g1'), isTrue);
+  });
+
+  testWidgets('above the Navigator: a screen the app pushes never covers the '
+      'gate', (t) async {
+    _set(_gate());
+    final nav = GlobalKey<NavigatorState>();
+    await t.pumpWidget(
+      MaterialApp(
+        navigatorKey: nav,
+        builder: (c, child) => GateHost(
+          accountId: () => 'u1',
+          ack: (_) async {},
+          navigatorKey: nav,
+          child: child!,
+        ),
+        home: const Text('HOME'),
+      ),
+    );
+    await t.pumpAndSettle();
+    // The app underneath opens a screen by itself (the must-read notice did).
+    nav.currentState!.push(
+      MaterialPageRoute(builder: (_) => const Text('PUSHED')),
+    );
+    await t.pumpAndSettle();
+    expect(find.text('PUSHED'), findsNothing);
+    expect(find.text('Tôi đã đọc'), findsOneWidget);
+    await t.tap(find.text('Tôi đã đọc'));
+    await t.pumpAndSettle();
+    expect(find.text('PUSHED'), findsOneWidget);
   });
 
   testWidgets('soft gate: Để sau opens the child', (t) async {

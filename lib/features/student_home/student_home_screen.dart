@@ -1,6 +1,5 @@
 import 'package:animations/animations.dart';
 import 'package:flutter/material.dart';
-import '../gate/gate_host.dart';
 
 import '../../core/app_route_observer.dart';
 import '../../data/student_home_repository.dart';
@@ -126,7 +125,7 @@ class _HomeScreenState extends State<HomeScreen>
 
   @override
   Widget build(BuildContext context) {
-    return GateHost(child: Scaffold(
+    return Scaffold(
       backgroundColor: context.vd.bg,
       body: PageTransitionSwitcher(
         duration: VdMotion.of(context).standard,
@@ -145,6 +144,6 @@ class _HomeScreenState extends State<HomeScreen>
         currentIndex: _currentIndex,
         onSelect: (i) => setState(() => _currentIndex = i),
       ),
-    ));
+    );
   }
 }

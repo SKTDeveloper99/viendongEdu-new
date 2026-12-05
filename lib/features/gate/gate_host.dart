@@ -8,7 +8,8 @@ import 'gate_screen.dart';
 
 /// Shows the server's gate over [child] until the person confirms it on this
 /// phone. Fails open: no gate, a prefs error or a failed post never traps
-/// anyone. [child] is built only while no gate is showing.
+/// anyone. Wraps the whole app above the Navigator; [child] stays mounted
+/// (offstage) under a gate.
 class GateHost extends StatefulWidget {
   final Widget child;
 
@@ -18,9 +19,13 @@ class GateHost extends StatefulWidget {
   final Future<void> Function(String id)? ack;
   final Future<void> Function(BuildContext context)? onLogout;
 
+  /// The app's navigator, for "Đăng xuất" (the host is above it).
+  final GlobalKey<NavigatorState>? navigatorKey;
+
   const GateHost({
     super.key,
     required this.child,
+    this.navigatorKey,
     this.accountId,
     this.ack,
     this.onLogout,
@@ -37,8 +42,6 @@ class GateHost extends StatefulWidget {
 }
 
 class _GateHostState extends State<GateHost> {
-  final _homeKey = GlobalKey();
-
   /// Gate id whose local key was read, and whether it says done.
   String? _checkedId;
   bool _done = false;
@@ -90,9 +93,11 @@ class _GateHostState extends State<GateHost> {
   Future<void> _logout() async {
     final custom = widget.onLogout;
     if (custom != null) return custom(context);
-    final nav = Navigator.of(context);
     await AppSession.instance.clear();
-    nav.pushNamedAndRemoveUntil('/login', (_) => false);
+    widget.navigatorKey?.currentState?.pushNamedAndRemoveUntil(
+      '/login',
+      (_) => false,
+    );
   }
 
   @override
@@ -126,10 +131,14 @@ class _GateHostState extends State<GateHost> {
     );
   }
 
-  /// While anything is on top the home is not built at all: a home that runs
-  /// underneath can push its own screens over the gate (the student home's
-  /// must-read notice did, seen on the simulator 2026-12-06). The home is
-  /// built once the gate is gone.
-  Widget _layers(Widget? top) =>
-      top ?? KeyedSubtree(key: _homeKey, child: widget.child);
+  /// Always the same tree shape, so the app underneath keeps its state when
+  /// the gate comes or goes. The host sits above the Navigator (main.dart's
+  /// MaterialApp.builder), so no screen the app pushes can land over the gate.
+  Widget _layers(Widget? top) => Stack(
+    fit: StackFit.expand,
+    children: [
+      Offstage(offstage: top != null, child: widget.child),
+      ?top,
+    ],
+  );
 }
