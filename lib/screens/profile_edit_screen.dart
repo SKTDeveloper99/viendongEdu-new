@@ -5,6 +5,7 @@ import '../services/app_session.dart';
 import '../services/crm_profile_api.dart';
 import '../services/crm_session_guard.dart';
 import '../theme/vd_tokens.dart';
+import '../components/vd_loader.dart';
 
 // Kiểm định NHẸ phía app — chỉ để chặn lỗi rõ ràng trước khi gửi; thông điệp
 // lỗi thật (server trả về, `lib/contact-validators.js`) LUÔN được hiện
@@ -175,7 +176,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
           ),
           Expanded(
             child: _loading
-                ? Center(child: CircularProgressIndicator(color: context.vd.primary))
+                ? Center(child: VdLoader())
                 : _error != null
                     ? Center(
                         child: Column(

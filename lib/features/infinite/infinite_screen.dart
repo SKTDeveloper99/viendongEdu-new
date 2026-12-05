@@ -9,6 +9,7 @@ import 'widgets/cosmetic_avatar.dart';
 import 'widgets/quest_card.dart';
 import 'widgets/lobby_hero.dart';
 import 'widgets/school_map.dart';
+import '../../components/vd_loader.dart';
 
 /// Viễn Đông Infinite: quests at school, cosmetics as rewards.
 class InfiniteScreen extends StatefulWidget {
@@ -103,7 +104,7 @@ class _InfiniteScreenState extends State<InfiniteScreen> {
             if (!_vm.loaded)
               const Padding(
                 padding: EdgeInsets.all(40),
-                child: Center(child: CircularProgressIndicator()),
+                child: Center(child: VdLoader()),
               )
             else if (!_vm.enabled)
               Padding(

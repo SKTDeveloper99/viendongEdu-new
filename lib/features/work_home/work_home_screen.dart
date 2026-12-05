@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:animations/animations.dart';
 import 'package:flutter/material.dart';
+import '../gate/gate_host.dart';
 
 import '../../components/home_header_bar.dart';
 import '../../core/app_route_observer.dart';
@@ -157,7 +158,7 @@ class _WorkHomeScreenState extends State<WorkHomeScreen>
     final showProfile = _tab == 1;
     final listen = _vm;
     Widget body() => showProfile ? _profile() : _homeBody();
-    return Scaffold(
+    return GateHost(child: Scaffold(
       backgroundColor: vd.bg,
       body: PageTransitionSwitcher(
         duration: VdMotion.of(context).standard,
@@ -182,7 +183,7 @@ class _WorkHomeScreenState extends State<WorkHomeScreen>
         currentIndex: _tab,
         onSelect: (i) => setState(() => _tab = i),
       ),
-    );
+    ));
   }
 
   // Lets the extensions in this library's parts call setState.

@@ -11,6 +11,14 @@ String fmtDate(String? iso) {
   }
 }
 
+/// True when [iso] is a real calendar date: not empty, parseable, and not a
+/// database placeholder (0001, 1900, 1970).
+bool isRealDate(String? iso) {
+  if (iso == null || iso.isEmpty) return false;
+  final dt = DateTime.tryParse(iso);
+  return dt != null && dt.year >= 2000;
+}
+
 /// ISO date-time -> HH:mm; "HH:MM:SS" -> HH:mm; plain "HH:mm" passes through.
 String fmtTime(String? raw) {
   if (raw == null || raw.isEmpty) return '';

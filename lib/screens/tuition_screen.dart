@@ -6,18 +6,9 @@ import '../services/crm_money_api.dart';
 import '../services/crm_session_guard.dart';
 import '../theme/vd_tokens.dart';
 import '../components/tuition_notes.dart';
+import '../components/tuition_state_view.dart';
 
-// LUẬT TIỀN: hiện NGUYÊN VĂN số máy chủ; null = "Đang đối chiếu", không bao giờ 0.
-String _fmtAmount(int? amount) {
-  if (amount == null) return 'Đang đối chiếu';
-  final s = amount.abs().toString();
-  final buf = StringBuffer();
-  for (var i = 0; i < s.length; i++) {
-    if (i > 0 && (s.length - i) % 3 == 0) buf.write('.');
-    buf.write(s[i]);
-  }
-  return '${amount < 0 ? '-' : ''}${buf.toString()} đ';
-}
+String _fmtAmount(int? amount) => formatTuitionAmount(amount);
 
 String _fmtDate(DateTime? d) => d == null
     ? '–'
@@ -150,9 +141,12 @@ class _TuitionScreenState extends State<TuitionScreen> {
                     Text('Chưa tải được công nợ. $_congNoError'),
                     TextButton(onPressed: _fetch, child: const Text('Thử lại')),
                   ],
-                  _SummarySection(summary: summary),
+                  TuitionSummarySection(summary: summary),
                   const SizedBox(height: 12),
-                  if (_congNo != null && summary?.source != 'bang_ke') _CongNoCard(congNo: _congNo!),
+                  if (_congNo != null &&
+                      summary?.source != 'bang_ke' &&
+                      (summary?.showsFigure ?? false))
+                    _CongNoCard(congNo: _congNo!),
                   const SizedBox(height: 20),
 
                   const Text(
@@ -197,188 +191,6 @@ class _BackButton extends StatelessWidget {
         onTap: () => Navigator.pop(context),
         child: Icon(Icons.arrow_back_ios, color: context.vd.onPrimary, size: 20),
       );
-}
-class _SummarySection extends StatelessWidget {
-  final CrmTuitionSummary? summary;
-
-  const _SummarySection({required this.summary});
-
-  @override
-  Widget build(BuildContext context) {
-    final s = summary;
-    final unknown = s == null || !s.moneyKnown;
-
-    return Column(
-      children: [
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [context.vd.primary, context.vd.accent],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: [
-              BoxShadow(
-                  color: context.vd.shadow,
-                  blurRadius: 8,
-                  offset: Offset(0, 4)),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Tổng học phí phải đóng',
-                style: TextStyle(color: context.vd.onPrimary.withValues(alpha: 0.7), fontSize: 13),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                _fmtAmount(unknown ? null : s.owedTotal),
-                style: TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.bold,
-                  color: context.vd.onPrimary,
-                ),
-              ),
-              if (unknown) ...[
-                const SizedBox(height: 6),
-                Text(
-                  s?.moneyUnknownReason ?? 'Chưa có quy định tính học phí cho lớp này. Vui lòng liên hệ Phòng Kế toán.',
-                  style: TextStyle(color: context.vd.onPrimary.withValues(alpha: 0.7), fontSize: 12),
-                ),
-              ],
-              const SizedBox(height: 4),
-              if (s?.paymentStatus != null)
-                Text(
-                  s!.paymentStatus!,
-                  style: TextStyle(color: context.vd.onPrimary.withValues(alpha: 0.7), fontSize: 12),
-                ),
-            ],
-          ),
-        ),
-
-        const SizedBox(height: 12),
-
-        if (!unknown) Row(
-          children: [
-            Expanded(
-              child: _MiniCard(
-                icon: Icons.check_circle_outline,
-                label: 'Đã đóng',
-                text: _fmtAmount(s.paid),
-                color: context.vd.success,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _MiniCard(
-                icon: Icons.account_balance_wallet_outlined,
-                label: 'Còn lại',
-                text: _fmtAmount(s.balance),
-                color: context.vd.danger,
-              ),
-            ),
-          ],
-        ),
-
-        if (s != null && (s.otherReceipts.total ?? 0) != 0) ...[
-          const SizedBox(height: 12),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: context.vd.surface,
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                BoxShadow(color: context.vd.shadow, blurRadius: 6, offset: Offset(0, 3)),
-              ],
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Khoản thu khác (không phải học phí)',
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: context.vd.inkFaint)),
-                const SizedBox(height: 6),
-                if ((s.otherReceipts.mienGiamKhenThuong ?? 0) != 0)
-                  Text('Miễn giảm/khen thưởng: ${_fmtAmount(s.otherReceipts.mienGiamKhenThuong)}',
-                      style: const TextStyle(fontSize: 12)),
-                if ((s.otherReceipts.lePhiKhac ?? 0) != 0)
-                  Text('Lệ phí khác: ${_fmtAmount(s.otherReceipts.lePhiKhac)}',
-                      style: const TextStyle(fontSize: 12)),
-                if ((s.otherReceipts.hoanPhi ?? 0) != 0)
-                  Text('Hoàn phí: ${_fmtAmount(s.otherReceipts.hoanPhi)}',
-                      style: const TextStyle(fontSize: 12)),
-              ],
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-}
-class _MiniCard extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final String text;
-  final Color color;
-
-  const _MiniCard({
-    required this.icon,
-    required this.label,
-    required this.text,
-    required this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: context.vd.surface,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-              color: context.vd.shadow, blurRadius: 6, offset: Offset(0, 3)),
-        ],
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(icon, color: color, size: 18),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(label,
-                    style: TextStyle(
-                        fontSize: 12, color: context.vd.inkFaint)),
-                const SizedBox(height: 2),
-                Text(
-                  text,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.bold,
-                    color: color,
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }
 class _CongNoCard extends StatelessWidget {
   final CrmCongNo congNo;

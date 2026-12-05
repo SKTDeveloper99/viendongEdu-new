@@ -6,6 +6,7 @@ import '../../services/crm_api_service.dart';
 import '../../theme/vd_tokens.dart';
 import 'exam_roster_screen.dart';
 import '../../core/school_calendar.dart';
+import '../../components/vd_loader.dart';
 
 String ddMMyyyy(DateTime d) =>
     '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
@@ -77,7 +78,7 @@ class _ExamListScreenState extends State<ExamListScreen> {
         foregroundColor: vd.onHeader,
       ),
       body: items == null
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(child: VdLoader())
           : RefreshIndicator(
               onRefresh: _load,
               child: ListView(

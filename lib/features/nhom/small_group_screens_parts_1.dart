@@ -199,7 +199,7 @@ class _TableScreenState extends State<TableScreen> {
                       _load();
                     },
                   )
-                : const Center(child: CircularProgressIndicator()))
+                : const Center(child: VdLoader()))
           : RefreshIndicator(
               onRefresh: _load,
               child: ListView(

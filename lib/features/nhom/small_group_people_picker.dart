@@ -177,7 +177,7 @@ class _PeoplePickerState extends State<PeoplePicker> {
                             _loadPeople();
                           },
                         )
-                      : const Center(child: CircularProgressIndicator()))
+                      : const Center(child: VdLoader()))
                 : ListView(
                     children: [
                       for (final p in rows)

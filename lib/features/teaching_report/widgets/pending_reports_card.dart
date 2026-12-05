@@ -4,6 +4,7 @@ import '../../../data/teaching_report_repository.dart';
 import '../../../models/teaching_report_models.dart';
 import '../../../theme/vd_tokens.dart';
 import '../teaching_report_flow.dart';
+import '../../../components/vd_loader.dart';
 
 /// "Buổi chưa báo cáo giảng dạy" in Ngày làm việc của tôi: my sessions up to
 /// today with no T-28 report (tap to report), and reports kept on this phone
@@ -111,7 +112,7 @@ class _PendingTeachingReportsState extends State<PendingTeachingReports> {
         ),
         const SizedBox(height: 8),
         if (_pending == null)
-          const Center(child: CircularProgressIndicator())
+          const Center(child: VdLoader())
         else ...[
           if (_failed)
             TextButton(

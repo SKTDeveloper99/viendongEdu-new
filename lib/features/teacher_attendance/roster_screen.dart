@@ -16,6 +16,7 @@ import 'widgets/student_detail_sheet.dart';
 import 'widgets/student_row.dart';
 import 'widgets/unmarked_confirm_dialog.dart';
 import '../../theme/vd_tokens.dart';
+import '../../components/vd_loader.dart';
 
 /// Roster of one session. Layout, dialogs and snackbars only; the marks, the
 /// offline draft and the save flow live in [RosterViewModel].
@@ -152,7 +153,7 @@ class _TeacherRosterScreenState extends State<TeacherRosterScreen> {
   }
 
   Widget _buildBody() {
-    if (_vm.loading) return const Center(child: CircularProgressIndicator());
+    if (_vm.loading) return const Center(child: VdLoader());
     final error = _vm.error;
     if (error != null) {
       return AttendanceMessage(

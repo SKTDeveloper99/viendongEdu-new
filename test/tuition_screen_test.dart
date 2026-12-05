@@ -11,7 +11,7 @@ import 'package:viendongedu2_flutter/services/crm_api_service.dart';
 void main() {
   tearDown(() => CrmApiService.client = http.Client());
 
-  testWidgets('unknown tuition amount keeps the reconciliation voice', (
+  testWidgets('unknown tuition amount: the default sentence, never a figure', (
     tester,
   ) async {
     AppSession.instance.emsToken = 'test-token';
@@ -31,7 +31,12 @@ void main() {
     });
     await tester.pumpWidget(const MaterialApp(home: TuitionScreen()));
     await tester.pumpAndSettle();
-    expect(find.text('Đang đối chiếu'), findsOneWidget);
+    // Owner 2026-12-05 (server M-67): no "Đang đối chiếu" on a student screen.
+    expect(find.text('Đang đối chiếu'), findsNothing);
+    expect(
+      find.text('Phòng Kế toán chưa lập phiếu học phí học kỳ này'),
+      findsOneWidget,
+    );
     expect(find.text('0 đ'), findsNothing);
   });
 

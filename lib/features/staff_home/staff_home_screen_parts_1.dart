@@ -48,7 +48,7 @@ class _StaffHomeScreenState extends State<StaffHomeScreen> {
         ? 0
         : (c[k] is int ? c[k] as int : int.tryParse('${c[k]}') ?? 0);
     final tiles = staffTiles(context, c, refresh: _load);
-    return Scaffold(
+    return GateHost(child: Scaffold(
       backgroundColor: vd.bg,
       appBar: AppBar(
         title: const Text('Hôm nay'),
@@ -116,6 +116,6 @@ class _StaffHomeScreenState extends State<StaffHomeScreen> {
           ],
         ),
       ),
-    );
+    ));
   }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../theme/vd_tokens.dart';
+import '../../../components/vd_loader.dart';
 
 class CareLoadingView extends StatelessWidget {
   const CareLoadingView({super.key});
@@ -8,7 +9,7 @@ class CareLoadingView extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 48),
-    child: Center(child: CircularProgressIndicator(color: context.vd.primary)),
+    child: Center(child: VdLoader()),
   );
 }
 

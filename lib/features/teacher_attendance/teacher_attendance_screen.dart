@@ -22,6 +22,7 @@ import 'widgets/attendance_message.dart';
 import 'widgets/pending_send_badge.dart';
 import 'widgets/session_card.dart';
 import '../../theme/vd_tokens.dart';
+import '../../components/vd_loader.dart';
 
 /// Today's sessions of the teacher (route `/ems_attendance_gv`). Tapping one
 /// opens its roster; the list reloads on return.
@@ -80,7 +81,7 @@ class _EmsAttendanceTeacherScreenState
   }
 
   Widget _buildBody() {
-    if (_vm.loading) return const Center(child: CircularProgressIndicator());
+    if (_vm.loading) return const Center(child: VdLoader());
     final error = _vm.error;
     if (error != null) {
       return AttendanceMessage(

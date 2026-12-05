@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:open_filex/open_filex.dart';
 
 import '../../services/crm_api_service.dart' show EmsException;
 import '../../services/ems_upload.dart';
 import '../../utils/snack.dart';
+import '../common/photo_viewer.dart';
 
 /// Opens one file of a piece for the giver or the receiver: downloaded with
 /// the person's session into the app cache, a photo in the app, anything
@@ -26,56 +26,38 @@ Future<void> openAttachment(BuildContext context, String taskId, Map f) async {
 }
 
 /// Downloads [path] with the person's session, then shows it: a photo in the
-/// app, anything else in the phone's own viewer. Used by a piece's files and
-/// by a Nhóm table's "Tệp / ảnh" cell.
+/// app (the viewer downloads it itself, with a spinner and a retry), anything
+/// else in the phone's own viewer. Used by a piece's files and by a Nhóm
+/// table's "Tệp / ảnh" cell. With [gallery] a photo opens that list instead of
+/// one photo, starting at [startAt] ([gallery] must then include this photo).
 Future<void> openServerFile(
   BuildContext context,
   String path, {
   required String name,
   required String type,
   required String key,
+  List<ViewerPhoto>? gallery,
+  int startAt = 0,
 }) async {
+  if (type.startsWith('image/')) {
+    await openPhotoViewer(
+      context,
+      gallery ??
+          [
+            ViewerPhoto(
+              name: name,
+              type: type,
+              load: () => EmsUpload.download(path, filename: name, key: key),
+            ),
+          ],
+      startAt: startAt,
+    );
+    return;
+  }
   try {
     final file = await EmsUpload.download(path, filename: name, key: key);
     if (!context.mounted) return;
-    if (type.startsWith('image/')) {
-      await Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => Scaffold(
-            appBar: AppBar(title: Text(name)),
-            body: InteractiveViewer(
-              maxScale: 5,
-              child: Center(
-                child: Image.file(
-                  file,
-                  // HEIC / SVG on Android: the phone's own viewer may know it.
-                  errorBuilder: (ctx, _, _) => Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Text(
-                          'Máy không hiển thị được ảnh này trong ứng dụng.',
-                          textAlign: TextAlign.center,
-                        ),
-                        const SizedBox(height: 12),
-                        FilledButton(
-                          onPressed: () => _openOutside(ctx, file.path, type),
-                          child: const Text('Mở bằng ứng dụng khác'),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-      return;
-    }
-    await _openOutside(context, file.path, type);
+    await openFileOutside(context, file.path, type);
   } on EmsException catch (e) {
     if (context.mounted) showErrorSnack(context, e.message);
   } catch (_) {
@@ -83,18 +65,14 @@ Future<void> openServerFile(
   }
 }
 
-/// Hands a saved file to the phone's own viewer (open_filex).
-Future<void> _openOutside(
+/// Opens the in-app gallery on [photos], starting at [startAt].
+Future<void> openPhotoViewer(
   BuildContext context,
-  String path,
-  String type,
-) async {
-  final r = await OpenFilex.open(path, type: type);
-  if (!context.mounted || r.type == ResultType.done) return;
-  showErrorSnack(
-    context,
-    r.type == ResultType.noAppToOpen
-        ? 'Máy chưa có ứng dụng mở loại tệp này.'
-        : 'Không mở được tệp.',
-  );
-}
+  List<ViewerPhoto> photos, {
+  int startAt = 0,
+}) => Navigator.push(
+  context,
+  MaterialPageRoute(
+    builder: (_) => PhotoViewer(photos: photos, initialIndex: startAt),
+  ),
+);

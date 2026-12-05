@@ -7,6 +7,7 @@ import '../../services/crm_api_service.dart';
 import '../../theme/vd_tokens.dart';
 import 'exam_list_screen.dart' show ddMMyyyy;
 import 'widgets/exam_status_pill.dart';
+import '../../components/vd_loader.dart';
 
 /// One class on exam morning: every student with one status pill.
 class ExamRosterScreen extends StatefulWidget {
@@ -80,7 +81,7 @@ class _ExamRosterScreenState extends State<ExamRosterScreen> {
             if (r == null && _error == null)
               const Padding(
                 padding: EdgeInsets.all(32),
-                child: Center(child: CircularProgressIndicator()),
+                child: Center(child: VdLoader()),
               ),
             if (r != null) ...[
               if (r.savedAt != null)

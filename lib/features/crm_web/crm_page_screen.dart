@@ -7,6 +7,7 @@ import '../../services/crm_session_guard.dart';
 import '../../services/crm_api_service.dart';
 import '../../theme/vd_tokens.dart';
 import 'crm_web_session.dart';
+import '../../components/vd_loader.dart';
 
 /// What the web view needs from the screen.
 class CrmWebSurfaceArgs {
@@ -137,7 +138,7 @@ class _CrmPageScreenState extends State<CrmPageScreen> {
               ),
             )
           : pass == null
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(child: VdLoader())
           : widget.surface(
               context,
               CrmWebSurfaceArgs(

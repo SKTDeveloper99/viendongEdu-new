@@ -4,12 +4,15 @@ import '../../services/app_session.dart';
 import '../../services/crm_session_guard.dart';
 import '../../services/crm_api_service.dart';
 import '../../theme/vd_tokens.dart';
+import '../../utils/snack.dart';
 import 'piece_screen.dart';
 import '../work_home/hub_screens.dart' show GiveTaskScreen;
 import 'work_api.dart';
 import '../work_home/app_me_api.dart';
+import '../../components/vd_loader.dart';
 
 part 'my_work_screen_parts_1.dart';
+part 'my_work_screen_parts_2.dart';
 
 /// "Việc của tôi", native (Overlord slice): work I received, work I gave,
 /// and the hand-ins waiting for me. A piece always opens on ONE screen
@@ -26,6 +29,12 @@ class _MyWorkScreenState extends State<MyWorkScreen> {
   List<Map<String, dynamic>>? _received;
 
   List<Map<String, dynamic>>? _given;
+
+  /// Việc phối hợp (`/v1/tasks/partnered`); null = none or an older server.
+  List<Map<String, dynamic>>? _partnered;
+
+  /// Pieces whose bell I switched off in this session.
+  final Set<String> _muted = {};
 
   String? _receivedError;
 

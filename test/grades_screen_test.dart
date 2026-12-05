@@ -240,8 +240,9 @@ void main() {
       await tester.tap(find.text('Môn học'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Chưa có điểm'), findsOneWidget); // chip label
-      expect(find.text('Chưa học'), findsNWidgets(2)); // chip + row badge
+      expect(find.text('Chưa có điểm'), findsNWidgets(2)); // chip + row badge
+      // A grade row with no score is enrolled, never "not taken".
+      expect(find.text('Chưa học'), findsOneWidget); // chip only
       expect(find.text('1 môn chưa có điểm'), findsOneWidget);
       expect(find.text('Môn thử nghiệm D'), findsOneWidget);
       expect(find.text('TN103'), findsOneWidget);
@@ -284,7 +285,7 @@ void main() {
     await tester.tap(find.text('Chưa học'));
     await tester.pumpAndSettle();
     expect(
-      find.text('Chưa có chương trình đào tạo cho hệ của bạn'),
+      find.text('Chưa có chương trình đào tạo của lớp này trên hệ thống.'),
       findsOneWidget,
     );
   });
@@ -326,7 +327,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Không còn môn chưa học'), findsNothing);
       expect(
-        find.text('Chưa có chương trình đào tạo cho hệ của bạn'),
+        find.text('Chưa có chương trình đào tạo của lớp này trên hệ thống.'),
         findsOneWidget,
       );
     },

@@ -35,7 +35,7 @@ class TuitionNotices extends StatelessWidget {
         // Same clock as the filter above, so a test clock is not re-checked
         // against the phone's date.
         StudentNoticeList(notices: shown, now: now),
-        if (shown.isEmpty && r.summary.owes) ...[
+        if (shown.isEmpty && r.summary.owes && r.summary.showsFigure) ...[
           const StudentNoticeBanner(
             level: StudentNoticeLevel.urgent,
             text: debtFallback,

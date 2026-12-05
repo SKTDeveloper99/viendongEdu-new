@@ -8,6 +8,7 @@ import '../work/hand_in_sheet.dart' show PickFiles, PickedFile;
 import '../work/open_attachment.dart';
 import 'papers_api.dart';
 import 'widgets/paper_item_card.dart';
+import '../../components/vd_loader.dart';
 
 typedef SendPaper =
     Future<PaperItem?> Function(
@@ -169,7 +170,7 @@ class _StudentPapersScreenState extends State<StudentPapersScreen> {
     final page = _page;
     Widget body;
     if (page == null && _error == null) {
-      body = const Center(child: CircularProgressIndicator());
+      body = const Center(child: VdLoader());
     } else if (page == null) {
       body = _error == StudentPapersApi.notOpenMessage
           ? _message(Icons.hourglass_empty, _error!)

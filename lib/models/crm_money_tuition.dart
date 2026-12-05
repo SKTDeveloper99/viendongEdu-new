@@ -70,6 +70,31 @@ class CrmOtherReceipts {
       );
 }
 
+/// `summary.labels` — captions the server may send for the figure card.
+/// Any part may be missing; the screen keeps its own caption for that part.
+class CrmTuitionLabels {
+  final String? total;
+  final String? paid;
+  final String? left;
+
+  /// 'danger' or 'neutral'; anything else is null (the screen keeps today's
+  /// colour).
+  final String? leftTone;
+
+  const CrmTuitionLabels({this.total, this.paid, this.left, this.leftTone});
+
+  static CrmTuitionLabels? fromJson(Map<String, dynamic>? j) {
+    if (j == null) return null;
+    final tone = _strOrNull(j['left_tone']);
+    return CrmTuitionLabels(
+      total: _strOrNull(j['total']),
+      paid: _strOrNull(j['paid']),
+      left: _strOrNull(j['left']),
+      leftTone: tone == 'danger' || tone == 'neutral' ? tone : null,
+    );
+  }
+}
+
 /// `summary` — tổng đã tính sẵn theo luật thu, KHÔNG cộng lại trên app.
 class CrmTuitionSummary {
   final int? owedTotal;
@@ -89,6 +114,13 @@ class CrmTuitionSummary {
   /// true khi sổ Phòng Kế toán ghi còn nợ (cùng sổ với điều kiện dự thi M-32).
   final bool owes;
 
+  /// 'figure' | 'chua_lap_phieu' | 'khong_ap_dung'; null on an older server or
+  /// when the value is not one of those.
+  final String? tuitionState;
+
+  /// Server captions for the figure card; null when not sent.
+  final CrmTuitionLabels? labels;
+
   const CrmTuitionSummary({
     this.owedTotal,
     this.paid,
@@ -99,7 +131,20 @@ class CrmTuitionSummary {
     this.moneyUnknownReason,
     this.source,
     this.owes = false,
+    this.tuitionState,
+    this.labels,
   });
+
+  /// What the screen draws: the server's state, or for an older server the
+  /// old `money_known` flag. Never a number of ours.
+  String get effectiveState {
+    final st = tuitionState;
+    if (st == 'khong_ap_dung') return st!;
+    if (st == 'chua_lap_phieu') return st!;
+    return moneyKnown ? 'figure' : 'chua_lap_phieu';
+  }
+
+  bool get showsFigure => effectiveState == 'figure';
 
   factory CrmTuitionSummary.fromJson(Map<String, dynamic>? j) =>
       CrmTuitionSummary(
@@ -114,7 +159,16 @@ class CrmTuitionSummary {
         moneyUnknownReason: _strOrNull(j?['money_unknown_reason']),
         source: _strOrNull(j?['source']),
         owes: j?['owes'] == true,
+        tuitionState: _knownState(j?['tuition_state']),
+        labels: CrmTuitionLabels.fromJson(jsonMap(j?['labels'])),
       );
+
+  static String? _knownState(dynamic v) {
+    final s = _strOrNull(v);
+    return s == 'figure' || s == 'chua_lap_phieu' || s == 'khong_ap_dung'
+        ? s
+        : null;
+  }
 }
 
 /// `GET /api/student/me/tuition` → `{mssv, summary, payments}`.

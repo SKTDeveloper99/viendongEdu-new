@@ -8,6 +8,7 @@ import '../services/crm_session_guard.dart';
 import '../services/crm_api_service.dart';
 import '../services/offline_snapshot.dart';
 import '../theme/vd_tokens.dart';
+import '../components/vd_loader.dart';
 
 /// Student-to-school questions. Reads may use a clearly marked local copy;
 /// messages remain drafts until the server confirms them.
@@ -256,7 +257,7 @@ class _QuestionThreadScreenState extends State<_QuestionThreadScreen> {
                     const SizedBox(height: 12),
                   ],
                   if (detail == null && _error == null)
-                    const Center(child: CircularProgressIndicator()),
+                    const Center(child: VdLoader()),
                   if (detail != null && detail.messages.isEmpty)
                     const Text('Chưa có tin nhắn.'),
                   for (final message

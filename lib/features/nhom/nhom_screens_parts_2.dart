@@ -230,6 +230,28 @@ class _GiveWorkScreenState extends State<GiveWorkScreen> {
       .toSet();
   bool _busy = false;
   String? _listId;
+  bool get _dirty =>
+      [_title, _desc].any((c) => c.text.trim().isNotEmpty) ||
+      [_due, _listId].any((x) => x != null) ||
+      _picked.length != widget.people.length;
+  Future<bool> _leave() async {
+    if (!_dirty) return true;
+    final r = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('Bỏ việc đang soạn?'),
+        actions: [
+          for (final (t, v) in [('Bỏ', true), ('Tiếp tục soạn', false)])
+            TextButton(onPressed: () => Navigator.pop(c, v), child: Text(t)),
+        ],
+      ),
+    );
+    return r == true;
+  }
+
+  Future<void> _back(bool didPop, Object? _) async {
+    if (!didPop && await _leave() && mounted) Navigator.pop(context);
+  }
 
   @override
   void dispose() {
@@ -276,91 +298,95 @@ class _GiveWorkScreenState extends State<GiveWorkScreen> {
   @override
   Widget build(BuildContext context) {
     final vd = context.vd;
-    return Scaffold(
-      backgroundColor: vd.bg,
-      appBar: AppBar(title: const Text('Giao việc trong nhóm')),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          TextField(
-            controller: _title,
-            decoration: const InputDecoration(
-              labelText: 'Tên việc',
-              border: OutlineInputBorder(),
-            ),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _desc,
-            minLines: 2,
-            maxLines: 5,
-            decoration: const InputDecoration(
-              labelText: 'Mô tả (không bắt buộc)',
-              border: OutlineInputBorder(),
-            ),
-          ),
-          const SizedBox(height: 12),
-          OutlinedButton.icon(
-            onPressed: _pickDue,
-            icon: const Icon(Icons.event),
-            label: Text(
-              _due == null ? 'Chọn hạn' : dueLabel(_due!.toIso8601String()),
-            ),
-          ),
-          if (widget.lists.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            DropdownButtonFormField<String?>(
-              initialValue: _listId,
-              isExpanded: true,
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: _back,
+      child: Scaffold(
+        backgroundColor: vd.bg,
+        appBar: AppBar(title: const Text('Giao việc trong nhóm')),
+        body: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            TextField(
+              controller: _title,
               decoration: const InputDecoration(
-                labelText: 'Bảng cần điền (không bắt buộc)',
+                labelText: 'Tên việc',
                 border: OutlineInputBorder(),
               ),
-              items: [
-                const DropdownMenuItem(
-                  value: null,
-                  child: Text('Không gắn bảng'),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _desc,
+              minLines: 2,
+              maxLines: 5,
+              decoration: const InputDecoration(
+                labelText: 'Mô tả (không bắt buộc)',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: _pickDue,
+              icon: const Icon(Icons.event),
+              label: Text(
+                _due == null ? 'Chọn hạn' : dueLabel(_due!.toIso8601String()),
+              ),
+            ),
+            if (widget.lists.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              DropdownButtonFormField<String?>(
+                initialValue: _listId,
+                isExpanded: true,
+                decoration: const InputDecoration(
+                  labelText: 'Bảng cần điền (không bắt buộc)',
+                  border: OutlineInputBorder(),
                 ),
-                for (final l in widget.lists)
-                  DropdownMenuItem(
-                    value: '${l['id']}',
-                    child: Text(
-                      '${l['title'] ?? ''}',
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                items: [
+                  const DropdownMenuItem(
+                    value: null,
+                    child: Text('Không gắn bảng'),
                   ),
-              ],
-              onChanged: (v) => setState(() => _listId = v),
+                  for (final l in widget.lists)
+                    DropdownMenuItem(
+                      value: '${l['id']}',
+                      child: Text(
+                        '${l['title'] ?? ''}',
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                ],
+                onChanged: (v) => setState(() => _listId = v),
+              ),
+            ],
+            const SizedBox(height: 16),
+            Text(
+              'GIAO CHO (${_picked.length}/${widget.people.length})',
+              style: TextStyle(
+                fontSize: 12,
+                letterSpacing: 0.6,
+                fontWeight: FontWeight.w700,
+                color: vd.inkMuted,
+              ),
+            ),
+            for (final p in widget.people)
+              CheckboxListTile(
+                value: _picked.contains('${p['user_id']}'),
+                onChanged: (v) => setState(
+                  () => v == true
+                      ? _picked.add('${p['user_id']}')
+                      : _picked.remove('${p['user_id']}'),
+                ),
+                title: Text('${p['teacher_name'] ?? p['full_name'] ?? ''}'),
+                controlAffinity: ListTileControlAffinity.leading,
+                contentPadding: EdgeInsets.zero,
+              ),
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: _busy ? null : _send,
+              child: Text(_busy ? 'Đang giao…' : 'Giao việc'),
             ),
           ],
-          const SizedBox(height: 16),
-          Text(
-            'GIAO CHO (${_picked.length}/${widget.people.length})',
-            style: TextStyle(
-              fontSize: 12,
-              letterSpacing: 0.6,
-              fontWeight: FontWeight.w700,
-              color: vd.inkMuted,
-            ),
-          ),
-          for (final p in widget.people)
-            CheckboxListTile(
-              value: _picked.contains('${p['user_id']}'),
-              onChanged: (v) => setState(
-                () => v == true
-                    ? _picked.add('${p['user_id']}')
-                    : _picked.remove('${p['user_id']}'),
-              ),
-              title: Text('${p['teacher_name'] ?? p['full_name'] ?? ''}'),
-              controlAffinity: ListTileControlAffinity.leading,
-              contentPadding: EdgeInsets.zero,
-            ),
-          const SizedBox(height: 16),
-          FilledButton(
-            onPressed: _busy ? null : _send,
-            child: Text(_busy ? 'Đang giao…' : 'Giao việc'),
-          ),
-        ],
+        ),
       ),
     );
   }

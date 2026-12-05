@@ -95,8 +95,45 @@ class _GiveTaskScreenState extends State<GiveTaskScreen> {
     if (mounted && picked.isNotEmpty) setState(() => _files.addAll(picked));
   }
 
+  bool get _dirty => _taskId != null
+      ? _files.any((f) => !_sent.contains(f))
+      : _title.text.trim().isNotEmpty ||
+            _desc.text.trim().isNotEmpty ||
+            _due != null ||
+            _files.isNotEmpty ||
+            _people.length != widget.people.length;
+
+  /// "Bỏ việc đang soạn?": true = leave ("Tiếp tục soạn" is the default).
+  Future<bool> _askDrop() async =>
+      await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+          title: const Text('Bỏ việc đang soạn?'),
+          actions: [
+            for (final (t, v) in [('Bỏ', true), ('Tiếp tục soạn', false)])
+              TextButton(
+                autofocus: !v,
+                onPressed: () => Navigator.pop(c, v),
+                child: Text(t),
+              ),
+          ],
+        ),
+      ) ??
+      false;
+
+  Future<void> _back(bool didPop, Object? _) async {
+    if (didPop) return;
+    if ((!_dirty || await _askDrop()) && mounted) Navigator.pop(context);
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => PopScope(
+    canPop: false,
+    onPopInvokedWithResult: _back,
+    child: _form(context),
+  );
+
+  Widget _form(BuildContext context) {
     final vd = context.vd;
     final created = _taskId != null;
     final ok = _people.isNotEmpty && _title.text.trim().isNotEmpty && !_busy;

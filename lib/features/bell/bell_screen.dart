@@ -12,6 +12,7 @@ import '../work_home/app_me_api.dart';
 import 'bell_api.dart';
 import '../nhom/nhom_screens.dart';
 import '../notices/notice_screens.dart';
+import '../../components/vd_loader.dart';
 
 /// The bell for office accounts and teachers with office duties (Overlord
 /// slice): `GET /v1/notifications?work=1` (work bells only; system rows stay
@@ -63,6 +64,36 @@ class _BellScreenState extends State<BellScreen> {
     }
   }
 
+  bool get _hasUnread =>
+      (_unread ?? 0) > 0 ||
+      (_rows ?? const []).any((n) => n['read_at'] == null);
+
+  Future<void> _readAll() async {
+    try {
+      await BellApi.markAllRead();
+    } on EmsException catch (e) {
+      if (!mounted) return;
+      if (e.statusCode == 401) {
+        handleCrmAuthError(context, e);
+        return;
+      }
+      showErrorSnack(context, e.message);
+      return;
+    }
+    if (!mounted) return;
+    showSuccessSnack(context, 'Đã đánh dấu đã đọc');
+    await _load();
+    if (!mounted) return;
+    // The server is the truth, but show the result at once if the reload
+    // could not reach the badge.
+    setState(() {
+      _unread = 0;
+      for (final n in _rows ?? const <Map<String, dynamic>>[]) {
+        n['read_at'] ??= DateTime.now().toIso8601String();
+      }
+    });
+  }
+
   Future<void> _open(Map<String, dynamic> n) async {
     if (n['read_at'] == null) {
       BellApi.markRead('${n['kind']}', '${n['id']}');
@@ -105,6 +136,14 @@ class _BellScreenState extends State<BellScreen> {
               ? 'Thông báo'
               : 'Thông báo · $_unread chưa đọc',
         ),
+        actions: [
+          if (_hasUnread)
+            TextButton(
+              onPressed: _readAll,
+              style: TextButton.styleFrom(foregroundColor: vd.onHeader),
+              child: const Text('Đọc hết'),
+            ),
+        ],
       ),
       body: _error != null
           ? LoadError(
@@ -115,7 +154,7 @@ class _BellScreenState extends State<BellScreen> {
               },
             )
           : rows == null
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(child: VdLoader())
           : RefreshIndicator(
               onRefresh: _load,
               child: rows.isEmpty

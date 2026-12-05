@@ -12,10 +12,12 @@ import '../work/hand_in_sheet.dart' show PickFiles, PickedFile;
 import '../work/piece_screen.dart';
 import '../work/work_api.dart';
 import 'nhom_api.dart';
+import 'nhom_files_tab.dart';
 import 'nhom_post_files.dart';
 import 'small_group_api.dart';
 import 'small_group_screens.dart';
 import '../notices/notice_screens.dart';
+import '../../components/vd_loader.dart';
 
 part 'nhom_screens_parts_1.dart';
 part 'nhom_screens_parts_2.dart';
@@ -143,7 +145,7 @@ class _NhomListScreenState extends State<NhomListScreen> {
               },
             )
           : rows == null
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(child: VdLoader())
           : RefreshIndicator(
               onRefresh: _load,
               child: ListView(
@@ -295,7 +297,7 @@ class _NhomScreenState extends State<NhomScreen> {
   Widget build(BuildContext context) {
     final vd = context.vd;
     return DefaultTabController(
-      length: 4,
+      length: 5,
       child: Scaffold(
         backgroundColor: vd.bg,
         appBar: AppBar(
@@ -318,6 +320,7 @@ class _NhomScreenState extends State<NhomScreen> {
                 text: 'Việc (${_work.map((a) => a['task_id']).toSet().length})',
               ),
               Tab(text: 'Danh sách (${_lists.length})'),
+              Tab(text: 'Tệp (${_shelf.length})'),
               Tab(text: 'Thành viên (${_members.length})'),
             ],
             isScrollable: true,
@@ -340,7 +343,7 @@ class _NhomScreenState extends State<NhomScreen> {
                 },
               )
             : _one == null
-            ? const Center(child: CircularProgressIndicator())
+            ? const Center(child: VdLoader())
             : Column(
                 children: [
                   if (_temporary && _space['archived_at'] == null)
@@ -351,6 +354,11 @@ class _NhomScreenState extends State<NhomScreen> {
                         _feedTab(vd),
                         _workTab(vd),
                         _listsTab(vd),
+                        NhomFilesTab(
+                          spaceId: widget.spaceId,
+                          files: _shelf.values.toList(),
+                          onChanged: _load,
+                        ),
                         _membersTab(vd),
                       ],
                     ),

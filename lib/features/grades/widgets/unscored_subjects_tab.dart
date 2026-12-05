@@ -140,7 +140,7 @@ class UnscoredSubjectsTab extends StatelessWidget {
                     Padding(
                       padding: EdgeInsets.only(right: 14),
                       child: Text(
-                        'Chưa học',
+                        'Chưa có điểm',
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,

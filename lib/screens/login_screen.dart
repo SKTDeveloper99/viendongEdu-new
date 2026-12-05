@@ -1,9 +1,12 @@
+import 'dart:async' show unawaited;
+
 import 'package:flutter/foundation.dart'
     show defaultTargetPlatform, kDebugMode, TargetPlatform;
 import 'package:flutter/material.dart';
 
 import '../models/crm_identity.dart';
 import '../services/crm_api_service.dart';
+import '../core/remote/app_settings_loader.dart';
 import '../services/app_session.dart';
 import '../services/notification_service.dart';
 import '../services/startup_pace.dart';
@@ -72,6 +75,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
       AppSession.instance.applyIdentity(identity);
       await AppSession.instance.persist();
+      unawaited(AppSettingsLoader.refresh());
 
       // Đăng ký token FCM lên CRM (học viên: /v1/student/board/devices bên
       // dưới; giảng viên: đã gửi trong body đăng nhập ở trên, đây chỉ ghi

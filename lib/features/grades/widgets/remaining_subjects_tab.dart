@@ -32,7 +32,7 @@ class RemainingSubjectsTab extends StatelessWidget {
             SizedBox(height: 12),
             Text(
               !hasCurriculum
-                  ? 'Chưa có chương trình đào tạo cho hệ của bạn'
+                  ? 'Chưa có chương trình đào tạo của lớp này trên hệ thống.'
                   : !dataKnown
                   ? 'Chưa có dữ liệu môn học còn lại'
                   : 'Không còn môn chưa học',

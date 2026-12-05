@@ -16,6 +16,14 @@ import 'crm_api_service.dart';
 abstract final class EmsUpload {
   static Duration timeout = const Duration(seconds: 60);
 
+  /// Pauses before the automatic retries of an upload whose connection failed
+  /// (2 s, then 5 s). Tests set it to zero-length pauses.
+  @visibleForTesting
+  static List<Duration> retryPauses = const [
+    Duration(seconds: 2),
+    Duration(seconds: 5),
+  ];
+
   /// How long one upload may take: [timeout] plus one second per 64 KB, so
   /// a 10 MB PDF on a 1 Mbit/s uplink (about 80 s) can finish instead of
   /// failing every time at 60 s (25 MB: about 7.5 minutes, with progress).
@@ -63,33 +71,42 @@ abstract final class EmsUpload {
     if (files.any((f) => f.bytes.length > maxBytes)) {
       throw EmsException(refusal('file_too_large', 413), statusCode: 413);
     }
-    final req = http.MultipartRequest(
-      'POST',
-      Uri.parse('${CrmApiService.baseUrl}$path'),
-    );
     final t = AppSession.instance.emsToken;
-    if (t != null && t.isNotEmpty) req.headers['Authorization'] = 'Bearer $t';
-    req.fields.addAll(fields);
-    for (final f in files) {
-      final head = f.bytes.length > 32 ? f.bytes.sublist(0, 32) : f.bytes;
-      req.files.add(
-        http.MultipartFile.fromBytes(
-          field,
-          f.bytes,
-          filename: f.filename,
-          contentType: MediaType.parse(typeOf(f.filename, head)),
-        ),
+    final total = files.fold(0, (n, f) => n + f.bytes.length);
+    http.Response? res;
+    for (var attempt = 0; res == null; attempt++) {
+      final req = http.MultipartRequest(
+        'POST',
+        Uri.parse('${CrmApiService.baseUrl}$path'),
       );
-    }
-    http.Response res;
-    try {
-      res = await http.Response.fromStream(
-        await CrmApiService.client
-            .send(onProgress == null ? req : _Counted(req, onProgress))
-            .timeout(uploadLimit(files.fold(0, (n, f) => n + f.bytes.length))),
-      );
-    } catch (_) {
-      throw EmsException('Không gửi được tệp. Kiểm tra mạng rồi thử lại.');
+      if (t != null && t.isNotEmpty) req.headers['Authorization'] = 'Bearer $t';
+      req.fields.addAll(fields);
+      for (final f in files) {
+        final head = f.bytes.length > 32 ? f.bytes.sublist(0, 32) : f.bytes;
+        req.files.add(
+          http.MultipartFile.fromBytes(
+            field,
+            f.bytes,
+            filename: f.filename,
+            contentType: MediaType.parse(typeOf(f.filename, head)),
+          ),
+        );
+      }
+      final counted = _Counted(req, onProgress);
+      try {
+        res = await http.Response.fromStream(
+          await CrmApiService.client.send(counted).timeout(uploadLimit(total)),
+        );
+      } catch (_) {
+        // Retry only a connection that failed BEFORE the whole body was
+        // handed over: after that the server may hold the file already, and
+        // a second send would duplicate it (task attachments, table cells,
+        // papers) or be refused as identical bytes (Nhóm shelf, 409).
+        if (counted.wholeBodyHanded || attempt >= retryPauses.length) {
+          throw EmsException('Không gửi được tệp. Kiểm tra mạng rồi thử lại.');
+        }
+        await Future<void>.delayed(retryPauses[attempt]);
+      }
     }
     final body = _json(res.body);
     if (res.statusCode >= 400) throw _refused(res.statusCode, body, t);
@@ -227,7 +244,10 @@ abstract final class EmsUpload {
 /// so the count follows what has really left.
 class _Counted extends http.BaseRequest {
   final http.MultipartRequest inner;
-  final void Function(int sent, int total) onProgress;
+  final void Function(int sent, int total)? onProgress;
+
+  /// True once the last slice has been handed to the connection.
+  bool wholeBodyHanded = false;
   _Counted(this.inner, this.onProgress) : super(inner.method, inner.url);
 
   @override
@@ -243,13 +263,14 @@ class _Counted extends http.BaseRequest {
   Stream<List<int>> _slices(Stream<List<int>> body, int total) async* {
     const step = 64 * 1024;
     var sent = 0;
-    onProgress(0, total);
+    onProgress?.call(0, total);
     await for (final chunk in body) {
       for (var i = 0; i < chunk.length; i += step) {
         final end = i + step < chunk.length ? i + step : chunk.length;
+        if (sent + (end - i) >= total) wholeBodyHanded = true;
         yield chunk.sublist(i, end);
         sent += end - i;
-        onProgress(sent, total);
+        onProgress?.call(sent, total);
       }
     }
   }

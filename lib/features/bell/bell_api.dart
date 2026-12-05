@@ -15,4 +15,9 @@ abstract final class BellApi {
     'PATCH',
     '/v1/notifications/$kind/$id/read',
   ).then((_) {}, onError: (_) {});
+
+  /// Đọc hết: `POST /v1/notifications/mark-all-read` → `{ok, updated}`.
+  /// Errors reach the caller (no silent loop, no fake success).
+  static Future<void> markAllRead() =>
+      CrmApiService.sendMap('POST', '/v1/notifications/mark-all-read');
 }

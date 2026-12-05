@@ -367,3 +367,29 @@ List<Map> pieceFiles(Map task) {
       if (seen.add('${f['id'] ?? f['storage_key'] ?? f['filename']}')) f,
   ];
 }
+
+/// Việc phối hợp and Tắt thông báo (`routes/tasks/tasks.js`).
+abstract final class PartnerApi {
+  /// Việc phối hợp: `GET /v1/tasks/partnered` → `{tasks:[{task_id, title,
+  /// due_at, created_by_name, main_people:[{name,status}], …}]}`. Null when an
+  /// older server answers 404 (no such route).
+  static Future<List<Map<String, dynamic>>?> partnered() async {
+    try {
+      final b = await CrmApiService.sendMap('GET', '/v1/tasks/partnered');
+      return CrmApiService.rows(b['tasks'] ?? const []);
+    } on EmsException catch (e) {
+      if (e.statusCode == 404) return null;
+      rethrow;
+    }
+  }
+
+  /// Tắt thông báo: `PUT /v1/tasks/:id/mute {on}` → `{ok, my_mute:{task,…}}`.
+  static Future<bool> setMute(String id, bool on) async {
+    final b = await CrmApiService.sendMap(
+      'PUT',
+      '/v1/tasks/$id/mute',
+      body: {'on': on},
+    );
+    return (b['my_mute'] as Map?)?['task'] == true;
+  }
+}

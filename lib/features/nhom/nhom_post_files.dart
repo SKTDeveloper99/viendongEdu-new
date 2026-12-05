@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../../services/ems_upload.dart';
 import '../../theme/vd_tokens.dart';
 import '../../utils/snack.dart';
+import '../common/photo_viewer.dart';
 import '../work/open_attachment.dart';
 
 /// Photos and files on a Nhóm post, the app half of the web's compose box
@@ -114,6 +115,8 @@ class PostFiles extends StatelessWidget {
       return;
     }
     final given = '${f['mime_type'] ?? ''}';
+    final photos = _photos();
+    final at = photos.indexOf(name);
     openServerFile(
       context,
       '/spaces/$spaceId/files/${f['id']}',
@@ -122,16 +125,33 @@ class PostFiles extends StatelessWidget {
           ? EmsUpload.typeOf(name)
           : given,
       key: '${f['id']}',
+      gallery: at < 0 ? null : [for (final n in photos) _viewerPhoto(n)],
+      startAt: at < 0 ? 0 : at,
+    );
+  }
+
+  List<String> _photos() => [
+    for (final n in names)
+      if (isImageName(n) && shelf[n] != null) n,
+  ];
+
+  /// Hero tag shared by a photo's thumbnail and the viewer.
+  Object _heroOf(String n) => 'post-photo-${identityHashCode(this)}/$n';
+
+  ViewerPhoto _viewerPhoto(String n) {
+    final id = '${shelf[n]!['id']}';
+    return ViewerPhoto(
+      name: n,
+      type: EmsUpload.typeOf(n),
+      heroTag: _heroOf(n),
+      load: () => thumbs.of(spaceId, id, n),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final vd = context.vd;
-    final photos = [
-      for (final n in names)
-        if (isImageName(n) && shelf[n] != null) n,
-    ];
+    final photos = _photos();
     final others = [
       for (final n in names)
         if (!photos.contains(n)) n,
@@ -191,15 +211,18 @@ class PostFiles extends StatelessWidget {
     return FutureBuilder<File>(
       future: thumbs.of(spaceId, '${shelf[name]!['id']}', name),
       builder: (_, snap) => snap.hasData
-          ? ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: Image.file(
-                snap.data!,
-                width: size,
-                height: size,
-                fit: BoxFit.cover,
-                cacheWidth: 360,
-                errorBuilder: (_, _, _) => blank,
+          ? Hero(
+              tag: _heroOf(name),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: Image.file(
+                  snap.data!,
+                  width: size,
+                  height: size,
+                  fit: BoxFit.cover,
+                  cacheWidth: 360,
+                  errorBuilder: (_, _, _) => blank,
+                ),
               ),
             )
           : blank,

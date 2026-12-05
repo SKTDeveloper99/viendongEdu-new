@@ -20,6 +20,7 @@ import 'work_api.dart';
 import '../nhom/nhom_screens.dart';
 import '../nhom/small_group_api.dart';
 import '../nhom/small_group_screens.dart';
+import '../../components/vd_loader.dart';
 
 part 'piece_screen_parts_1.dart';
 part 'piece_screen_parts_2.dart';
@@ -94,7 +95,7 @@ class _PieceScreenState extends State<PieceScreen> {
               },
             )
           : _task == null
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(child: VdLoader())
           : RefreshIndicator(
               onRefresh: _load,
               child: AbsorbPointer(absorbing: _busy, child: _body(vd)),

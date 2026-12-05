@@ -7,6 +7,7 @@ extension _MyWorkScreenStatePart1 on _MyWorkScreenState {
   Future<void> _load() async {
     await Future.wait([
       _loadReceived(),
+      _loadPartnered(),
       if (_gives) _loadGiven(),
       if (_gives) _loadReviewQueue(),
     ]);
@@ -121,7 +122,7 @@ extension _MyWorkScreenStatePart1 on _MyWorkScreenState {
   Widget _receivedTab() {
     if (_receivedError != null) return _error(_receivedError!, _loadReceived);
     if (_received == null) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(child: VdLoader());
     }
     final open = _openReceived;
     Widget fold(String section, String title, [String? hint]) {
@@ -146,6 +147,7 @@ extension _MyWorkScreenStatePart1 on _MyWorkScreenState {
           fold('wait', 'Đã nộp · chờ duyệt', 'Bạn không cần làm gì thêm'),
           fold('done', 'Đã xong'),
           fold('closed', 'Không hoàn thành', 'Đã chốt, không nộp lại được'),
+          _partnerSection(),
         ],
       ),
     );
@@ -153,7 +155,7 @@ extension _MyWorkScreenStatePart1 on _MyWorkScreenState {
 
   Widget _givenTab() {
     if (_givenError != null) return _error(_givenError!, _loadGiven);
-    if (_given == null) return const Center(child: CircularProgressIndicator());
+    if (_given == null) return const Center(child: VdLoader());
     final untouched = _untouchedGiven;
     return RefreshIndicator(
       onRefresh: _loadGiven,
@@ -182,7 +184,7 @@ extension _MyWorkScreenStatePart1 on _MyWorkScreenState {
       return _error(_givenError!, _loadGiven);
     }
     if (!queueOnly && _given == null) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(child: VdLoader());
     }
     final list = _toReview;
     final extra = _extraReviews;

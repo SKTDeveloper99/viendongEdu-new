@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../components/vd_brand_lockup.dart';
+import '../core/remote/app_settings_loader.dart';
 import '../services/app_session.dart';
 import '../services/app_update_gate.dart';
 import '../services/notification_service.dart';
@@ -76,6 +77,8 @@ class _SplashScreenState extends State<SplashScreen> {
       // The app's navigator outlives this splash: once home replaces it the
       // splash is disposed (about 300 ms), and a push read after that was
       // dropped by a `mounted` check here.
+      await AppSettingsLoader.startup(); // cache now, network <= 1.5 s
+      if (!mounted) return;
       final navigator = Navigator.of(context);
       navigator.pushReplacementNamed(AppSession.instance.homeRoute);
 

@@ -58,12 +58,15 @@ class ClassInfoTab extends StatelessWidget {
           ),
           const SizedBox(height: 12),
         ],
-        if ((lop.ngayThi ?? '').isNotEmpty)
-          _DetailRow(
-            icon: Icons.event_note_outlined,
-            label: 'Ngày thi',
-            value: placeholder ? 'N/A' : fmtDate(lop.ngayThi),
-          ),
+        // No exam date, or a placeholder one, is said plainly: never a
+        // made-up date.
+        _DetailRow(
+          icon: Icons.event_note_outlined,
+          label: 'Ngày thi',
+          value: placeholder || !isRealDate(lop.ngayThi)
+              ? 'Chưa có lịch thi'
+              : fmtDate(lop.ngayThi),
+        ),
         // Tỷ lệ điểm chuyên cần/giữa kỳ/cuối kỳ (bản IMS cũ có donut
         // theo % trọng số) KHÔNG có tương đương trong CRM
         // (`sections`/`subjects` không lưu trọng số điểm theo lớp) —

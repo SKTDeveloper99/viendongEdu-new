@@ -102,3 +102,9 @@ abstract final class NhomApi {
     },
   );
 }
+
+extension NhomApiFileShelf on NhomApi {
+  /// `DELETE /spaces/:id/files/:fileId`: takes one name off the shelf.
+  static Future<Map<String, dynamic>> removeFile(String id, String fileId) =>
+      CrmApiService.sendMap('DELETE', '/spaces/$id/files/$fileId');
+}
