@@ -38,6 +38,20 @@ simulator and the Android emulator first, then one real phone. Each line is
 - An ordinary account's group already at its limit → the server's sentence names the limit and whom to ask.
 - An account in no group → the Nhóm page explains instead of a blank page.
 
+## Added 2026-12-05 (not yet run on a phone)
+- Nhóm → Bảng tin → Đính kèm → Chọn ảnh, type a line, Gửi → the photo shows in the post; tap → viewer, pinch to zoom, swipe to the next photo.
+- Nhóm → Tệp → Thêm tệp → the file appears; Xoá tệp on your own file asks first.
+- A handed-in piece you gave → choose mức 9 → the button reads "Duyệt · mức 9" → press → "Đã duyệt và lưu mức 9"; then "Gửi lời khen?" → Khen → it appears in Bình luận.
+- A piece you gave → Sửa → change the deadline → saved and shown. A group piece → ⋮ → Nhắc người chưa xong → the server's sentence.
+- Giao việc → type a title → back → "Bỏ việc đang soạn?"; Người phối hợp → pick one → sent.
+- Việc của tôi → Việc phối hợp lists work you partner on; long-press → Tắt thông báo.
+- Bell → Đọc hết → the badge clears.
+- Roster → mark → Lưu → "Đã lưu lúc HH:MM" stays; change a mark → "Có thay đổi chưa lưu"; no internet → "Đã lưu trên máy …"; back with changes asks first.
+- Student → Điểm → unscored rows read "Chưa có điểm". Học phí → a figure, or one sentence; never "Đang đối chiếu".
+- Teacher → Lớp học → Ngày thi reads a real date or "Chưa có lịch thi".
+- Loading screens show the crest loader.
+- Server `config/app_settings.json` (after the server deploy): a gate for your test account → the notice covers the home until confirmed; `motion: off` → no animation; `student.lephi: false` → the Lệ phí tile is gone; `APP_GATE=off` → no gate.
+
 ## Forced update (server, owner's word, outside school hours)
 1. Wait until both stores serve the new build (App Store live, Play open testing).
 2. Set the real App Store link: `APP_IOS_URL` is still the `…/id0` placeholder.
