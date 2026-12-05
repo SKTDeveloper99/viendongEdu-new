@@ -84,7 +84,7 @@ extension _PieceScreenStatePart3 on _PieceScreenState {
                       _heldScore(a) == null
                           ? 'Duyệt'
                           : 'Duyệt · mức ${scoreText(_heldScore(a)!)}',
-                      () => _approve(a),
+                      () => _approveAndOffer(a),
                       filled: true,
                     ),
                   if (review)
@@ -108,6 +108,7 @@ extension _PieceScreenStatePart3 on _PieceScreenState {
             'return:${a['id']}',
             'nudge:${a['id']}',
           ]),
+          _praiseOffer(a),
         ],
       ),
     );

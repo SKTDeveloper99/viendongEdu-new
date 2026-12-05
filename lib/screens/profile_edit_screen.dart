@@ -5,6 +5,7 @@ import '../services/app_session.dart';
 import '../services/crm_profile_api.dart';
 import '../services/crm_session_guard.dart';
 import '../theme/vd_tokens.dart';
+import '../components/saved_stamp.dart';
 import '../components/vd_loader.dart';
 
 // Kiểm định NHẸ phía app — chỉ để chặn lỗi rõ ràng trước khi gửi; thông điệp
@@ -46,6 +47,9 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
   /// (hv/gv_profile_info_screen) biết cần tải lại hồ sơ.
   bool _saved = false;
 
+  /// Dòng "Đã lưu lúc …" nằm lại trên màn hình cho tới lần sửa kế tiếp.
+  final _stamp = SaveStampTracker();
+
   @override
   void initState() {
     super.initState();
@@ -86,7 +90,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
 
   Future<void> _save() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
-    setState(() { _saving = true; _error = null; });
+    setState(() { _saving = true; _error = null; _stamp.saving(); });
     try {
       final email = _emailCtrl.text.trim();
       final phone = _phoneCtrl.text.trim();
@@ -111,7 +115,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
         _cccdCtrl.text = res.cmnd ?? cccd;
       }
       if (!mounted) return;
-      setState(() { _saving = false; _saved = true; });
+      setState(() { _saving = false; _saved = true; _stamp.saved(); });
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text(
           'Đã cập nhật hồ sơ. Phòng Đào tạo CHƯA nhận được thay đổi này.',
@@ -123,7 +127,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
       if (!mounted) return;
       if (await handleCrmAuthError(context, e)) return;
       if (!mounted) return;
-      setState(() => _saving = false);
+      setState(() { _saving = false; _stamp.failed(crmErrorMessage(e)); });
       // Hiện nguyên văn thông điệp lỗi validate/máy chủ.
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text(crmErrorMessage(e)),
@@ -141,9 +145,14 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
     // khi kết quả pop là true.
     return PopScope(
       canPop: false,
-      onPopInvokedWithResult: (didPop, result) {
+      onPopInvokedWithResult: (didPop, result) async {
         if (didPop) return;
-        Navigator.pop(context, _saved);
+        final nav = Navigator.of(context);
+        // Chưa lưu: hỏi trước khi bỏ; "Ở lại" giữ nguyên những gì đã nhập.
+        if (_stamp.state.isDirty && !await confirmDiscardChanges(context)) {
+          return;
+        }
+        nav.pop(_saved);
       },
       child: Scaffold(
       backgroundColor: context.vd.bg,
@@ -163,7 +172,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
             child: Row(
               children: [
                 GestureDetector(
-                  onTap: () => Navigator.pop(context, _saved),
+                  onTap: () => Navigator.maybePop(context),
                   child: Icon(Icons.arrow_back_ios, color: context.vd.onPrimary, size: 20),
                 ),
                 const SizedBox(width: 8),
@@ -224,6 +233,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
                               TextFormField(
                                 controller: _emailCtrl,
                                 keyboardType: TextInputType.emailAddress,
+                                onChanged: (_) => setState(_stamp.edit),
                                 decoration: const InputDecoration(
                                   labelText: 'Thư điện tử',
                                   border: OutlineInputBorder(),
@@ -239,6 +249,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
                               TextFormField(
                                 controller: _phoneCtrl,
                                 keyboardType: TextInputType.phone,
+                                onChanged: (_) => setState(_stamp.edit),
                                 decoration: const InputDecoration(
                                   labelText: 'Số điện thoại',
                                   border: OutlineInputBorder(),
@@ -257,6 +268,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
                                 TextFormField(
                                   controller: _cccdCtrl,
                                   keyboardType: TextInputType.number,
+                                  onChanged: (_) => setState(_stamp.edit),
                                   decoration: const InputDecoration(
                                     labelText: 'CMND/CCCD',
                                     border: OutlineInputBorder(),
@@ -272,6 +284,10 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
                                 ),
                               ],
                               const SizedBox(height: 24),
+                              if (!_stamp.state.isClean) ...[
+                                SavedStamp(_stamp.state),
+                                const SizedBox(height: 8),
+                              ],
                               SizedBox(
                                 width: double.infinity,
                                 height: 46,

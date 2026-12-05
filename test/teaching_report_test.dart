@@ -379,4 +379,28 @@ void main() {
     expect(find.textContaining('CHƯA GỬI — Đã dạy 3 tiết'), findsOneWidget);
     expect(find.text('2'), findsOneWidget); // one open + one queued
   });
+
+  testWidgets('Ngày làm việc: a report sent leaves a lasting Đã lưu lúc', (
+    t,
+  ) async {
+    pending = [_row(periods: 3)];
+    await t.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: PendingTeachingReports(
+              now: () => DateTime(2026, 12, 5, 7, 5),
+            ),
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(find.textContaining('Đã lưu lúc'), findsNothing);
+    await t.tap(find.byIcon(Icons.chevron_right));
+    await t.pumpAndSettle();
+    await t.tap(find.textContaining('Đã dạy đủ 3 tiết'));
+    await t.pumpAndSettle();
+    expect(find.text('Đã lưu lúc 07:05'), findsOneWidget);
+  });
 }

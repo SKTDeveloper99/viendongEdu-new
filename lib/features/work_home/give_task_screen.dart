@@ -8,6 +8,7 @@ import '../work/file_pick.dart';
 import '../work/hand_in_sheet.dart';
 import '../work/piece_screen.dart';
 import '../work/work_api.dart';
+import 'partner_field.dart';
 
 /// "+ Giao việc": a new piece of work to one or more people, with files.
 ///
@@ -36,6 +37,7 @@ class _GiveTaskScreenState extends State<GiveTaskScreen> {
   final _title = TextEditingController();
   final _desc = TextEditingController();
   late Map<String, String> _people = {...widget.people};
+  Map<String, String> _partners = {};
   DateTime? _due;
   bool _busy = false;
   final _requestId = newRequestId(); // same id on a resend: made once
@@ -83,6 +85,7 @@ class _GiveTaskScreenState extends State<GiveTaskScreen> {
     description: _desc.text.trim(),
     due: _due,
     people: _people.keys.toList(),
+    partners: _partners.keys.toList(),
     requestId: _requestId,
   );
 
@@ -101,29 +104,13 @@ class _GiveTaskScreenState extends State<GiveTaskScreen> {
             _desc.text.trim().isNotEmpty ||
             _due != null ||
             _files.isNotEmpty ||
+            _partners.isNotEmpty ||
             _people.length != widget.people.length;
-
-  /// "Bỏ việc đang soạn?": true = leave ("Tiếp tục soạn" is the default).
-  Future<bool> _askDrop() async =>
-      await showDialog<bool>(
-        context: context,
-        builder: (c) => AlertDialog(
-          title: const Text('Bỏ việc đang soạn?'),
-          actions: [
-            for (final (t, v) in [('Bỏ', true), ('Tiếp tục soạn', false)])
-              TextButton(
-                autofocus: !v,
-                onPressed: () => Navigator.pop(c, v),
-                child: Text(t),
-              ),
-          ],
-        ),
-      ) ??
-      false;
 
   Future<void> _back(bool didPop, Object? _) async {
     if (didPop) return;
-    if ((!_dirty || await _askDrop()) && mounted) Navigator.pop(context);
+    if (_dirty && !await askDropDraft(context)) return;
+    if (mounted) Navigator.pop(context);
   }
 
   @override
@@ -172,8 +159,10 @@ class _GiveTaskScreenState extends State<GiveTaskScreen> {
                     final r = await Navigator.push<Map<String, String>>(
                       context,
                       MaterialPageRoute(
-                        builder: (_) =>
-                            const PeoplePicker(title: 'Giao cho ai?'),
+                        builder: (_) => PeoplePicker(
+                          title: 'Giao cho ai?',
+                          exclude: _partners.keys.toSet(),
+                        ),
                       ),
                     );
                     if (r != null) setState(() => _people = {..._people, ...r});
@@ -183,6 +172,13 @@ class _GiveTaskScreenState extends State<GiveTaskScreen> {
               _people.isEmpty ? 'Chọn người nhận' : _people.values.join(', '),
               overflow: TextOverflow.ellipsis,
             ),
+          ),
+          const SizedBox(height: 12),
+          PartnerField(
+            partners: _partners,
+            receivers: _people.keys.toSet(),
+            enabled: !created,
+            onChanged: (m) => setState(() => _partners = m),
           ),
           const SizedBox(height: 12),
           OutlinedButton.icon(

@@ -193,6 +193,7 @@ abstract final class WorkApi {
     String description = '',
     DateTime? due,
     required List<String> people,
+    List<String> partners = const [],
     required String requestId,
   }) async {
     final r = await CrmApiService.sendMap(
@@ -203,6 +204,7 @@ abstract final class WorkApi {
         if (description.isNotEmpty) 'description': description,
         if (due != null) 'due_at': due.toUtc().toIso8601String(),
         'assignee_user_ids': people,
+        if (partners.isNotEmpty) 'partner_user_ids': partners,
         'requires_review': true,
         'client_request_id': requestId,
       },

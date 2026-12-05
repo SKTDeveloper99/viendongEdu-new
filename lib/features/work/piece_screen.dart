@@ -13,6 +13,9 @@ import '../common/load_error.dart';
 import 'hand_in_sheet.dart';
 import 'open_attachment.dart';
 import 'file_pick.dart';
+import 'piece_edit_sheet.dart';
+import 'piece_giver_api.dart';
+import 'piece_praise.dart';
 import 'piece_score.dart';
 import 'piece_table_link.dart';
 import 'report_sheet.dart';
@@ -26,6 +29,7 @@ part 'piece_screen_parts_1.dart';
 part 'piece_screen_parts_2.dart';
 part 'piece_screen_parts_3.dart';
 part 'piece_screen_parts_4.dart';
+part 'piece_screen_giver.dart';
 
 /// One piece of work on ONE screen (Overlord slice): what it is, where it
 /// came from (a calendar line, a Nhóm), its files, each person's part with
@@ -80,12 +84,15 @@ class _PieceScreenState extends State<PieceScreen> {
   /// The level chosen before Duyệt, per person; Duyệt saves it.
   final Map<String, int> _prescore = {};
 
+  /// People whose Lời khen offer is showing (once per Duyệt).
+  final Set<String> _praiseOpen = {};
+
   @override
   Widget build(BuildContext context) {
     final vd = context.vd;
     return Scaffold(
       backgroundColor: vd.bg,
-      appBar: AppBar(title: const Text('Một việc')),
+      appBar: AppBar(title: const Text('Một việc'), actions: _giverActions()),
       body: _error != null
           ? LoadError(
               message: _error!,

@@ -86,12 +86,16 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Giao việc kèm 2 tệp'), findsOneWidget);
 
+    await tester.ensureVisible(find.byKey(const ValueKey('give-send')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('give-send')));
     await tester.pumpAndSettle();
     expect(creates, 1);
     expect(uploads, ['xlsx', 'docx']);
     expect(find.text('Gửi lại 1 tệp chưa gửi'), findsOneWidget);
 
+    await tester.ensureVisible(find.byKey(const ValueKey('give-send')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('give-send')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../components/saved_stamp.dart';
 import '../../../theme/vd_tokens.dart';
 import '../save_status.dart';
 
@@ -18,6 +19,7 @@ class RosterBottomBar extends StatelessWidget {
     required this.onSave,
     this.saveStatus = RosterSaveStatus.none,
     this.savedAt,
+    this.stamp = const SaveStampState.clean(),
   });
 
   final bool queued;
@@ -34,10 +36,16 @@ class RosterBottomBar extends StatelessWidget {
   final RosterSaveStatus saveStatus;
   final DateTime? savedAt;
 
+  /// Lasting outcome of this visit's last edit or save; once it has
+  /// something to say it replaces the derived [saveLine].
+  final SaveStampState stamp;
+
+  bool get _stampShown => !stamp.isClean && stamp.kind != SaveStampKind.saving;
+
   /// "ĐÃ LƯU ✓ lúc 15:11 03/11" / "CHƯA LƯU • …"; null when nothing to say or
   /// a more specific CHƯA GỬI / CHƯA LƯU line is already shown.
   String? get saveLine {
-    if (queued || needsReasonCount != null) return null;
+    if (queued || needsReasonCount != null || _stampShown) return null;
     switch (saveStatus) {
       case RosterSaveStatus.unsaved:
         return 'CHƯA LƯU • bấm Lưu điểm danh để gửi';
@@ -78,6 +86,7 @@ class RosterBottomBar extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  if (_stampShown) SavedStamp(stamp),
                   if (saveLine case final line?)
                     Text(
                       line,

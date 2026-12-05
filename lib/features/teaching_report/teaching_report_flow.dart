@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../components/saved_stamp.dart';
 import '../../data/teaching_report_repository.dart';
 import '../../models/teaching_report_models.dart';
 import '../../services/crm_api_service.dart';
@@ -66,6 +67,7 @@ Future<void> offerTeachingReport(
 
 /// Shows the sheet, sends or queues the answer and says which happened.
 /// Returns true when the teacher answered (sent, already there or queued).
+/// [stamp] (when given) keeps the outcome as a lasting line on the caller.
 Future<bool> askAndReport(
   BuildContext context, {
   required QueuedTeachingReport Function(TeachingReportChoice) report,
@@ -74,6 +76,7 @@ Future<bool> askAndReport(
   int? scheduledPeriods,
   List<TeachingReportSession>? known,
   TeachingReportRepository repository = const TeachingReportRepository(),
+  SaveStampTracker? stamp,
 }) async {
   final choice = await showTeachingReportSheet(
     context,
@@ -91,6 +94,11 @@ Future<bool> askAndReport(
     );
   try {
     final result = await repository.report(report(choice), known: known);
+    if (result == TeachingReportResult.queued) {
+      stamp?.queued();
+    } else {
+      stamp?.saved();
+    }
     say(switch (result) {
       TeachingReportResult.sent =>
         'Đã gửi báo cáo giảng dạy: ${choice.summary}.',
@@ -101,6 +109,7 @@ Future<bool> askAndReport(
     }, good: result != TeachingReportResult.queued);
     return true;
   } on EmsException catch (e) {
+    stamp?.failed('Máy chủ từ chối báo cáo: ${e.message}');
     say('Máy chủ từ chối báo cáo: ${e.message}');
     return false;
   }

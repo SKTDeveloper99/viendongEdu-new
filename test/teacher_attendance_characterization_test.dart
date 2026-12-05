@@ -294,7 +294,8 @@ void main() {
       await tester.tap(find.text('Lưu điểm danh'));
       await tester.pumpAndSettle();
       expect(posts, hasLength(1));
-      expect(find.text(toast), findsOneWidget);
+      // The snack and the lasting stamp line may both say it.
+      expect(find.text(toast), findsWidgets);
       await tester.pump(const Duration(seconds: 65));
       await tester.pumpAndSettle();
       expect(posts, hasLength(1), reason: 'no automatic resend');

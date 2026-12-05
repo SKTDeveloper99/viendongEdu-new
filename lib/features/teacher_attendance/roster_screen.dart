@@ -15,6 +15,7 @@ import 'widgets/roster_quick_actions.dart';
 import 'widgets/student_detail_sheet.dart';
 import 'widgets/student_row.dart';
 import 'widgets/unmarked_confirm_dialog.dart';
+import '../../components/saved_stamp.dart';
 import '../../theme/vd_tokens.dart';
 import '../../components/vd_loader.dart';
 
@@ -108,46 +109,50 @@ class _TeacherRosterScreenState extends State<TeacherRosterScreen> {
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: _vm,
-      builder: (context, _) => Scaffold(
-        backgroundColor: context.vd.bg,
-        appBar: AppBar(
-          backgroundColor: context.vd.primary,
-          foregroundColor: context.vd.onPrimary,
-          title: Text(
-            widget.session.subjectName?.isNotEmpty == true
-                ? widget.session.subjectName!
-                : widget.session.sectionCode,
-            style: const TextStyle(fontSize: 16),
-          ),
-          actions: [
-            IconButton(
-              tooltip: _vm.sortAz ? 'Thứ tự danh sách lớp' : 'Xếp tên A–Z',
-              onPressed: _vm.toggleSort,
-              icon: Icon(
-                Icons.sort_by_alpha,
-                color: _vm.sortAz
-                    ? context.vd.onPrimary
-                    : context.vd.onPrimary.withValues(alpha: 0.7),
-              ),
+      builder: (context, _) => UnsavedGuard(
+        dirty: _vm.stamp.state.isDirty,
+        child: Scaffold(
+          backgroundColor: context.vd.bg,
+          appBar: AppBar(
+            backgroundColor: context.vd.primary,
+            foregroundColor: context.vd.onPrimary,
+            title: Text(
+              widget.session.subjectName?.isNotEmpty == true
+                  ? widget.session.subjectName!
+                  : widget.session.sectionCode,
+              style: const TextStyle(fontSize: 16),
             ),
-          ],
-        ),
-        body: _buildBody(),
-        bottomNavigationBar: _vm.loading || _vm.error != null
-            ? null
-            : RosterBottomBar(
-                queued: _vm.queued,
-                needsReasonCount: _vm.needsReason?.length,
-                presentCount: _vm.presentCount,
-                lateCount: _vm.lateCount,
-                excusedCount: _vm.excusedCount,
-                absentCount: _vm.absentCount,
-                unmarkedCount: _vm.unmarkedCount,
-                saving: _vm.saving,
-                onSave: _saveThenReport,
-                saveStatus: _vm.saveStatus,
-                savedAt: _vm.savedAt,
+            actions: [
+              IconButton(
+                tooltip: _vm.sortAz ? 'Thứ tự danh sách lớp' : 'Xếp tên A–Z',
+                onPressed: _vm.toggleSort,
+                icon: Icon(
+                  Icons.sort_by_alpha,
+                  color: _vm.sortAz
+                      ? context.vd.onPrimary
+                      : context.vd.onPrimary.withValues(alpha: 0.7),
+                ),
               ),
+            ],
+          ),
+          body: _buildBody(),
+          bottomNavigationBar: _vm.loading || _vm.error != null
+              ? null
+              : RosterBottomBar(
+                  queued: _vm.queued,
+                  needsReasonCount: _vm.needsReason?.length,
+                  presentCount: _vm.presentCount,
+                  lateCount: _vm.lateCount,
+                  excusedCount: _vm.excusedCount,
+                  absentCount: _vm.absentCount,
+                  unmarkedCount: _vm.unmarkedCount,
+                  saving: _vm.saving,
+                  onSave: _saveThenReport,
+                  saveStatus: _vm.saveStatus,
+                  savedAt: _vm.savedAt,
+                  stamp: _vm.stamp.state,
+                ),
+        ),
       ),
     );
   }

@@ -11,15 +11,25 @@ import 'attendance_sender.dart' as snd show isClientRefusal;
 import 'draft_merge.dart';
 import 'offline_roster.dart';
 import 'roster_prompts.dart';
+import 'roster_validation.dart';
+import '../../components/saved_stamp.dart';
 
 export 'roster_prompts.dart';
 
 /// Roster of one session: the teacher's marks and notes, the offline draft
 /// (written before every send) and the save state machine.
 class RosterViewModel extends ChangeNotifier {
-  RosterViewModel(this.repository, this.session, {AttendanceOutbox? outbox})
-    : _outbox = outbox {
+  RosterViewModel(
+    this.repository,
+    this.session, {
+    AttendanceOutbox? outbox,
+    DateTime Function()? now,
+  }) : _outbox = outbox,
+       stamp = SaveStampTracker(now: now) {
     _finishedSub = outbox?.finished.listen((key) {
+      if (key == draftKey && stamp.state.kind == SaveStampKind.queued) {
+        stamp.sent(); // the outbox delivered what was kept on the phone
+      }
       // The background drainer settled this session: show the new state.
       if (key == draftKey && !_saving && !_loading && !_disposed) {
         unawaited(load());
@@ -30,6 +40,9 @@ class RosterViewModel extends ChangeNotifier {
   final TeacherAttendanceRepository repository;
   final EmsSession session;
   final AttendanceOutbox? _outbox;
+
+  /// Lasting outcome of the last edit or save, shown next to the button.
+  final SaveStampTracker stamp;
   StreamSubscription<String>? _finishedSub;
 
   bool _loading = true;
@@ -122,29 +135,7 @@ class RosterViewModel extends ChangeNotifier {
     }
     try {
       if (_disposed) return;
-      if (r.sessionKey.trim().isEmpty || r.sessionKey != session.sessionKey) {
-        throw EmsException(
-          'EMS trả về một buổi học khác. Chưa mở danh sách; vui lòng tải lại lịch.',
-        );
-      }
-      if (session.rosterSize > 0 && r.students.length != session.rosterSize) {
-        throw EmsException(
-          'Sĩ số EMS không khớp buổi đã chọn '
-          '(${r.students.length}/${session.rosterSize}). '
-          'Chưa mở danh sách; vui lòng tải lại lịch.',
-        );
-      }
-      final seenMssv = <String>{};
-      if (r.students.any((student) {
-        final mssv = student.mssv.trim();
-        final name = student.fullName.trim();
-        return mssv.isEmpty || name.isEmpty || !seenMssv.add(mssv);
-      })) {
-        throw EmsException(
-          'Danh sách EMS thiếu tên/mã học viên hoặc có mã bị trùng. '
-          'Chưa mở danh sách; vui lòng tải lại lịch.',
-        );
-      }
+      validateRoster(r, session);
       final merged = mergeDraftWithRoster(draft, r.students);
       _students = r.students;
       _scanSyncedAt = r.scanSyncedAt;
@@ -212,14 +203,20 @@ class RosterViewModel extends ChangeNotifier {
       )
       .whenComplete(() => _outbox?.refreshCount());
 
+  /// A mark changed: the last save outcome is stale; keep the draft on disk.
+  void _edited() {
+    stamp.edit();
+    _notify();
+    unawaited(_persistDraft());
+  }
+
   void select(String mssv, String? status) {
     if (status == null) {
       _marks.remove(mssv);
     } else {
       _marks[mssv] = status;
     }
-    _notify();
-    unawaited(_persistDraft());
+    _edited();
   }
 
   void markScannedPresent() {
@@ -228,16 +225,14 @@ class RosterViewModel extends ChangeNotifier {
         _marks[s.mssv] = 'present';
       }
     }
-    _notify();
-    unawaited(_persistDraft());
+    _edited();
   }
 
   void markAllPresent() {
     for (final s in _students) {
       _marks[s.mssv] = 'present';
     }
-    _notify();
-    unawaited(_persistDraft());
+    _edited();
   }
 
   /// Bấm nhầm "Tất cả có mặt" (Dũng, 18/09): quay về đúng chỗ trước khi bấm —
@@ -252,8 +247,7 @@ class RosterViewModel extends ChangeNotifier {
         _marks[s.mssv] = 'present';
       }
     }
-    _notify();
-    unawaited(_persistDraft());
+    _edited();
   }
 
   // Học viên đã có điểm danh trên máy chủ nhưng nay bị BỎ CHỌN. Gửi kèm để máy
@@ -280,6 +274,7 @@ class RosterViewModel extends ChangeNotifier {
       ui.toast('Đang tự động gửi buổi này, vui lòng đợi giây lát.');
       return;
     }
+    stamp.saving();
     _saving = true;
     _queued = true;
     _needsReview = false;
@@ -288,6 +283,7 @@ class RosterViewModel extends ChangeNotifier {
     try {
       await _persistDraft();
       if (_usingOfflineRoster) {
+        stamp.queued();
         ui.toast('CHƯA GỬI. Đã giữ trên máy, sẽ tự gửi khi có mạng.');
         return;
       }
@@ -301,6 +297,7 @@ class RosterViewModel extends ChangeNotifier {
         } on EmsPunchConflict catch (c2) {
           _holdForReason(ui, c2);
         } on EmsException catch (e) {
+          stamp.failed(e.message);
           ui.toast(e.message);
         }
       } else {
@@ -314,8 +311,10 @@ class RosterViewModel extends ChangeNotifier {
         _queued = false;
         _notify();
         await _persistDraft();
+        stamp.failed('Máy chủ từ chối: ${e.message}');
         ui.toast('Máy chủ từ chối: ${e.message}');
       } else {
+        stamp.queued();
         ui.toast(
           'CHƯA GỬI. Đã giữ trên máy, sẽ tự gửi khi có mạng. ${e.message}',
         );
@@ -331,6 +330,9 @@ class RosterViewModel extends ChangeNotifier {
     if (_disposed) return;
     _queued = false;
     _needsReason = c.students;
+    stamp.failed(
+      'Chưa lưu: ${c.students.length} học viên quẹt cổng bị ghi vắng, cần lý do.',
+    );
     _notify();
     unawaited(_persistDraft());
     ui.toast(
@@ -359,6 +361,7 @@ class RosterViewModel extends ChangeNotifier {
     _students = confirmed.students;
     _queued = false;
     _needsReason = null;
+    stamp.saved();
     _notify();
     final late = res.late ? ' (ghi muộn)' : '';
     final over = res.overriddenPunches.isEmpty

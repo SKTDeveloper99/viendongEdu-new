@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../components/saved_stamp.dart';
 import '../../../data/teaching_report_repository.dart';
 import '../../../models/teaching_report_models.dart';
 import '../../../theme/vd_tokens.dart';
@@ -13,10 +14,14 @@ class PendingTeachingReports extends StatefulWidget {
   /// Bump to reload (pull-to-refresh of the parent screen).
   final int reloadSignal;
   final TeachingReportRepository repository;
+
+  /// Clock for the "Đã lưu lúc" line; tests inject a fixed one.
+  final DateTime Function()? now;
   const PendingTeachingReports({
     super.key,
     this.reloadSignal = 0,
     this.repository = const TeachingReportRepository(),
+    this.now,
   });
 
   @override
@@ -27,6 +32,7 @@ class _PendingTeachingReportsState extends State<PendingTeachingReports> {
   List<TeachingReportSession>? _pending;
   List<QueuedTeachingReport> _queued = const [];
   bool _failed = false;
+  late final _stamp = SaveStampTracker(now: widget.now);
 
   @override
   void initState() {
@@ -76,6 +82,7 @@ class _PendingTeachingReportsState extends State<PendingTeachingReports> {
       scheduledPeriods: s.scheduledPeriods,
       known: _pending,
       repository: widget.repository,
+      stamp: _stamp,
     );
     await _load();
   }
@@ -110,6 +117,10 @@ class _PendingTeachingReportsState extends State<PendingTeachingReports> {
               Text('$count', style: TextStyle(color: vd.inkMuted)),
           ],
         ),
+        if (!_stamp.state.isClean) ...[
+          const SizedBox(height: 4),
+          SavedStamp(_stamp.state),
+        ],
         const SizedBox(height: 8),
         if (_pending == null)
           const Center(child: VdLoader())
