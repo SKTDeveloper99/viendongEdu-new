@@ -81,7 +81,9 @@ extension _PieceScreenStatePart3 on _PieceScreenState {
                   if (review)
                     _actButton(
                       'approve:${a['id']}',
-                      'Duyệt',
+                      _heldScore(a) == null
+                          ? 'Duyệt'
+                          : 'Duyệt · mức ${scoreText(_heldScore(a)!)}',
                       () => _approve(a),
                       filled: true,
                     ),
@@ -111,6 +113,12 @@ extension _PieceScreenStatePart3 on _PieceScreenState {
     );
   }
 
+  /// The level held for this person before Duyệt, if the picker is showing.
+  int? _heldScore(Map<String, dynamic> a) =>
+      _iGave && scoreShowOf(a) == ScoreShow.prescore
+      ? _prescore['${a['id']}']
+      : null;
+
   /// Mức độ hoàn thành on an approved person (LAW T-68), as the server
   /// attached it: the chip, the approver's picker, or "Chưa chấm".
   List<Widget> _scoreBlock(Map<String, dynamic> a) {
@@ -123,6 +131,24 @@ extension _PieceScreenStatePart3 on _PieceScreenState {
     switch (scoreShowOf(a)) {
       case ScoreShow.none:
         return const [];
+      case ScoreShow.prescore:
+        // Only beside a Duyệt button: the giver, as on the buttons below.
+        if (!_iGave) return const [];
+        return [
+          ScorePicker(
+            name: name,
+            levels: levels,
+            prescore: true,
+            pending: _prescore[id],
+            onPick: (n) => _set(() {
+              if (_prescore[id] == n) {
+                _prescore.remove(id);
+              } else {
+                _prescore[id] = n;
+              }
+            }),
+          ),
+        ];
       case ScoreShow.unscored:
         return [
           Padding(

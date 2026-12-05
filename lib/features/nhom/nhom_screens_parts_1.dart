@@ -10,6 +10,10 @@ extension _NhomScreenStatePart1 on _NhomScreenState {
         SmallGroupApi.lists(
           widget.spaceId,
         ).catchError((_) => <Map<String, dynamic>>[]),
+        // The feed still reads without the shelf; its files then say so.
+        NhomApi.files(
+          widget.spaceId,
+        ).catchError((_) => <Map<String, dynamic>>[]),
       ]);
       if (!mounted) return;
       _set(() {
@@ -17,6 +21,10 @@ extension _NhomScreenStatePart1 on _NhomScreenState {
         _feed = r[1] as List<Map<String, dynamic>>;
         _work = r[2] as List<Map<String, dynamic>>;
         _lists = r[3] as List<Map<String, dynamic>>;
+        _shelf = {
+          for (final f in r[4] as List<Map<String, dynamic>>)
+            '${f['filename']}': f,
+        };
         _error = null;
       });
     } catch (e) {
@@ -34,36 +42,6 @@ extension _NhomScreenStatePart1 on _NhomScreenState {
 
   List<Map<String, dynamic>> get _members =>
       ((_one?['members'] as List?) ?? const []).cast<Map<String, dynamic>>();
-
-  Future<void> _post() async {
-    final text = _postCtrl.text.trim();
-    if (text.isEmpty || _posting) return;
-    _set(() => _posting = true);
-    try {
-      final r = await NhomApi.post(
-        widget.spaceId,
-        text,
-        urgent: false,
-        requestId: _postIds.forContent(text),
-      );
-      _postIds.sent();
-      _postCtrl.clear();
-      if (mounted) {
-        showSuccessSnack(
-          context,
-          r['urgent_error'] != null
-              ? 'Đã đăng; chưa đổ chuông: ${r['urgent_error']}'
-              : (_postUrgent ? 'Đã đăng và đổ chuông cả nhóm.' : 'Đã đăng.'),
-        );
-        _set(() => _postUrgent = false);
-      }
-      await _load();
-    } catch (e) {
-      if (mounted) await _guard(context, e, (m) => showErrorSnack(context, m));
-    } finally {
-      if (mounted) _set(() => _posting = false);
-    }
-  }
 
   Future<void> _give() async {
     final me = AppSession.instance.userId;
@@ -102,13 +80,57 @@ extension _NhomScreenStatePart1 on _NhomScreenState {
                 ),
               ),
             ),
-            const SizedBox(width: 8),
+            IconButton(
+              key: const ValueKey('post-attach'),
+              tooltip: 'Đính kèm ảnh hoặc tệp',
+              onPressed: _posting ? null : _attach,
+              icon: const Icon(Icons.add_photo_alternate_outlined),
+            ),
             IconButton.filled(
+              key: const ValueKey('post-send'),
+              tooltip: 'Gửi',
               onPressed: _posting ? null : _post,
               icon: const Icon(Icons.send),
             ),
           ],
         ),
+        if (_postPicks.isNotEmpty || _postSent.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Wrap(
+              spacing: 6,
+              runSpacing: 2,
+              children: [
+                for (final n in _postSent)
+                  Chip(
+                    avatar: Icon(Icons.check, size: 16, color: vd.success),
+                    label: Text(n),
+                    visualDensity: VisualDensity.compact,
+                  ),
+                for (final f in _postPicks)
+                  InputChip(
+                    label: Text(f.name),
+                    visualDensity: VisualDensity.compact,
+                    onDeleted: _posting
+                        ? null
+                        : () => _set(
+                            () => _postPicks = [
+                              for (final x in _postPicks)
+                                if (!identical(x, f)) x,
+                            ],
+                          ),
+                  ),
+              ],
+            ),
+          ),
+        if (_postProgress != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(
+              _postProgress!,
+              style: TextStyle(color: vd.inkMuted, fontSize: 12),
+            ),
+          ),
         // A post rings every other member (bell row and banner).
         Row(
           children: [
@@ -161,10 +183,9 @@ extension _NhomScreenStatePart1 on _NhomScreenState {
                 const SizedBox(height: 4),
                 // The web's rich editor stores `<!--task-rich-v1-->` + HTML;
                 // the phone shows the words only, a line per block.
-                Text(
-                  plainDescription(p['body']),
-                  style: TextStyle(color: vd.ink),
-                ),
+                // Its last line may name files ("📎 Tệp: …"): shown as
+                // photos and file buttons.
+                ..._postBody(vd, p),
                 if (p['task_id'] != null) ...[
                   const SizedBox(height: 8),
                   OutlinedButton.icon(

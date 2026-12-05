@@ -76,6 +76,9 @@ class _PieceScreenState extends State<PieceScreen> {
   /// People whose saved score the approver opened to change.
   final Set<String> _scoreOpen = {};
 
+  /// The level chosen before Duyệt, per person; Duyệt saves it.
+  final Map<String, int> _prescore = {};
+
   @override
   Widget build(BuildContext context) {
     final vd = context.vd;

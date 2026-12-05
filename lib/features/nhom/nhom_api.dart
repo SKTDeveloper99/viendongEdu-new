@@ -1,4 +1,5 @@
 import '../../services/crm_api_service.dart';
+import '../../services/ems_upload.dart';
 
 /// Native Nhóm (Overlord slice) on `routes/spaces/spaces.js` (`/api/spaces`).
 abstract final class NhomApi {
@@ -31,6 +32,27 @@ abstract final class NhomApi {
     final b = await CrmApiService.sendMap('GET', '/spaces/$id/feed');
     return CrmApiService.rows(b['feed'] ?? const []);
   }
+
+  /// The group's Tệp shelf (`GET /spaces/:id/files`): the newest version of
+  /// each name, `{id, filename, mime_type, …}`.
+  static Future<List<Map<String, dynamic>>> files(String id) async {
+    final b = await CrmApiService.sendMap('GET', '/spaces/$id/files?limit=200');
+    return CrmApiService.rows(b['files'] ?? const []);
+  }
+
+  /// One file onto the shelf (`POST /spaces/:id/files`, multipart `file`) →
+  /// `{ok, file:{id, filename, …}, replaced}`. Bytes the group already holds
+  /// are refused with 409 and a sentence naming the file.
+  static Future<Map<String, dynamic>> addFile(
+    String id,
+    List<int> bytes, {
+    required String filename,
+    void Function(int sent, int total)? onProgress,
+  }) => EmsUpload.files(
+    '/spaces/$id/files',
+    files: [(bytes: bytes, filename: filename)],
+    onProgress: onProgress,
+  );
 
   /// `GET /spaces/:id/tasks` → one row per person per piece.
   static Future<List<Map<String, dynamic>>> work(String id) async {

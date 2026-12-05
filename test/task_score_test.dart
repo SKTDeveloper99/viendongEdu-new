@@ -147,6 +147,127 @@ void main() {
     expect(find.text('10+ · Vượt mức · KPI +2'), findsOneWidget);
   });
 
+  testWidgets('before Duyệt the giver chooses 8; Duyệt saves it; nothing is '
+      'sent until then', (t) async {
+    var status = 'submitted';
+    Map<String, dynamic>? score;
+    final calls = <String>[];
+    CrmApiService.client = MockClient((req) async {
+      final p = req.url.path;
+      if (p.endsWith('/v1/tasks/T1') && req.method == 'GET') {
+        final done = status == 'done';
+        return _json({
+          'task': {
+            'id': 'T1',
+            'title': 'Báo cáo tuyển sinh',
+            'created_by': 'me',
+            'assignments': [
+              {
+                'id': 'A1',
+                'assignee_user_id': 'u2',
+                'teacher_name': 'Nhân Viên Thử',
+                'status': status,
+                'score': score,
+                'can_score': done,
+                'can_prescore': !done,
+                'score_state': score != null
+                    ? 'scored'
+                    : (done ? 'can_score' : 'not_done'),
+              },
+            ],
+          },
+        });
+      }
+      if (p.endsWith('/comments')) return _json({'comments': []});
+      if (p.endsWith('/v1/tasks/T1/transition')) {
+        status = '${(jsonDecode(req.body) as Map)['to_status']}';
+        calls.add('to:$status');
+        return _json({
+          'ok': true,
+          'assignment': {'status': status},
+        });
+      }
+      if (p.endsWith('/v1/task-scores/T1')) {
+        calls.add('score:${(jsonDecode(req.body) as Map)['score']}');
+        score = _level('DAT');
+        return _json({'score': score, 'replaced': null}, 201);
+      }
+      return _json({'error': 'not here'}, 404);
+    });
+    await pump(t);
+    expect(find.byKey(const ValueKey('score-picker')), findsOneWidget);
+    expect(find.textContaining('Chưa chọn mức'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Duyệt'), findsOneWidget);
+
+    await t.tap(find.byKey(const ValueKey('score-8')));
+    await t.pumpAndSettle();
+    expect(calls, isEmpty);
+    expect(find.textContaining('sẽ lưu khi bấm Duyệt'), findsOneWidget);
+
+    // Pressing the held level again lets go of it; choose it once more.
+    await t.tap(find.byKey(const ValueKey('score-8')));
+    await t.pumpAndSettle();
+    expect(find.widgetWithText(FilledButton, 'Duyệt'), findsOneWidget);
+    await t.tap(find.byKey(const ValueKey('score-8')));
+    await t.pumpAndSettle();
+
+    await t.tap(find.widgetWithText(FilledButton, 'Duyệt · mức 8'));
+    await t.pumpAndSettle();
+    expect(calls, ['to:in_review', 'to:done', 'score:8']);
+    expect(find.text('Đã duyệt và lưu mức 8 · Đạt · KPI 0'), findsOneWidget);
+    expect(find.text('8 · Đạt · KPI 0'), findsOneWidget); // chip
+  });
+
+  testWidgets('a level the server refuses after Duyệt never undoes the Duyệt', (
+    t,
+  ) async {
+    var status = 'submitted';
+    CrmApiService.client = MockClient((req) async {
+      final p = req.url.path;
+      if (p.endsWith('/v1/tasks/T1') && req.method == 'GET') {
+        final done = status == 'done';
+        return _json({
+          'task': {
+            'id': 'T1',
+            'title': 'Việc nhóm',
+            'created_by': 'me',
+            'assignments': [
+              {
+                'id': 'A1',
+                'assignee_user_id': 'u2',
+                'teacher_name': 'Nhân Viên Thử',
+                'status': status,
+                'score': null,
+                'can_score': false,
+                'can_prescore': !done,
+                'score_state': done ? 'not_approver' : 'not_done',
+              },
+            ],
+          },
+        });
+      }
+      if (p.endsWith('/comments')) return _json({'comments': []});
+      if (p.endsWith('/v1/tasks/T1/transition')) {
+        status = '${(jsonDecode(req.body) as Map)['to_status']}';
+        return _json({'ok': true});
+      }
+      if (p.endsWith('/v1/task-scores/T1')) {
+        return _json({'error': _notApprover, 'code': 'not_approver'}, 403);
+      }
+      return _json({'error': 'not here'}, 404);
+    });
+    await pump(t);
+    await t.tap(find.byKey(const ValueKey('score-9')));
+    await t.pumpAndSettle();
+    await t.tap(find.widgetWithText(FilledButton, 'Duyệt · mức 9'));
+    await t.pumpAndSettle();
+    expect(status, 'done');
+    expect(
+      find.text('Đã duyệt, nhưng mức độ chưa lưu: $_notApprover'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('a refusal shows the server\'s Vietnamese sentence', (t) async {
     CrmApiService.client = MockClient((req) async {
       final p = req.url.path;

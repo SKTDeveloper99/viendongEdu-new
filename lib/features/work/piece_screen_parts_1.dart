@@ -278,11 +278,44 @@ extension _PieceScreenStatePart1 on _PieceScreenState {
     );
   }
 
-  Future<void> _approve(Map<String, dynamic> a) => _action(
-    'approve:${a['id']}',
-    () => WorkApi.approve(widget.taskId, '${a['id']}', '${a['status']}'),
-    leave: '${a['id']}',
-  );
+  /// Duyệt, then the level chosen beforehand (if any) is saved by the same
+  /// call as a press after Duyệt. A score the server refuses never undoes the
+  /// Duyệt: its sentence shows under the person.
+  Future<void> _approve(Map<String, dynamic> a) async {
+    final id = '${a['id']}';
+    final held = _heldScore(a);
+    String? saved;
+    String? unsaved;
+    await _action('approve:$id', () async {
+      await WorkApi.approve(widget.taskId, id, '${a['status']}');
+      if (held == null) return;
+      _prescore.remove(id);
+      try {
+        final r = await WorkApi.score(widget.taskId, id, held);
+        try {
+          final s = r['score'];
+          saved = s is Map
+              ? 'Đã duyệt và lưu mức ${scoreChipText(s)}'
+              : 'Đã duyệt và lưu mức độ.';
+        } catch (_) {
+          saved = 'Đã duyệt và lưu mức độ.';
+        }
+      } on EmsException catch (e) {
+        if (e.statusCode == 401) rethrow;
+        unsaved = e.message;
+      } catch (_) {
+        unsaved = 'Mất kết nối. Bấm lại một mức để lưu.';
+      }
+    }, leave: id);
+    if (!mounted) return;
+    if (saved != null) showSuccessSnack(context, saved!);
+    if (unsaved != null) {
+      showErrorSnack(context, 'Đã duyệt, nhưng mức độ chưa lưu: $unsaved');
+      _set(
+        () => _act['score:$id'] = 'Đã duyệt, nhưng mức độ chưa lưu: $unsaved',
+      );
+    }
+  }
 
   /// One press saves the score; another press changes it. Never blocks
   /// anything: Duyệt is already done when the picker shows.

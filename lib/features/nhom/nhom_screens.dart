@@ -3,18 +3,23 @@ import 'package:flutter/material.dart';
 import '../../services/app_session.dart';
 import '../../services/crm_session_guard.dart';
 import '../../services/crm_api_service.dart';
+import '../../services/ems_upload.dart';
 import '../../theme/vd_tokens.dart';
 import '../../utils/snack.dart';
 import '../common/load_error.dart';
+import '../work/file_pick.dart';
+import '../work/hand_in_sheet.dart' show PickFiles, PickedFile;
 import '../work/piece_screen.dart';
 import '../work/work_api.dart';
 import 'nhom_api.dart';
+import 'nhom_post_files.dart';
 import 'small_group_api.dart';
 import 'small_group_screens.dart';
 import '../notices/notice_screens.dart';
 
 part 'nhom_screens_parts_1.dart';
 part 'nhom_screens_parts_2.dart';
+part 'nhom_screens_parts_3.dart';
 
 Future<void> _guard(
   BuildContext context,
@@ -220,7 +225,19 @@ class _NhomListScreenState extends State<NhomListScreen> {
 class NhomScreen extends StatefulWidget {
   final String spaceId;
   final String name;
-  const NhomScreen({super.key, required this.spaceId, required this.name});
+
+  /// Pickers for a post's photos and files; tests replace them.
+  final PickFiles pickPhotos;
+  final PickFiles pickFiles;
+  final PickFiles takePhoto;
+  const NhomScreen({
+    super.key,
+    required this.spaceId,
+    required this.name,
+    this.pickPhotos = pickPhotoFilesForHandIn,
+    this.pickFiles = pickFilesForHandIn,
+    this.takePhoto = takePhotoFile,
+  });
 
   @override
   State<NhomScreen> createState() => _NhomScreenState();
@@ -247,6 +264,20 @@ class _NhomScreenState extends State<NhomScreen> {
   final _postIds = RequestIds(); // a resend of the same text posts once
 
   bool _postUrgent = false;
+
+  /// Photos and files picked for the post being written.
+  List<PickedFile> _postPicks = [];
+
+  /// Names already on the shelf for this post: a resend after a failure
+  /// uploads only what is left.
+  List<String> _postSent = [];
+
+  /// "Đang gửi tệp 1/3 · 40%" while files go up.
+  String? _postProgress;
+
+  /// The group's Tệp shelf by file name, for the feed's photos and files.
+  Map<String, Map<String, dynamic>> _shelf = const {};
+  final _thumbs = PostFileThumbs();
 
   @override
   void initState() {

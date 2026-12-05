@@ -129,13 +129,20 @@ String scoreSavedText(Map<String, dynamic> r) {
   return 'Đã chấm ${scoreChipText(s)}';
 }
 
-enum ScoreShow { none, chip, unscored, picker }
+enum ScoreShow { none, chip, unscored, picker, prescore }
 
 /// What a person's card shows, from the server's fields only: nothing when
 /// the server attached none (the viewer is not a reviewer, e.g. the scored
 /// person), the chip when scored, the picker for the approver who has not
 /// scored yet, "Chưa chấm" for another reviewer while it is not scored.
+///
+/// Before Duyệt (server `can_prescore`, owner 2026-12-05): on a handed-in
+/// piece the picker only holds the level; Duyệt saves it.
 ScoreShow scoreShowOf(Map a) {
+  final st = '${a['status']}';
+  if ((st == 'submitted' || st == 'in_review') && a['can_prescore'] == true) {
+    return ScoreShow.prescore;
+  }
   if ('${a['status']}' != 'done' || !a.containsKey('score_state')) {
     return ScoreShow.none;
   }
@@ -219,6 +226,11 @@ class ScorePicker extends StatelessWidget {
   final String? error;
   final ValueChanged<int> onPick;
   final VoidCallback? onClose;
+
+  /// Before Duyệt: nothing is saved by a press. [pending] is the level held
+  /// (null: none yet); pressing it again lets go of it.
+  final bool prescore;
+  final int? pending;
   const ScorePicker({
     super.key,
     required this.name,
@@ -228,14 +240,24 @@ class ScorePicker extends StatelessWidget {
     this.busy = false,
     this.error,
     this.onClose,
+    this.prescore = false,
+    this.pending,
   });
 
   @override
   Widget build(BuildContext context) {
     final vd = context.vd;
-    final cur = current == null ? null : _int(current!['score']);
+    final cur = prescore
+        ? pending
+        : (current == null ? null : _int(current!['score']));
     final curLevel = cur == null ? null : levelFor(cur, levels);
-    final state = cur == null
+    final state = prescore
+        ? (cur == null
+              ? 'Chưa chọn mức · chọn một mức rồi bấm Duyệt để lưu (có thể bỏ qua)'
+              : 'Đã chọn ${scoreText(cur)} · ${curLevel?['label'] ?? ''} · '
+                    'KPI ${pointsText(curLevel?['kpi_points'])} · sẽ lưu khi bấm '
+                    'Duyệt · bấm lại mức này để bỏ chọn')
+        : cur == null
         ? 'Chưa chấm · bấm một mức để lưu (có thể bỏ qua)'
         : 'Đã chấm ${scoreText(cur)} · ${curLevel?['label'] ?? ''} · '
               'KPI ${pointsText(curLevel?['kpi_points'])} · bấm mức khác để sửa';
@@ -333,7 +355,7 @@ class ScorePicker extends StatelessWidget {
           child: InkWell(
             key: ValueKey('score-${scoreText(n)}'),
             borderRadius: BorderRadius.circular(8),
-            onTap: busy || on ? null : () => onPick(n),
+            onTap: busy || (on && !prescore) ? null : () => onPick(n),
             child: Center(
               child: Text(
                 scoreText(n),

@@ -256,9 +256,12 @@ void main() {
   });
 
   test('Nhóm feed posts show words, never the rich-text marker', () {
-    final src = File(
-      'lib/features/nhom/nhom_screens_parts_1.dart',
-    ).readAsStringSync();
+    // The feed is drawn in part 1; a post's body (words, photos, files) in
+    // part 3.
+    final src = [
+      for (final n in ['1', '3'])
+        File('lib/features/nhom/nhom_screens_parts_$n.dart').readAsStringSync(),
+    ].join('\n');
     expect(src.contains("plainDescription(p['body'])"), isTrue);
     expect(src.contains("Text('\${p['body'] ?? ''}'"), isFalse);
   });
