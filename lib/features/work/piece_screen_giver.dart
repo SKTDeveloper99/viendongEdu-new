@@ -52,7 +52,8 @@ extension _PieceScreenStateGiver on _PieceScreenState {
         TextButton(
           key: const ValueKey('piece-edit'),
           onPressed: _busy ? null : _editPiece,
-          child: const Text('Sửa'),
+          // On the header: the default button colour is unreadable there.
+          child: Text('Sửa', style: TextStyle(color: context.vd.onHeader)),
         ),
       if (remind)
         PopupMenuButton<String>(
