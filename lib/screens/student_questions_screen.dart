@@ -75,7 +75,7 @@ class _StudentQuestionsScreenState extends State<StudentQuestionsScreen> {
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
         children: [
           Text(
-            'Câu hỏi được gửi đến Phòng Đào tạo, Kế toán, Khoa hoặc giảng viên phù hợp.',
+            'Câu hỏi được gửi đến giảng viên đang dạy bạn hoặc giảng viên phụ trách ngành của bạn.',
             style: TextStyle(color: context.vd.inkMuted),
           ),
           const SizedBox(height: 12),
@@ -446,7 +446,7 @@ class _NewQuestionScreenState extends State<_NewQuestionScreen> {
         ? const [
             QuestionTarget(
               type: 'pdt',
-              label: 'Phòng Đào tạo',
+              label: 'Khác',
               available: true,
             ),
           ]
