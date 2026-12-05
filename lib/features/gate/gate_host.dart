@@ -8,7 +8,7 @@ import 'gate_screen.dart';
 
 /// Shows the server's gate over [child] until the person confirms it on this
 /// phone. Fails open: no gate, a prefs error or a failed post never traps
-/// anyone. [child] stays mounted (offstage) so the home keeps its state.
+/// anyone. [child] is built only while no gate is showing.
 class GateHost extends StatefulWidget {
   final Widget child;
 
@@ -37,6 +37,8 @@ class GateHost extends StatefulWidget {
 }
 
 class _GateHostState extends State<GateHost> {
+  final _homeKey = GlobalKey();
+
   /// Gate id whose local key was read, and whether it says done.
   String? _checkedId;
   bool _done = false;
@@ -124,13 +126,10 @@ class _GateHostState extends State<GateHost> {
     );
   }
 
-  /// Always the same tree shape, so the home under the gate is built once and
-  /// keeps its state when the gate comes or goes: [top] null shows the home.
-  Widget _layers(Widget? top) => Stack(
-    fit: StackFit.expand,
-    children: [
-      Offstage(offstage: top != null, child: widget.child),
-      ?top,
-    ],
-  );
+  /// While anything is on top the home is not built at all: a home that runs
+  /// underneath can push its own screens over the gate (the student home's
+  /// must-read notice did, seen on the simulator 2026-12-06). The home is
+  /// built once the gate is gone.
+  Widget _layers(Widget? top) =>
+      top ?? KeyedSubtree(key: _homeKey, child: widget.child);
 }

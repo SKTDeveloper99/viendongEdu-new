@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../components/vd_brand_lockup.dart';
 import '../../theme/vd_motion.dart';
@@ -29,83 +30,89 @@ class GateScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final vd = context.vd;
     final soft = gate['mode'] == 'soft';
-    return PopScope(
-      canPop: false,
-      child: Scaffold(
-        backgroundColor: vd.bg,
-        body: SafeArea(
-          child: TweenAnimationBuilder<double>(
-            tween: Tween(begin: 0, end: 1),
-            duration: VdMotion.of(context).standard,
-            curve: VdMotion.curve,
-            builder: (_, t, child) => Opacity(opacity: t, child: child),
-            child: Column(
-              children: [
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton(
-                    onPressed: onLogout,
-                    child: Text(
-                      'Đăng xuất',
-                      style: TextStyle(color: vd.inkMuted, fontSize: 13),
+    // Dark status-bar text: the gate sits on the light page background.
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: Theme.of(context).brightness == Brightness.dark
+          ? SystemUiOverlayStyle.light
+          : SystemUiOverlayStyle.dark,
+      child: PopScope(
+        canPop: false,
+        child: Scaffold(
+          backgroundColor: vd.bg,
+          body: SafeArea(
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: 1),
+              duration: VdMotion.of(context).standard,
+              curve: VdMotion.curve,
+              builder: (_, t, child) => Opacity(opacity: t, child: child),
+              child: Column(
+                children: [
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton(
+                      onPressed: onLogout,
+                      child: Text(
+                        'Đăng xuất',
+                        style: TextStyle(color: vd.inkMuted, fontSize: 13),
+                      ),
                     ),
                   ),
-                ),
-                const VdBrandLockup(crestSize: 72),
-                const SizedBox(height: 16),
-                Expanded(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                  const VdBrandLockup(crestSize: 72),
+                  const SizedBox(height: 16),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            _text('title', 'Việc phải làm trước'),
+                            style: TextStyle(
+                              color: vd.ink,
+                              fontSize: 20,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            _text('body'),
+                            style: TextStyle(
+                              color: vd.ink,
+                              fontSize: 15,
+                              height: 1.5,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 12, 24, 16),
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
-                          _text('title', 'Việc phải làm trước'),
-                          style: TextStyle(
-                            color: vd.ink,
-                            fontSize: 20,
-                            fontWeight: FontWeight.w700,
+                        SizedBox(
+                          width: double.infinity,
+                          child: FilledButton(
+                            onPressed: onConfirm,
+                            style: FilledButton.styleFrom(
+                              backgroundColor: vd.primary,
+                              foregroundColor: vd.onPrimary,
+                              minimumSize: const Size.fromHeight(48),
+                            ),
+                            child: Text(_text('button', 'Tôi đã đọc')),
                           ),
                         ),
-                        const SizedBox(height: 12),
-                        Text(
-                          _text('body'),
-                          style: TextStyle(
-                            color: vd.ink,
-                            fontSize: 15,
-                            height: 1.5,
+                        if (soft)
+                          TextButton(
+                            onPressed: onSkip,
+                            child: const Text('Để sau'),
                           ),
-                        ),
                       ],
                     ),
                   ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 12, 24, 16),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      SizedBox(
-                        width: double.infinity,
-                        child: FilledButton(
-                          onPressed: onConfirm,
-                          style: FilledButton.styleFrom(
-                            backgroundColor: vd.primary,
-                            foregroundColor: vd.onPrimary,
-                            minimumSize: const Size.fromHeight(48),
-                          ),
-                          child: Text(_text('button', 'Tôi đã đọc')),
-                        ),
-                      ),
-                      if (soft)
-                        TextButton(
-                          onPressed: onSkip,
-                          child: const Text('Để sau'),
-                        ),
-                    ],
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

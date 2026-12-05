@@ -54,6 +54,9 @@ void main() {
     await t.pumpWidget(_app(posts));
     await t.pumpAndSettle();
     expect(find.text('HOME'), findsNothing);
+    // Not merely hidden: a home running underneath can push its own screens
+    // over the gate.
+    expect(find.text('HOME', skipOffstage: false), findsNothing);
     expect(find.text('Để sau'), findsNothing);
     expect(find.text('Đăng xuất'), findsOneWidget);
     await t.tap(find.text('Tôi đã đọc'));
