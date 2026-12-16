@@ -7,6 +7,8 @@ import '../../theme/vd_tokens.dart';
 import '../work/due_time.dart';
 import '../work/nickname_api.dart';
 import '../work/nickname_screen.dart';
+import '../work/work_switch.dart';
+import 'give_rich.dart';
 
 /// The rest of the web's "Giao nhiệm vụ" form that the phone adds with the
 /// server's PHONE_WORK_V2 switch: Ưu tiên, Cần duyệt, tệp tối thiểu, and for
@@ -45,11 +47,14 @@ abstract final class GiveV2Api {
     final separate =
         items.isNotEmpty || (options?.mode == 'separate' && people.length > 1);
     final link = extras?.link.trim() ?? '';
+    final preparedDescription = options == null
+        ? description
+        : richDescription(description);
     final descriptionWithLink =
         extras != null &&
             (link.startsWith('http://') || link.startsWith('https://'))
-        ? '$description<!--task-link:${Uri.encodeComponent(link)}-->'
-        : description;
+        ? '$preparedDescription<!--task-link:${Uri.encodeComponent(link)}-->'
+        : preparedDescription;
     final r = await CrmApiService.sendMap(
       'POST',
       '/v1/tasks',
@@ -248,6 +253,27 @@ class GiveTextFields extends StatelessWidget {
           border: OutlineInputBorder(),
         ),
       ),
+      if (WorkSwitch.v2.value)
+        Row(
+          children: [
+            IconButton(
+              key: const ValueKey('give-bold'),
+              tooltip: 'In đậm',
+              onPressed: enabled
+                  ? () => desc.value = boldSelection(desc.value)
+                  : null,
+              icon: const Icon(Icons.format_bold),
+            ),
+            IconButton(
+              key: const ValueKey('give-bullets'),
+              tooltip: 'Gạch đầu dòng',
+              onPressed: enabled
+                  ? () => desc.value = bulletLines(desc.value)
+                  : null,
+              icon: const Icon(Icons.format_list_bulleted),
+            ),
+          ],
+        ),
     ],
   );
 }
