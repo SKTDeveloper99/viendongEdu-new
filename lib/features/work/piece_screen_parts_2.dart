@@ -125,15 +125,29 @@ extension _PieceScreenStatePart2 on _PieceScreenState {
               style: TextStyle(color: vd.ink, fontWeight: FontWeight.w600),
             ),
           ),
-        if (dueLabel(t['due_at']).isNotEmpty || total > 0)
+        if (dueLabel(t['due_at']).isNotEmpty || total > 0 || _canEdit)
           Padding(
             padding: const EdgeInsets.only(top: 2),
-            child: Text(
-              [
-                if (dueLabel(t['due_at']).isNotEmpty) dueLabel(t['due_at']),
-                if (total > 0) '$done/$total đã duyệt',
-              ].join(' · '),
-              style: TextStyle(color: vd.inkMuted),
+            child: Row(
+              children: [
+                Flexible(
+                  child: Text(
+                    [
+                      if (dueLabel(t['due_at']).isNotEmpty)
+                        dueLabel(t['due_at']),
+                      if (total > 0) '$done/$total đã duyệt',
+                    ].join(' · '),
+                    style: TextStyle(color: vd.inkMuted),
+                  ),
+                ),
+                // Đổi hạn: the giver moves the deadline (day and time).
+                if (_canEdit)
+                  TextButton(
+                    key: const ValueKey('piece-change-due'),
+                    onPressed: _busy ? null : _changeDue,
+                    child: Text(t['due_at'] == null ? 'Đặt hạn' : 'Đổi hạn'),
+                  ),
+              ],
             ),
           ),
         if (line != null || t['space_name'] != null) ...[

@@ -39,11 +39,28 @@ extension _PieceScreenStateGiver on _PieceScreenState {
     );
   }
 
+  /// Whether Sửa and Đổi hạn are offered (the server still decides).
+  bool get _canEdit =>
+      _task != null && (_iGave || AppSession.instance.canAssign);
+
+  /// Đổi hạn: only the deadline, day and time; `PATCH /v1/tasks/:id`.
+  Future<void> _changeDue() async {
+    final t = _task!;
+    final now = vnWallOfIso(t['due_at']);
+    final picked = await pickDueDateTime(context, initial: now);
+    if (picked == null || !mounted) return;
+    if (now != null && dueWallLabel(picked) == dueWallLabel(now)) return;
+    await _run(
+      'Đã đổi hạn: ${dueWallLabel(picked)}.',
+      () => PieceGiverApi.edit(widget.taskId, {'due_at': vnDueIso(picked)}),
+    );
+  }
+
   /// App-bar actions for the giver; the server still decides (its 403 shows).
   List<Widget> _giverActions() {
     final t = _task;
     if (t == null) return const [];
-    final edit = _iGave || AppSession.instance.canAssign;
+    final edit = _canEdit;
     // Group tasks only (the server: "việc trong nhóm"); who is the giver or a
     // head is the server's call, so the phone offers it to the giver.
     final remind = _iGave && t['space_id'] != null;

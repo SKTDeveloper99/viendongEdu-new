@@ -3,8 +3,10 @@ import 'dart:math';
 
 import '../../services/crm_api_service.dart';
 import '../../services/ems_upload.dart';
+import 'due_time.dart';
 import 'work_rules.dart';
 
+export 'due_time.dart';
 export 'task_dates.dart';
 export 'work_rules.dart';
 
@@ -202,7 +204,7 @@ abstract final class WorkApi {
       body: {
         'title': title,
         if (description.isNotEmpty) 'description': description,
-        if (due != null) 'due_at': due.toUtc().toIso8601String(),
+        if (due != null) 'due_at': vnDueIso(due),
         'assignee_user_ids': people,
         if (partners.isNotEmpty) 'partner_user_ids': partners,
         'requires_review': true,

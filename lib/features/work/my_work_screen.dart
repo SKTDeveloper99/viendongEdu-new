@@ -13,6 +13,7 @@ import '../../components/vd_loader.dart';
 
 part 'my_work_screen_parts_1.dart';
 part 'my_work_screen_parts_2.dart';
+part 'my_work_card.dart';
 
 /// "Việc của tôi", native (Overlord slice): work I received, work I gave,
 /// and the hand-ins waiting for me. A piece always opens on ONE screen

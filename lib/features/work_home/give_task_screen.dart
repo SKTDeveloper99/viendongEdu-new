@@ -185,7 +185,9 @@ class _GiveTaskScreenState extends State<GiveTaskScreen> {
             onPressed: created ? null : _pickDue,
             icon: const Icon(Icons.event),
             label: Text(
-              _due == null ? 'Chọn hạn' : dueLabel(_due!.toIso8601String()),
+              _due == null
+                  ? 'Chọn hạn (ngày và giờ)'
+                  : 'Hạn ${dueWallLabel(_due!)}',
             ),
           ),
           const SizedBox(height: 12),
@@ -232,13 +234,7 @@ class _GiveTaskScreenState extends State<GiveTaskScreen> {
   }
 
   Future<void> _pickDue() async {
-    final now = DateTime.now();
-    final d = await showDatePicker(
-      context: context,
-      firstDate: now,
-      lastDate: now.add(const Duration(days: 365)),
-      initialDate: now.add(const Duration(days: 2)),
-    );
-    if (d != null) setState(() => _due = DateTime(d.year, d.month, d.day, 17));
+    final d = await pickDueDateTime(context, initial: _due);
+    if (d != null) setState(() => _due = d);
   }
 }

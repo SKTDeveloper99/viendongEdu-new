@@ -244,7 +244,7 @@ class NextList extends StatelessWidget {
                           children: [
                             Text(
                               '${q['title'] ?? ''}',
-                              maxLines: 1,
+                              maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 fontWeight: FontWeight.w600,
