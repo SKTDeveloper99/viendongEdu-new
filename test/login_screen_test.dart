@@ -18,9 +18,23 @@ import 'package:viendongedu2_flutter/features/change_password/change_password_sc
 import 'package:viendongedu2_flutter/screens/login_screen.dart';
 import 'package:viendongedu2_flutter/services/app_session.dart';
 import 'package:viendongedu2_flutter/services/crm_api_service.dart';
+import 'package:viendongedu2_flutter/services/saved_login.dart';
+
+class _MemoryKv implements SecureKv {
+  final map = <String, String>{};
+  @override
+  Future<String?> read(String key) async => map[key];
+  @override
+  Future<void> write(String key, String value) async => map[key] = value;
+  @override
+  Future<void> delete(String key) async => map.remove(key);
+}
 
 void main() {
+  late _MemoryKv keychain;
   setUp(() {
+    keychain = _MemoryKv();
+    SavedLoginStore.useForTest(keychain);
     SharedPreferences.setMockInitialValues({});
     final s = AppSession.instance;
     s

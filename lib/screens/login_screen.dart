@@ -9,6 +9,7 @@ import '../services/crm_api_service.dart';
 import '../core/remote/app_settings_loader.dart';
 import '../services/app_session.dart';
 import '../services/notification_service.dart';
+import '../services/saved_login.dart';
 import '../services/startup_pace.dart';
 import '../features/change_password/change_password_screen.dart';
 import 'forgot_password_screen.dart';
@@ -32,6 +33,28 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _loading = false;
   bool _obscure = true;
   CrmRole _role = CrmRole.student;
+
+  /// "Lưu mật khẩu trên máy này": kept in the phone's keychain, not in prefs.
+  bool _remember = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSaved();
+  }
+
+  Future<void> _loadSaved() async {
+    final saved = await SavedLoginStore.load();
+    if (!mounted || saved == null) return;
+    // Do not overwrite what the person already started typing.
+    if (_idCtrl.text.isNotEmpty || _passCtrl.text.isNotEmpty) return;
+    setState(() {
+      _role = saved.role == 'student' ? CrmRole.student : CrmRole.teacher;
+      _idCtrl.text = saved.login;
+      _passCtrl.text = saved.password;
+      _remember = true;
+    });
+  }
 
   @override
   void dispose() {
@@ -75,6 +98,19 @@ class _LoginScreenState extends State<LoginScreen> {
 
       AppSession.instance.applyIdentity(identity);
       await AppSession.instance.persist();
+      // A forced password change makes this password stale at once: keep
+      // nothing then. Otherwise keep it only when the person ticked the box.
+      if (_remember && !identity.mustChangePassword) {
+        await SavedLoginStore.save(
+          SavedLogin(
+            _role == CrmRole.student ? 'student' : 'staff',
+            loginId,
+            pass,
+          ),
+        );
+      } else {
+        await SavedLoginStore.clear();
+      }
       unawaited(AppSettingsLoader.refresh());
 
       // Đăng ký token FCM lên CRM (học viên: /v1/student/board/devices bên
@@ -108,6 +144,11 @@ class _LoginScreenState extends State<LoginScreen> {
 
       Navigator.pushReplacementNamed(context, AppSession.instance.homeRoute);
     } on EmsException catch (e) {
+      // The server refused the saved password: it is no longer right.
+      if (e.statusCode == 401 && _remember) {
+        await SavedLoginStore.clear();
+        if (mounted) setState(() => _remember = false);
+      }
       _showError(e.message);
     } catch (e) {
       _showError('Đã có lỗi xảy ra. Thử lại sau.');
@@ -262,6 +303,22 @@ class _LoginScreenState extends State<LoginScreen> {
                       horizontal: 16,
                     ),
                   ),
+                ),
+              ),
+              // ── Lưu mật khẩu trên máy này (keychain) ──
+              CheckboxListTile(
+                key: const Key('remember-password'),
+                value: _remember,
+                onChanged: _loading
+                    ? null
+                    : (v) => setState(() => _remember = v ?? false),
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                controlAffinity: ListTileControlAffinity.leading,
+                activeColor: context.vd.primary,
+                title: Text(
+                  'Lưu mật khẩu trên máy này',
+                  style: TextStyle(color: context.vd.ink, fontSize: 14),
                 ),
               ),
               // ── Quên mật khẩu: CHỈ học viên (LAW P-51, đề xuất) ──

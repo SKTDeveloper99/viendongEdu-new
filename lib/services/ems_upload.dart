@@ -10,6 +10,7 @@ import 'package:mime/mime.dart';
 
 import 'app_session.dart';
 import 'crm_api_service.dart';
+import 'image_shrink.dart';
 
 /// Files to and from the CRM with the person's session: one file up as
 /// multipart (the web's FormData call), one file down into the app's cache.
@@ -59,7 +60,8 @@ abstract final class EmsUpload {
   /// duty report's `photos` and `note` in one request. No file is fine.
   /// [maxBytes]: the per-file ceiling when the server named one (a Nhóm
   /// table's `file_rules`). [onProgress]: bytes handed to the connection so
-  /// far, of the whole request.
+  /// far, of the whole request. [shrinkImages]: JPEG / PNG / WebP files are
+  /// resized and re-compressed before sending (see [ImageShrink]).
   static Future<Map<String, dynamic>> files(
     String path, {
     required List<({List<int> bytes, String filename})> files,
@@ -67,7 +69,19 @@ abstract final class EmsUpload {
     Map<String, String> fields = const {},
     int maxBytes = maxFileBytes,
     void Function(int sent, int total)? onProgress,
+    bool shrinkImages = true,
   }) async {
+    // A phone photo is cut to a sensible size first ([ImageShrink]); a file
+    // that is not a readable picture goes as it is.
+    if (shrinkImages) {
+      files = [
+        for (final f in files)
+          if (ImageShrink.applies(f.filename))
+            await ImageShrink.shrink(f.bytes, f.filename)
+          else
+            f,
+      ];
+    }
     if (files.any((f) => f.bytes.length > maxBytes)) {
       throw EmsException(refusal('file_too_large', 413), statusCode: 413);
     }

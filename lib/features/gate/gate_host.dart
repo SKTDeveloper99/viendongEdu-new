@@ -2,8 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/remote/app_settings.dart';
+import '../../core/remote/app_settings_loader.dart';
 import '../../services/app_session.dart';
+import '../work/file_pick.dart';
 import 'gate_api.dart';
+import 'gate_field_widgets.dart';
+import 'gate_form.dart';
+import 'gate_form_screen.dart';
 import 'gate_screen.dart';
 
 /// Shows the server's gate over [child] until the person confirms it on this
@@ -19,6 +24,20 @@ class GateHost extends StatefulWidget {
   final Future<void> Function(String id)? ack;
   final Future<void> Function(BuildContext context)? onLogout;
 
+  /// Gate v2 (a form): send answers, "Để sau", upload a file, pick a file,
+  /// and re-ask the server once answered. Test seams.
+  final Future<void> Function(String id, Map<String, Object?> answers)? answer;
+  final Future<void> Function(String id)? later;
+  final Future<String> Function(
+    String gateId,
+    String fieldId,
+    List<int> bytes,
+    String filename,
+  )?
+  upload;
+  final GatePick? pick;
+  final Future<void> Function()? refresh;
+
   /// The app's navigator, for "Đăng xuất" (the host is above it).
   final GlobalKey<NavigatorState>? navigatorKey;
 
@@ -29,13 +48,25 @@ class GateHost extends StatefulWidget {
     this.accountId,
     this.ack,
     this.onLogout,
+    this.answer,
+    this.later,
+    this.upload,
+    this.pick,
+    this.refresh,
   });
 
   /// Gate ids put off with "Để sau" in this app session.
   static final Set<String> _skipped = {};
 
+  /// Form gates answered in this app session (the server stops sending them
+  /// on the next settings read; until then the phone hides them itself).
+  static final Set<String> _answered = {};
+
   @visibleForTesting
-  static void resetSession() => _skipped.clear();
+  static void resetSession() {
+    _skipped.clear();
+    _answered.clear();
+  }
 
   @override
   State<GateHost> createState() => _GateHostState();
@@ -90,6 +121,36 @@ class _GateHostState extends State<GateHost> {
     } catch (_) {} // never blocks; nothing queued
   }
 
+  /// Photo from the camera or the library, or any file; null when cancelled.
+  static Future<GatePicked?> _defaultPick(GateField f, bool camera) async {
+    final files = f.type == GateFieldType.photo
+        ? (camera ? await takePhotoFile() : await pickPhotoFilesForHandIn())
+        : await pickFilesForHandIn();
+    if (files.isEmpty) return null;
+    return (name: files.first.name, bytes: await files.first.read());
+  }
+
+  Future<void> _answered(String id) async {
+    setState(() => GateHost._answered.add(id));
+    try {
+      await (widget.refresh ?? AppSettingsLoader.refresh)();
+    } catch (_) {}
+  }
+
+  Widget _form(Map<String, dynamic> gate, String id) => GateFormScreen(
+    gate: gate,
+    send: widget.answer ?? GateApi.answer,
+    later: widget.later ?? GateApi.later,
+    upload:
+        widget.upload ??
+        (g, f, bytes, name) =>
+            GateApi.upload(gateId: g, fieldId: f, bytes: bytes, filename: name),
+    pick: widget.pick ?? _defaultPick,
+    onDone: () => _answered(id),
+    onSkip: () => setState(() => GateHost._skipped.add(id)),
+    onLogout: _logout,
+  );
+
   Future<void> _logout() async {
     final custom = widget.onLogout;
     if (custom != null) return custom(context);
@@ -109,6 +170,13 @@ class _GateHostState extends State<GateHost> {
         final id = '${gate?['id'] ?? ''}';
         if (gate == null || id.isEmpty || GateHost._skipped.contains(id)) {
           return _layers(null);
+        }
+        // A form lives on the server: no local "done" key, the server stops
+        // sending it once answered.
+        if (gate['kind'] == 'form') {
+          return _layers(
+            GateHost._answered.contains(id) ? null : _form(gate, id),
+          );
         }
         if (_checkedId != id) {
           if (!_checking) {
