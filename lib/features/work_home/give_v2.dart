@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'give_extras.dart';
 
 import '../../services/crm_api_service.dart';
 import '../../services/ems_upload.dart';
@@ -38,10 +39,17 @@ abstract final class GiveV2Api {
     List<String> partners = const [],
     List<({String title, DateTime? due})> items = const [],
     GiveOptions? options, // null: the form as before Build 2
+    GiveExtras? extras,
     required String requestId,
   }) async {
     final separate =
         items.isNotEmpty || (options?.mode == 'separate' && people.length > 1);
+    final link = extras?.link.trim() ?? '';
+    final descriptionWithLink =
+        extras != null &&
+            (link.startsWith('http://') || link.startsWith('https://'))
+        ? '$description<!--task-link:${Uri.encodeComponent(link)}-->'
+        : description;
     final r = await CrmApiService.sendMap(
       'POST',
       '/v1/tasks',
@@ -55,7 +63,12 @@ abstract final class GiveV2Api {
                 if (item.due != null) 'due_at': vnDueIso(item.due!),
               },
           ],
-        if (description.isNotEmpty) 'description': description,
+        if (descriptionWithLink.isNotEmpty) 'description': descriptionWithLink,
+        if (extras != null && extras.tokens.isNotEmpty)
+          'title_tokens': extras.tokens.toList(),
+        if (extras?.private == true) 'visibility': 'private',
+        if (extras?.private == true && extras!.viewers.isNotEmpty)
+          'viewer_user_ids': extras.viewers.keys.toList(),
         if (items.isEmpty && due != null) 'due_at': vnDueIso(due),
         'assignee_user_ids': people,
         if (partners.isNotEmpty) 'partner_user_ids': partners,

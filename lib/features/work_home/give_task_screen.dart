@@ -9,20 +9,14 @@ import '../work/work_switch.dart';
 import '../work/piece_screen.dart';
 import '../work/work_api.dart';
 import 'give_v2.dart';
+import 'give_extras.dart';
 import 'give_items.dart';
 import 'partner_field.dart';
 
-/// "+ Giao việc": a new piece of work to one or more people, with files.
-///
-/// The piece is made first (one `client_request_id` per form, so a resend is
-/// answered once), then each file goes up on the piece the way the web sends
-/// it. A file that fails keeps the form open: "Gửi lại tệp" sends only the
-/// files not yet on the piece, never a second piece.
 class GiveTaskScreen extends StatefulWidget {
   final PickFiles? pickPhotos;
   final PickFiles? pickFiles;
 
-  /// People already chosen (user id → name), e.g. from a person's page.
   final Map<String, String> people;
   const GiveTaskScreen({
     super.key,
@@ -40,15 +34,16 @@ class _GiveTaskScreenState extends State<GiveTaskScreen> {
   final _desc = TextEditingController();
   late Map<String, String> _people = {...widget.people};
   Map<String, String> _partners = {};
-  final _options = GiveOptions(); // Build 2 only (server switch)
+  final _options = GiveOptions();
+  final _extras = GiveExtras();
   final _items = <GiveItem>[];
-  String? _batchId; // set when "Mỗi người một việc" made a đợt
+  String? _batchId;
   DateTime? _due;
   bool _busy = false;
-  final _requestId = newRequestId(); // same id on a resend: made once
+  final _requestId = newRequestId();
   final _files = <PickedFile>[];
   final _sent = <PickedFile>{};
-  String? _taskId; // set once the piece exists
+  String? _taskId;
 
   @override
   void dispose() {
@@ -106,6 +101,7 @@ class _GiveTaskScreenState extends State<GiveTaskScreen> {
       people: _people.keys.toList(),
       partners: _partners.keys.toList(),
       options: _v2 ? _options : null,
+      extras: _v2 ? _extras : null,
       requestId: _requestId,
     );
     _batchId = r.batchId;
@@ -129,6 +125,7 @@ class _GiveTaskScreenState extends State<GiveTaskScreen> {
             _files.isNotEmpty ||
             _partners.isNotEmpty ||
             !_options.isDefault ||
+            !_extras.isDefault ||
             _people.length != widget.people.length;
 
   Future<void> _back(bool didPop, Object? _) async {
@@ -207,6 +204,13 @@ class _GiveTaskScreenState extends State<GiveTaskScreen> {
             GiveItemsField(
               items: _items,
               enabled: !created,
+              onChanged: () => setState(() {}),
+            ),
+            GiveExtrasField(
+              extras: _extras,
+              receivers: _people,
+              enabled: !created,
+              onPeople: (m) => setState(() => _people = {..._people, ...m}),
               onChanged: () => setState(() {}),
             ),
           ],
