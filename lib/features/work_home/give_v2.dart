@@ -20,13 +20,6 @@ class GiveOptions {
       priority == 'normal' && review && minFiles == 0 && mode == 'shared';
 }
 
-const _priorities = {
-  'normal': 'Bình thường',
-  'high': 'Cao',
-  'urgent': 'Khẩn cấp',
-  'low': 'Thấp',
-};
-
 /// The result of `POST /v1/tasks`: the piece to open and, for "Mỗi người một
 /// việc riêng", the đợt (batch) every piece belongs to.
 class GiveResult {
@@ -43,24 +36,34 @@ abstract final class GiveV2Api {
     DateTime? due,
     required List<String> people,
     List<String> partners = const [],
+    List<({String title, DateTime? due})> items = const [],
     GiveOptions? options, // null: the form as before Build 2
     required String requestId,
   }) async {
-    final separate = options?.mode == 'separate' && people.length > 1;
+    final separate =
+        items.isNotEmpty || (options?.mode == 'separate' && people.length > 1);
     final r = await CrmApiService.sendMap(
       'POST',
       '/v1/tasks',
       body: {
         'title': title,
+        if (items.isNotEmpty)
+          'items': [
+            for (final item in items)
+              {
+                'title': item.title,
+                if (item.due != null) 'due_at': vnDueIso(item.due!),
+              },
+          ],
         if (description.isNotEmpty) 'description': description,
-        if (due != null) 'due_at': vnDueIso(due),
+        if (items.isEmpty && due != null) 'due_at': vnDueIso(due),
         'assignee_user_ids': people,
         if (partners.isNotEmpty) 'partner_user_ids': partners,
         if (options != null) 'priority': options.priority,
         'requires_review': options?.review ?? true,
         if (options != null && options.minFiles > 0)
           'min_submission_files': options.minFiles,
-        if (options != null)
+        if (options != null && items.isEmpty)
           'assignment_mode': separate ? 'separate' : 'shared',
         'client_request_id': requestId,
       },
@@ -86,110 +89,6 @@ abstract final class GiveV2Api {
     bytes: bytes,
     filename: filename,
   );
-}
-
-/// Ưu tiên, Cần duyệt, tệp tối thiểu and the mode of giving.
-class GiveOptionsField extends StatelessWidget {
-  final GiveOptions options;
-  final int peopleCount;
-  final bool enabled;
-  final VoidCallback onChanged;
-  const GiveOptionsField({
-    super.key,
-    required this.options,
-    required this.peopleCount,
-    required this.onChanged,
-    this.enabled = true,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final vd = context.vd;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        DropdownButtonFormField<String>(
-          key: const ValueKey('give-priority'),
-          initialValue: options.priority,
-          decoration: const InputDecoration(
-            labelText: 'Ưu tiên',
-            border: OutlineInputBorder(),
-          ),
-          items: [
-            for (final e in _priorities.entries)
-              DropdownMenuItem(value: e.key, child: Text(e.value)),
-          ],
-          onChanged: enabled
-              ? (v) {
-                  options.priority = v ?? 'normal';
-                  onChanged();
-                }
-              : null,
-        ),
-        SwitchListTile(
-          key: const ValueKey('give-review'),
-          contentPadding: EdgeInsets.zero,
-          title: const Text('Cần duyệt trước khi hoàn thành'),
-          value: options.review,
-          onChanged: enabled
-              ? (v) {
-                  options.review = v;
-                  onChanged();
-                }
-              : null,
-        ),
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                'Tệp minh chứng tối thiểu',
-                style: TextStyle(color: vd.ink),
-              ),
-            ),
-            IconButton(
-              key: const ValueKey('give-minfiles-less'),
-              onPressed: enabled && options.minFiles > 0
-                  ? () {
-                      options.minFiles--;
-                      onChanged();
-                    }
-                  : null,
-              icon: const Icon(Icons.remove_circle_outline),
-            ),
-            Text('${options.minFiles}', key: const ValueKey('give-minfiles')),
-            IconButton(
-              key: const ValueKey('give-minfiles-more'),
-              onPressed: enabled && options.minFiles < 20
-                  ? () {
-                      options.minFiles++;
-                      onChanged();
-                    }
-                  : null,
-              icon: const Icon(Icons.add_circle_outline),
-            ),
-          ],
-        ),
-        if (peopleCount > 1)
-          SegmentedButton<String>(
-            key: const ValueKey('give-mode'),
-            segments: const [
-              ButtonSegment(value: 'shared', label: Text('Một việc chung')),
-              ButtonSegment(
-                value: 'separate',
-                label: Text('Mỗi người một việc'),
-              ),
-            ],
-            selected: {options.mode},
-            onSelectionChanged: enabled
-                ? (s) {
-                    options.mode = s.first;
-                    onChanged();
-                  }
-                : null,
-          ),
-      ],
-    );
-  }
 }
 
 /// Chips of the people I gave a biệt danh to: one tap adds that person as a

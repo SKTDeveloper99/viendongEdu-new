@@ -3,13 +3,13 @@ import 'package:flutter/material.dart';
 import '../../services/crm_api_service.dart' show EmsException;
 import '../../theme/vd_tokens.dart';
 import '../../utils/snack.dart';
-import '../nhom/small_group_screens.dart';
 import '../work/file_pick.dart';
 import '../work/hand_in_sheet.dart';
 import '../work/work_switch.dart';
 import '../work/piece_screen.dart';
 import '../work/work_api.dart';
 import 'give_v2.dart';
+import 'give_items.dart';
 import 'partner_field.dart';
 
 /// "+ Giao việc": a new piece of work to one or more people, with files.
@@ -41,6 +41,7 @@ class _GiveTaskScreenState extends State<GiveTaskScreen> {
   late Map<String, String> _people = {...widget.people};
   Map<String, String> _partners = {};
   final _options = GiveOptions(); // Build 2 only (server switch)
+  final _items = <GiveItem>[];
   String? _batchId; // set when "Mỗi người một việc" made a đợt
   DateTime? _due;
   bool _busy = false;
@@ -53,6 +54,9 @@ class _GiveTaskScreenState extends State<GiveTaskScreen> {
   void dispose() {
     _title.dispose();
     _desc.dispose();
+    for (final item in _items) {
+      item.dispose();
+    }
     super.dispose();
   }
 
@@ -94,7 +98,11 @@ class _GiveTaskScreenState extends State<GiveTaskScreen> {
     final r = await GiveV2Api.give(
       title: _title.text.trim(),
       description: _desc.text.trim(),
-      due: _due,
+      due: _items.isEmpty ? _due : null,
+      items: [
+        for (final item in _items)
+          (title: item.title.text.trim(), due: item.due),
+      ],
       people: _people.keys.toList(),
       partners: _partners.keys.toList(),
       options: _v2 ? _options : null,
@@ -139,7 +147,12 @@ class _GiveTaskScreenState extends State<GiveTaskScreen> {
   Widget _form(BuildContext context) {
     final vd = context.vd;
     final created = _taskId != null;
-    final ok = _people.isNotEmpty && _title.text.trim().isNotEmpty && !_busy;
+    final ok =
+        _people.isNotEmpty &&
+        (_items.isEmpty
+            ? _title.text.trim().isNotEmpty
+            : giveItemsReady(_items)) &&
+        !_busy;
     final left = _files.where((f) => !_sent.contains(f)).length;
     return Scaffold(
       backgroundColor: vd.bg,
@@ -154,26 +167,11 @@ class _GiveTaskScreenState extends State<GiveTaskScreen> {
             onChanged: () => setState(() {}),
           ),
           const SizedBox(height: 12),
-          OutlinedButton.icon(
-            onPressed: created
-                ? null
-                : () async {
-                    final r = await Navigator.push<Map<String, String>>(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => PeoplePicker(
-                          title: 'Giao cho ai?',
-                          exclude: _partners.keys.toSet(),
-                        ),
-                      ),
-                    );
-                    if (r != null) setState(() => _people = {..._people, ...r});
-                  },
-            icon: const Icon(Icons.person_add_alt),
-            label: Text(
-              _people.isEmpty ? 'Chọn người nhận' : _people.values.join(', '),
-              overflow: TextOverflow.ellipsis,
-            ),
+          GivePeopleButton(
+            people: _people,
+            partners: _partners,
+            enabled: !created,
+            onSelected: (r) => setState(() => _people = {..._people, ...r}),
           ),
           if (_v2) ...[
             const SizedBox(height: 8),
@@ -192,20 +190,22 @@ class _GiveTaskScreenState extends State<GiveTaskScreen> {
             onChanged: (m) => setState(() => _partners = m),
           ),
           const SizedBox(height: 12),
-          OutlinedButton.icon(
-            onPressed: created ? null : _pickDue,
-            icon: const Icon(Icons.event),
-            label: Text(
-              _due == null
-                  ? 'Chọn hạn (ngày và giờ)'
-                  : 'Hạn ${dueWallLabel(_due!)}',
+          if (_items.isEmpty)
+            GiveSingleDueField(
+              due: _due,
+              enabled: !created,
+              onChanged: (d) => setState(() => _due = d),
             ),
-          ),
           if (_v2) ...[
             const SizedBox(height: 12),
             GiveOptionsField(
               options: _options,
               peopleCount: _people.length,
+              enabled: !created,
+              onChanged: () => setState(() {}),
+            ),
+            GiveItemsField(
+              items: _items,
               enabled: !created,
               onChanged: () => setState(() {}),
             ),
@@ -241,10 +241,5 @@ class _GiveTaskScreenState extends State<GiveTaskScreen> {
         ],
       ),
     );
-  }
-
-  Future<void> _pickDue() async {
-    final d = await pickDueDateTime(context, initial: _due);
-    if (d != null) setState(() => _due = d);
   }
 }
