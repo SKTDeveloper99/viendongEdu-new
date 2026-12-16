@@ -1,4 +1,5 @@
 import '../../services/crm_api_service.dart';
+import '../work/work_switch.dart';
 
 /// `GET /auth/app/me` → `{user, kinds, permissions, can, counts, day_card}`
 /// (Overlord slice).
@@ -10,12 +11,17 @@ abstract final class AppMeApi {
   static Future<Map<String, dynamic>> me({
     Duration retryAfter = const Duration(seconds: 2),
   }) async {
+    final Map<String, dynamic> me;
     try {
-      return await CrmApiService.sendMap('GET', '/auth/app/me');
+      me = await CrmApiService.sendMap('GET', '/auth/app/me');
     } on EmsException catch (e) {
       if (e.statusCode != null) rethrow;
       await Future<void>.delayed(retryAfter);
-      return CrmApiService.sendMap('GET', '/auth/app/me');
+      final again = await CrmApiService.sendMap('GET', '/auth/app/me');
+      WorkSwitch.readMe(again);
+      return again;
     }
+    WorkSwitch.readMe(me);
+    return me;
   }
 }

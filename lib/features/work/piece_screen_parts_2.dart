@@ -198,6 +198,7 @@ extension _PieceScreenStatePart2 on _PieceScreenState {
             AppSession.instance.isStaff && mine == null ||
             _assignments.any((a) => a.containsKey('score_state'))) ...[
           _section(vd, 'Người nhận ($total)'),
+          if (_canManagePeople) _addPeopleButton(),
           for (final a in _assignments) _person(vd, a),
         ],
         _section(vd, 'Trao đổi (${_comments.length})'),

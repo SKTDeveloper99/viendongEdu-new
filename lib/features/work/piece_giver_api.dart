@@ -29,4 +29,16 @@ abstract final class PieceGiverApi {
     );
     return asInt(b['reminded']);
   }
+
+  /// Thêm người: `POST /v1/tasks/:id/assignees {user_ids}`.
+  static Future<void> addPeople(String id, List<String> userIds) =>
+      CrmApiService.sendMap(
+        'POST',
+        '/v1/tasks/$id/assignees',
+        body: {'user_ids': userIds},
+      );
+
+  /// Bỏ khỏi việc: `DELETE /v1/tasks/:id/assignees/:userOrTeacherId`.
+  static Future<void> removePerson(String id, String personId) =>
+      CrmApiService.sendMap('DELETE', '/v1/tasks/$id/assignees/$personId');
 }

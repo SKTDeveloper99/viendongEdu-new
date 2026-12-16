@@ -10,6 +10,9 @@ import '../work_home/hub_screens.dart' show GiveTaskScreen;
 import 'work_api.dart';
 import '../work_home/app_me_api.dart';
 import '../../components/vd_loader.dart';
+import 'bulk_review_screen.dart';
+import 'nickname_screen.dart';
+import 'work_switch.dart';
 
 part 'my_work_screen_parts_1.dart';
 part 'my_work_screen_parts_2.dart';
@@ -57,7 +60,18 @@ class _MyWorkScreenState extends State<MyWorkScreen> {
   @override
   void initState() {
     super.initState();
+    WorkSwitch.v2.addListener(_onSwitch);
     _load();
+  }
+
+  void _onSwitch() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    WorkSwitch.v2.removeListener(_onSwitch);
+    super.dispose();
   }
 
   @override
@@ -72,7 +86,7 @@ class _MyWorkScreenState extends State<MyWorkScreen> {
       if (_gives)
         Tab(
           text:
-              'Chờ duyệt${_given == null && _reviewQueue.isEmpty ? '' : ' (${_toReview.fold<int>(0, (s, t) => s + _waiting(t)) + _extraReviews.length})'}',
+              '${WorkSwitch.v2.value ? 'Cần duyệt' : 'Chờ duyệt'}${_given == null && _reviewQueue.isEmpty ? '' : ' (${_toReview.fold<int>(0, (s, t) => s + _waiting(t)) + _extraReviews.length})'}',
         ),
       if (_gives)
         Tab(
@@ -100,6 +114,19 @@ class _MyWorkScreenState extends State<MyWorkScreen> {
             : null,
         appBar: AppBar(
           title: const Text('Việc của tôi'),
+          actions: [
+            // Build 2 (server switch): the names I use for colleagues.
+            if (WorkSwitch.v2.value && _gives)
+              IconButton(
+                key: const ValueKey('work-nicknames'),
+                tooltip: 'Biệt danh',
+                icon: const Icon(Icons.badge_outlined),
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const NicknameScreen()),
+                ),
+              ),
+          ],
           bottom: TabBar(
             tabs: tabs,
             isScrollable: true,

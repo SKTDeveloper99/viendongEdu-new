@@ -107,3 +107,25 @@ class _Card extends StatelessWidget {
     );
   }
 }
+
+extension _MyWorkScreenStateBulk on _MyWorkScreenState {
+  /// Build 2: tick many hand-ins and approve them together.
+  Widget _bulkButton() => Align(
+    alignment: Alignment.centerLeft,
+    child: Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: OutlinedButton.icon(
+        key: const ValueKey('work-bulk'),
+        onPressed: () async {
+          await Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const BulkReviewScreen()),
+          );
+          _load();
+        },
+        icon: const Icon(Icons.done_all),
+        label: const Text('Duyệt nhiều'),
+      ),
+    ),
+  );
+}

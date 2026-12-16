@@ -24,12 +24,14 @@ import '../nhom/nhom_screens.dart';
 import '../nhom/small_group_api.dart';
 import '../nhom/small_group_screens.dart';
 import '../../components/vd_loader.dart';
+import 'work_switch.dart';
 
 part 'piece_screen_parts_1.dart';
 part 'piece_screen_parts_2.dart';
 part 'piece_screen_parts_3.dart';
 part 'piece_screen_parts_4.dart';
 part 'piece_screen_giver.dart';
+part 'piece_people.dart';
 
 /// One piece of work on ONE screen (Overlord slice): what it is, where it
 /// came from (a calendar line, a Nhóm), its files, each person's part with

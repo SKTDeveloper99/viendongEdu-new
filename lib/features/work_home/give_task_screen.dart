@@ -6,8 +6,10 @@ import '../../utils/snack.dart';
 import '../nhom/small_group_screens.dart';
 import '../work/file_pick.dart';
 import '../work/hand_in_sheet.dart';
+import '../work/work_switch.dart';
 import '../work/piece_screen.dart';
 import '../work/work_api.dart';
+import 'give_v2.dart';
 import 'partner_field.dart';
 
 /// "+ Giao việc": a new piece of work to one or more people, with files.
@@ -38,6 +40,8 @@ class _GiveTaskScreenState extends State<GiveTaskScreen> {
   final _desc = TextEditingController();
   late Map<String, String> _people = {...widget.people};
   Map<String, String> _partners = {};
+  final _options = GiveOptions(); // Build 2 only (server switch)
+  String? _batchId; // set when "Mỗi người một việc" made a đợt
   DateTime? _due;
   bool _busy = false;
   final _requestId = newRequestId(); // same id on a resend: made once
@@ -52,13 +56,19 @@ class _GiveTaskScreenState extends State<GiveTaskScreen> {
     super.dispose();
   }
 
+  bool get _v2 => WorkSwitch.v2.value;
   Future<void> _send() async {
     setState(() => _busy = true);
     try {
       _taskId ??= await _create();
       for (final f in _files) {
         if (_sent.contains(f)) continue;
-        await WorkApi.attachToPiece(_taskId!, await f.read(), filename: f.name);
+        final bytes = await f.read();
+        if (_batchId != null) {
+          await GiveV2Api.attachToBatch(_batchId!, bytes, filename: f.name);
+        } else {
+          await WorkApi.attachToPiece(_taskId!, bytes, filename: f.name);
+        }
         _sent.add(f);
       }
       if (!mounted) return;
@@ -80,14 +90,19 @@ class _GiveTaskScreenState extends State<GiveTaskScreen> {
     }
   }
 
-  Future<String> _create() => WorkApi.give(
-    title: _title.text.trim(),
-    description: _desc.text.trim(),
-    due: _due,
-    people: _people.keys.toList(),
-    partners: _partners.keys.toList(),
-    requestId: _requestId,
-  );
+  Future<String> _create() async {
+    final r = await GiveV2Api.give(
+      title: _title.text.trim(),
+      description: _desc.text.trim(),
+      due: _due,
+      people: _people.keys.toList(),
+      partners: _partners.keys.toList(),
+      options: _v2 ? _options : null,
+      requestId: _requestId,
+    );
+    _batchId = r.batchId;
+    return r.taskId;
+  }
 
   Future<void> _attach() async {
     final picked = await pickAttachments(
@@ -105,6 +120,7 @@ class _GiveTaskScreenState extends State<GiveTaskScreen> {
             _due != null ||
             _files.isNotEmpty ||
             _partners.isNotEmpty ||
+            !_options.isDefault ||
             _people.length != widget.people.length;
 
   Future<void> _back(bool didPop, Object? _) async {
@@ -131,25 +147,11 @@ class _GiveTaskScreenState extends State<GiveTaskScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          TextField(
-            controller: _title,
+          GiveTextFields(
+            title: _title,
+            desc: _desc,
             enabled: !created,
-            onChanged: (_) => setState(() {}),
-            decoration: const InputDecoration(
-              labelText: 'Việc cần làm',
-              border: OutlineInputBorder(),
-            ),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _desc,
-            enabled: !created,
-            minLines: 2,
-            maxLines: 5,
-            decoration: const InputDecoration(
-              labelText: 'Mô tả (không bắt buộc)',
-              border: OutlineInputBorder(),
-            ),
+            onChanged: () => setState(() {}),
           ),
           const SizedBox(height: 12),
           OutlinedButton.icon(
@@ -173,6 +175,15 @@ class _GiveTaskScreenState extends State<GiveTaskScreen> {
               overflow: TextOverflow.ellipsis,
             ),
           ),
+          if (_v2) ...[
+            const SizedBox(height: 8),
+            NicknameQuickPick(
+              chosen: _people.keys.toSet(),
+              enabled: !created,
+              onPick: (id, name) =>
+                  setState(() => _people = {..._people, id: name}),
+            ),
+          ],
           const SizedBox(height: 12),
           PartnerField(
             partners: _partners,
@@ -190,23 +201,22 @@ class _GiveTaskScreenState extends State<GiveTaskScreen> {
                   : 'Hạn ${dueWallLabel(_due!)}',
             ),
           ),
+          if (_v2) ...[
+            const SizedBox(height: 12),
+            GiveOptionsField(
+              options: _options,
+              peopleCount: _people.length,
+              enabled: !created,
+              onChanged: () => setState(() {}),
+            ),
+          ],
           const SizedBox(height: 12),
           for (final f in _files)
-            ListTile(
-              dense: true,
-              contentPadding: EdgeInsets.zero,
-              leading: Icon(
-                _sent.contains(f) ? Icons.check_circle : Icons.attach_file,
-                color: _sent.contains(f) ? vd.success : vd.inkMuted,
-              ),
-              title: Text(f.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-              trailing: _sent.contains(f) || _busy
-                  ? null
-                  : IconButton(
-                      tooltip: 'Bỏ tệp này',
-                      icon: const Icon(Icons.close),
-                      onPressed: () => setState(() => _files.remove(f)),
-                    ),
+            GiveFileTile(
+              name: f.name,
+              sent: _sent.contains(f),
+              busy: _busy,
+              onRemove: () => setState(() => _files.remove(f)),
             ),
           OutlinedButton.icon(
             key: const ValueKey('give-attach'),

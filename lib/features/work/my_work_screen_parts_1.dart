@@ -193,6 +193,7 @@ extension _MyWorkScreenStatePart1 on _MyWorkScreenState {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
         children: [
+          if (WorkSwitch.v2.value) _bulkButton(),
           if (list.isEmpty && extra.isEmpty)
             _empty('Không có bài nộp nào chờ bạn duyệt.'),
           for (final t in list) _givenCard(t, review: true),
