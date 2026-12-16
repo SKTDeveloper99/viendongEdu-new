@@ -9,9 +9,12 @@ import '../services/crm_api_service.dart';
 import '../core/remote/app_settings_loader.dart';
 import '../services/app_session.dart';
 import '../services/notification_service.dart';
+import '../services/saved_login.dart';
 import '../services/startup_pace.dart';
 import '../features/change_password/change_password_screen.dart';
 import 'forgot_password_screen.dart';
+import 'login_role_tab.dart';
+import 'login_remember_tile.dart';
 import '../data/api/auth_api.dart';
 import '../theme/vd_tokens.dart';
 import '../components/vd_brand_lockup.dart';
@@ -32,6 +35,28 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _loading = false;
   bool _obscure = true;
   CrmRole _role = CrmRole.student;
+
+  /// "Lưu mật khẩu trên máy này": kept in the phone's keychain, not in prefs.
+  bool _remember = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSaved();
+  }
+
+  Future<void> _loadSaved() async {
+    final saved = await SavedLoginStore.load();
+    if (!mounted || saved == null) return;
+    // Do not overwrite what the person already started typing.
+    if (_idCtrl.text.isNotEmpty || _passCtrl.text.isNotEmpty) return;
+    setState(() {
+      _role = saved.role == 'student' ? CrmRole.student : CrmRole.teacher;
+      _idCtrl.text = saved.login;
+      _passCtrl.text = saved.password;
+      _remember = true;
+    });
+  }
 
   @override
   void dispose() {
@@ -75,6 +100,19 @@ class _LoginScreenState extends State<LoginScreen> {
 
       AppSession.instance.applyIdentity(identity);
       await AppSession.instance.persist();
+      // A forced password change makes this password stale at once: keep
+      // nothing then. Otherwise keep it only when the person ticked the box.
+      if (_remember && !identity.mustChangePassword) {
+        await SavedLoginStore.save(
+          SavedLogin(
+            _role == CrmRole.student ? 'student' : 'staff',
+            loginId,
+            pass,
+          ),
+        );
+      } else {
+        await SavedLoginStore.clear();
+      }
       unawaited(AppSettingsLoader.refresh());
 
       // Đăng ký token FCM lên CRM (học viên: /v1/student/board/devices bên
@@ -108,6 +146,11 @@ class _LoginScreenState extends State<LoginScreen> {
 
       Navigator.pushReplacementNamed(context, AppSession.instance.homeRoute);
     } on EmsException catch (e) {
+      // The server refused the saved password: it is no longer right.
+      if (e.statusCode == 401 && _remember) {
+        await SavedLoginStore.clear();
+        if (mounted) setState(() => _remember = false);
+      }
       _showError(e.message);
     } catch (e) {
       _showError('Đã có lỗi xảy ra. Thử lại sau.');
@@ -177,7 +220,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: Row(
                   children: [
                     Expanded(
-                      child: _RoleTab(
+                      child: LoginRoleTab(
                         label: 'Sinh viên',
                         selected: _role == CrmRole.student,
                         enabled: !_loading,
@@ -185,7 +228,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                     Expanded(
-                      child: _RoleTab(
+                      child: LoginRoleTab(
                         label: 'Cán bộ, GV',
                         selected: _role == CrmRole.teacher,
                         enabled: !_loading,
@@ -264,6 +307,12 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
               ),
+              // ── Lưu mật khẩu trên máy này (keychain) ──
+              LoginRememberTile(
+                value: _remember,
+                enabled: !_loading,
+                onChanged: (v) => setState(() => _remember = v),
+              ),
               // ── Quên mật khẩu: CHỈ học viên (LAW P-51, đề xuất) ──
               if (_role == CrmRole.student)
                 Align(
@@ -336,43 +385,6 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ],
             ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _RoleTab extends StatelessWidget {
-  final String label;
-  final bool selected;
-  final bool enabled;
-  final VoidCallback onTap;
-
-  const _RoleTab({
-    required this.label,
-    required this.selected,
-    required this.enabled,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: enabled ? onTap : null,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        decoration: BoxDecoration(
-          color: selected ? context.vd.accent : Colors.transparent,
-          borderRadius: BorderRadius.circular(9),
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          label,
-          style: TextStyle(
-            fontWeight: FontWeight.w600,
-            color: selected ? context.vd.onPrimary : context.vd.accent,
           ),
         ),
       ),

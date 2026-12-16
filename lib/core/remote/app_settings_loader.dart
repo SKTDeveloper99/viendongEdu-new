@@ -61,6 +61,9 @@ class AppSettingsLoader {
       final body = await CrmApiService.sendMap(
         'GET',
         '/app/settings',
+        // gate=2: this build can draw a gate that carries a form. Older
+        // builds send nothing and are shown the plain notice.
+        query: const {'gate': '2'},
       ).timeout(timeout);
       // Signed out or switched account while waiting: drop the answer.
       if (AppSession.instance.emsToken != token) return;
