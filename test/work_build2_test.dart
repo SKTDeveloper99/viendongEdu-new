@@ -44,6 +44,7 @@ void main() {
   tearDown(() {
     CrmApiService.client = http.Client();
     WorkSwitch.v2.value = false;
+    WorkSwitch.canPrivate.value = false;
     AppSession.instance
       ..emsToken = null
       ..userId = null

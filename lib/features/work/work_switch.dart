@@ -7,9 +7,15 @@ import 'package:flutter/foundation.dart';
 abstract final class WorkSwitch {
   static final ValueNotifier<bool> v2 = ValueNotifier<bool>(false);
 
+  /// `work.can_private_tasks` of `/auth/app/me`: this person may give a
+  /// private piece and name viewers (the server checks again on create).
+  static final ValueNotifier<bool> canPrivate = ValueNotifier<bool>(false);
+
   /// Read the switch from an `/auth/app/me` answer.
   static void readMe(Map<String, dynamic> me) {
     final s = me['switches'];
     v2.value = s is Map && s['work_v2'] == true;
+    final w = me['work'];
+    canPrivate.value = w is Map && w['can_private_tasks'] == true;
   }
 }
