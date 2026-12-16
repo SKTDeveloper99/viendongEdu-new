@@ -13,6 +13,8 @@ import '../services/saved_login.dart';
 import '../services/startup_pace.dart';
 import '../features/change_password/change_password_screen.dart';
 import 'forgot_password_screen.dart';
+import 'login_role_tab.dart';
+import 'login_remember_tile.dart';
 import '../data/api/auth_api.dart';
 import '../theme/vd_tokens.dart';
 import '../components/vd_brand_lockup.dart';
@@ -218,7 +220,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: Row(
                   children: [
                     Expanded(
-                      child: _RoleTab(
+                      child: LoginRoleTab(
                         label: 'Sinh viên',
                         selected: _role == CrmRole.student,
                         enabled: !_loading,
@@ -226,7 +228,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                     Expanded(
-                      child: _RoleTab(
+                      child: LoginRoleTab(
                         label: 'Cán bộ, GV',
                         selected: _role == CrmRole.teacher,
                         enabled: !_loading,
@@ -306,20 +308,10 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ),
               // ── Lưu mật khẩu trên máy này (keychain) ──
-              CheckboxListTile(
-                key: const Key('remember-password'),
+              LoginRememberTile(
                 value: _remember,
-                onChanged: _loading
-                    ? null
-                    : (v) => setState(() => _remember = v ?? false),
-                contentPadding: EdgeInsets.zero,
-                dense: true,
-                controlAffinity: ListTileControlAffinity.leading,
-                activeColor: context.vd.primary,
-                title: Text(
-                  'Lưu mật khẩu trên máy này',
-                  style: TextStyle(color: context.vd.ink, fontSize: 14),
-                ),
+                enabled: !_loading,
+                onChanged: (v) => setState(() => _remember = v),
               ),
               // ── Quên mật khẩu: CHỈ học viên (LAW P-51, đề xuất) ──
               if (_role == CrmRole.student)
@@ -393,43 +385,6 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ],
             ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _RoleTab extends StatelessWidget {
-  final String label;
-  final bool selected;
-  final bool enabled;
-  final VoidCallback onTap;
-
-  const _RoleTab({
-    required this.label,
-    required this.selected,
-    required this.enabled,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: enabled ? onTap : null,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        decoration: BoxDecoration(
-          color: selected ? context.vd.accent : Colors.transparent,
-          borderRadius: BorderRadius.circular(9),
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          label,
-          style: TextStyle(
-            fontWeight: FontWeight.w600,
-            color: selected ? context.vd.onPrimary : context.vd.accent,
           ),
         ),
       ),

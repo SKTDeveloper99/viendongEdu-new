@@ -184,6 +184,128 @@ void main() {
     expect(find.text('Sai mã số sinh viên hoặc mật khẩu.'), findsOneWidget);
     expect(AppSession.instance.isLoggedIn, isFalse);
   });
+
+  http.Response studentOk(Object mustChange) => http.Response(
+    jsonEncode({
+      'token': 'crm-student-token',
+      'student': {
+        'mssv': 'TEST2600001',
+        'full_name': 'Thử Nghiệm Học Viên',
+        'must_change_password': mustChange,
+      },
+    }),
+    200,
+    headers: {'content-type': 'application/json'},
+  );
+
+  Future<void> signIn(WidgetTester tester, {required bool tick}) async {
+    await tester.pumpWidget(testApp());
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).at(0), 'TEST2600001');
+    await tester.enterText(find.byType(TextField).at(1), 'mat-khau-1');
+    if (tick) await tester.tap(find.byKey(const Key('remember-password')));
+    await tester.tap(find.text('Đăng nhập'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('không tick: không lưu gì vào keychain', (tester) async {
+    CrmApiService.client = MockClient((_) async => studentOk(false));
+    await signIn(tester, tick: false);
+    expect(find.byKey(const Key('home')), findsOneWidget);
+    expect(keychain.map, isEmpty);
+  });
+
+  testWidgets('tick "Lưu mật khẩu": lưu vào keychain, lần sau tự điền', (
+    tester,
+  ) async {
+    CrmApiService.client = MockClient((_) async => studentOk(false));
+    await signIn(tester, tick: true);
+    expect(keychain.map, hasLength(1));
+    final saved = await SavedLoginStore.load();
+    expect(saved?.role, 'student');
+    expect(saved?.login, 'TEST2600001');
+    expect(saved?.password, 'mat-khau-1');
+    // Mật khẩu không nằm trong SharedPreferences.
+    final prefs = await SharedPreferences.getInstance();
+    expect(
+      prefs.getKeys().any((k) => '${prefs.get(k)}'.contains('mat-khau-1')),
+      isFalse,
+    );
+
+    // Mở lại màn đăng nhập: ô đã điền, hộp đã tick.
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(testApp());
+    await tester.pumpAndSettle();
+    final fields = tester
+        .widgetList<TextField>(find.byType(TextField))
+        .toList();
+    expect(fields[0].controller!.text, 'TEST2600001');
+    expect(fields[1].controller!.text, 'mat-khau-1');
+    expect(
+      tester
+          .widget<CheckboxListTile>(find.byKey(const Key('remember-password')))
+          .value,
+      isTrue,
+    );
+  });
+
+  testWidgets('đăng nhập lại không tick: xóa mật khẩu đã lưu', (tester) async {
+    CrmApiService.client = MockClient((_) async => studentOk(false));
+    await SavedLoginStore.save(
+      const SavedLogin('student', 'TEST2600001', 'mat-khau-1'),
+    );
+    await tester.pumpWidget(testApp());
+    await tester.pumpAndSettle();
+    // Bỏ tick rồi đăng nhập.
+    await tester.tap(find.byKey(const Key('remember-password')));
+    await tester.tap(find.text('Đăng nhập'));
+    await tester.pumpAndSettle();
+    expect(keychain.map, isEmpty);
+  });
+
+  testWidgets('máy chủ từ chối mật khẩu đã lưu: xóa nó', (tester) async {
+    CrmApiService.client = MockClient(
+      (_) async => http.Response(
+        jsonEncode({'error': 'Sai mã số sinh viên hoặc mật khẩu.'}),
+        401,
+        headers: {'content-type': 'application/json'},
+      ),
+    );
+    await SavedLoginStore.save(
+      const SavedLogin('student', 'TEST2600001', 'cu'),
+    );
+    await tester.pumpWidget(testApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Đăng nhập'));
+    await tester.pumpAndSettle();
+    expect(keychain.map, isEmpty);
+    expect(find.text('Sai mã số sinh viên hoặc mật khẩu.'), findsOneWidget);
+  });
+
+  testWidgets('phải đổi mật khẩu: không lưu mật khẩu cũ dù đã tick', (
+    tester,
+  ) async {
+    CrmApiService.client = MockClient((_) async => studentOk(true));
+    await signIn(tester, tick: true);
+    expect(find.byType(ChangePasswordScreen), findsOneWidget);
+    expect(keychain.map, isEmpty);
+  });
+
+  test('keychain hỏng: đọc/ghi không ném lỗi', () async {
+    SavedLoginStore.useForTest(_BrokenKv());
+    expect(await SavedLoginStore.load(), isNull);
+    await SavedLoginStore.save(const SavedLogin('student', 'a', 'b'));
+    await SavedLoginStore.clear();
+  });
+}
+
+class _BrokenKv implements SecureKv {
+  @override
+  Future<String?> read(String key) => throw Exception('keychain');
+  @override
+  Future<void> write(String key, String value) => throw Exception('keychain');
+  @override
+  Future<void> delete(String key) => throw Exception('keychain');
 }
 
 Widget _r(BuildContext _) => const LoginScreen();

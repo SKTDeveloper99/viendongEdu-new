@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -20,13 +21,19 @@ class _Keychain implements SecureKv {
     ),
   );
   const _Keychain();
+  // `flutter test` has no keychain plugin: its platform call would never
+  // answer. Tests that care install a fake with [SavedLoginStore.useForTest].
+  static bool get _noPlugin => Platform.environment.containsKey('FLUTTER_TEST');
+
   @override
-  Future<String?> read(String key) => _s.read(key: key);
+  Future<String?> read(String key) async =>
+      _noPlugin ? null : _s.read(key: key);
   @override
-  Future<void> write(String key, String value) =>
-      _s.write(key: key, value: value);
+  Future<void> write(String key, String value) async =>
+      _noPlugin ? null : _s.write(key: key, value: value);
   @override
-  Future<void> delete(String key) => _s.delete(key: key);
+  Future<void> delete(String key) async =>
+      _noPlugin ? null : _s.delete(key: key);
 }
 
 /// "Lưu mật khẩu trên máy này": the login name and password the person chose

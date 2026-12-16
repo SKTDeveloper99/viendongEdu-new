@@ -6,6 +6,7 @@ import '../../services/crm_api_service.dart' show EmsException;
 import '../../theme/vd_motion.dart';
 import '../../theme/vd_tokens.dart';
 import 'gate_field_widgets.dart';
+import 'gate_form_bottom_bar.dart';
 import 'gate_form.dart';
 
 /// Full-screen form of a gate v2 (`kind: form`). `hard`: must be answered;
@@ -216,53 +217,15 @@ class _GateFormScreenState extends State<GateFormScreen> {
                         ),
                       ),
                     ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (_problem != null)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 8),
-                              child: Text(
-                                _problem!,
-                                key: const Key('gate-problem'),
-                                textAlign: TextAlign.center,
-                                style: TextStyle(color: vd.danger),
-                              ),
-                            ),
-                          SizedBox(
-                            width: double.infinity,
-                            child: FilledButton(
-                              key: const Key('gate-submit'),
-                              onPressed: unknown || _sending || _c.busy
-                                  ? null
-                                  : _submit,
-                              style: FilledButton.styleFrom(
-                                backgroundColor: vd.primary,
-                                foregroundColor: vd.onPrimary,
-                                minimumSize: const Size.fromHeight(48),
-                              ),
-                              child: _sending
-                                  ? SizedBox(
-                                      width: 20,
-                                      height: 20,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        color: vd.onPrimary,
-                                      ),
-                                    )
-                                  : Text(_text('button', 'Gửi')),
-                            ),
-                          ),
-                          if (_canSkip)
-                            TextButton(
-                              key: const Key('gate-skip'),
-                              onPressed: _skip,
-                              child: Text(_soft ? 'Để sau' : 'Đóng'),
-                            ),
-                        ],
-                      ),
+                    GateFormBottomBar(
+                      problem: _problem,
+                      sending: _sending,
+                      busy: _c.busy,
+                      blocked: unknown,
+                      button: _text('button', 'Gửi'),
+                      skipLabel: _canSkip ? (_soft ? 'Để sau' : 'Đóng') : null,
+                      onSubmit: _submit,
+                      onSkip: _skip,
                     ),
                   ],
                 ),
