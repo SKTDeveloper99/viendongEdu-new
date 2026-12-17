@@ -1,3 +1,8 @@
+// Fails on purpose until the owner names the next Android versionCode:
+// CI skips it (--exclude-tags release-ledger); run it before any Play upload.
+@Tags(['release-ledger'])
+library;
+
 import 'dart:convert';
 import 'dart:io';
 

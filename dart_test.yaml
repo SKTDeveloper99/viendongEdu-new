@@ -4,3 +4,6 @@ tags:
     #   flutter test --update-goldens --tags golden test/goldens/
     # Skip on CI machines whose text rendering differs:
     #   flutter test --exclude-tags golden
+  release-ledger:
+    # The Play upload ledger guard: red until the next versionCode is named.
+    # CI excludes it; run it by hand before a Play upload.
