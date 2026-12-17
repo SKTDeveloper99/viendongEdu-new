@@ -49,3 +49,6 @@ firebase/infinite/secrets.json
 
 # Golden test failure output (regenerated on every failing run)
 /test/goldens/failures/
+
+# Lane worktrees live inside the repo, never beside it (owner 2026-12-17)
+.claude/worktrees/
