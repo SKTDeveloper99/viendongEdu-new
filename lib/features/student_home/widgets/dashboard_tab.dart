@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../components/student_notices.dart';
 import '../../../core/lantern_gate.dart';
 import '../../../services/app_session.dart';
+import '../../tiep_nhan/tiep_nhan_entry_card.dart';
 
 import '../student_home_view_model.dart';
 import 'board_card.dart';
@@ -49,6 +50,7 @@ class DashboardTab extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  const TiepNhanEntryCard(),
                   StudentNoticeList(
                     notices: vm.notices,
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),

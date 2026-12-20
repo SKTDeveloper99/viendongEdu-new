@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../screens/hv_profile_info_screen.dart';
 import '../../student_papers/papers_screen.dart';
+import '../../tiep_nhan/tiep_nhan_list_screen.dart';
 import '../student_home_view_model.dart';
 import 'profile_menu_card.dart';
 import 'student_id_qr_card.dart';
@@ -115,6 +116,19 @@ class ProfileTab extends StatelessWidget {
                       context,
                       MaterialPageRoute(
                         builder: (_) => const StudentPapersScreen(),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  ProfileMenuCard(
+                    key: const Key('profile-tiep-nhan'),
+                    icon: Icons.handshake_outlined,
+                    label: 'Phiếu tiếp nhận',
+                    subtitle: 'Các lần bạn được thầy cô, phòng ban tiếp',
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const TiepNhanListScreen(),
                       ),
                     ),
                   ),
