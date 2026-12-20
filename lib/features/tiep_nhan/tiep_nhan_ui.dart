@@ -37,6 +37,29 @@ String tiepNhanCloseResult(String? r) => switch (r) {
   _ => '',
 };
 
+/// Blue "Đang chuyển cho X" line, shown only while a transfer is pending.
+class TiepNhanTransferLine extends StatelessWidget {
+  final TiepNhanTicket ticket;
+  const TiepNhanTransferLine(this.ticket, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final name = ticket.transferTo;
+    if (name == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Text(
+        'Đang chuyển cho $name',
+        style: TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+          color: context.vd.info,
+        ),
+      ),
+    );
+  }
+}
+
 /// Status chip label and colours of a ticket.
 class TiepNhanStatusChip extends StatelessWidget {
   final TiepNhanTicket ticket;

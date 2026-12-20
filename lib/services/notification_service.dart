@@ -143,6 +143,17 @@ class NotificationService {
   /// (CRM), học viên → Bảng tin (Vercel noti-backend đã gỡ, 2026-09-25).
   String _routeFor(RemoteMessage message) {
     if (message.data['route'] == '/student/board') return '/student_board';
+    // Tiếp nhận (student): a push about a ticket opens "Phiếu của tôi".
+    if (!AppSession.instance.isGiangVien && !AppSession.instance.isStaff) {
+      final title = (message.notification?.title ?? '').toLowerCase();
+      final type = '${message.data['type'] ?? ''}${message.data['route'] ?? ''}';
+      if (type.contains('tiep_nhan') ||
+          type.contains('tiep-nhan') ||
+          title.contains('phiếu') ||
+          title.contains('tiếp nhận')) {
+        return '/tiep_nhan';
+      }
+    }
     // Overlord slice: a work push opens the item natively — a piece on its one
     // screen, a group post on its group — for teachers and office accounts.
     final session = AppSession.instance;

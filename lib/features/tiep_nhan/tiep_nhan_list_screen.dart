@@ -124,6 +124,7 @@ class _Row extends StatelessWidget {
                       ].where((s) => s.isNotEmpty).join(' · '),
                       style: TextStyle(fontSize: 13, color: vd.inkMuted),
                     ),
+                    TiepNhanTransferLine(ticket),
                   ],
                 ),
               ),

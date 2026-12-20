@@ -85,6 +85,7 @@ class _TiepNhanDetailScreenState extends State<TiepNhanDetailScreen> {
               TiepNhanStatusChip(t),
             ],
           ),
+          TiepNhanTransferLine(t),
           const SizedBox(height: 12),
           _line(context, 'Người tiếp', t.staffName),
           if (t.desk != null) _line(context, 'Bàn / phòng', t.desk!),

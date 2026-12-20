@@ -10,6 +10,12 @@ String? _str(dynamic v) {
   return (s == null || s.isEmpty) ? null : s;
 }
 
+String? _transferTo(dynamic v) {
+  if (v is! Map) return null;
+  final to = v['to'];
+  return to is Map ? _str(to['name']) : null;
+}
+
 class TiepNhanTicket {
   final String id;
   final String ticketNo;
@@ -29,6 +35,9 @@ class TiepNhanTicket {
   final bool needsConfirmation;
   final bool canRate;
 
+  /// Name of who the ticket is being handed to, or null.
+  final String? transferTo;
+
   const TiepNhanTicket({
     required this.id,
     required this.ticketNo,
@@ -47,6 +56,7 @@ class TiepNhanTicket {
     this.studentVerdict,
     this.needsConfirmation = false,
     this.canRate = false,
+    this.transferTo,
   });
 
   factory TiepNhanTicket.fromJson(Map<String, dynamic> j) {
@@ -69,6 +79,7 @@ class TiepNhanTicket {
       studentVerdict: _str(j['student_verdict']),
       needsConfirmation: j['needs_confirmation'] == true,
       canRate: j['can_rate'] == true,
+      transferTo: _transferTo(j['transfer_pending']),
     );
   }
 

@@ -19,13 +19,26 @@ class TiepNhanEntryCard extends StatefulWidget {
   State<TiepNhanEntryCard> createState() => _TiepNhanEntryCardState();
 }
 
-class _TiepNhanEntryCardState extends State<TiepNhanEntryCard> {
+class _TiepNhanEntryCardState extends State<TiepNhanEntryCard>
+    with WidgetsBindingObserver {
   TiepNhanTicket? _pending;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _load();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _load();
   }
 
   Future<void> _load() async {

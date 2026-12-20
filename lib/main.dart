@@ -43,6 +43,7 @@ import 'features/change_password/change_password_screen.dart';
 import 'screens/registration_screen.dart';
 import 'screens/notifications_screen.dart';
 import 'screens/student_board_screen.dart';
+import 'features/tiep_nhan/tiep_nhan_list_screen.dart';
 import 'features/teacher_attendance/teacher_attendance_screen.dart';
 import 'screens/ems_attendance_student_screen.dart';
 import 'screens/profile_edit_screen.dart';
@@ -191,6 +192,7 @@ class MyApp extends StatelessWidget {
         // Bảng tin — thông tin từ EMS, đọc trực tiếp (kéo/pull), không qua
         // chuông đẩy (push) nào.
         '/student_board': (context) => const StudentBoardScreen(),
+        '/tiep_nhan': (context) => const TiepNhanListScreen(),
         '/student_questions': (context) => const StudentQuestionsScreen(),
         // Điểm danh EMS — EMS là nguồn dữ liệu điểm danh chính thức.
         '/ems_attendance_gv': (context) => const EmsAttendanceTeacherScreen(),
