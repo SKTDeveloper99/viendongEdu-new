@@ -155,7 +155,9 @@ class StaffTicketEvent {
 
   /// Plain Vietnamese for the event kinds the server writes; others show raw.
   String get label => switch (kind) {
-    'created' => 'Mở phiếu',
+    'created' || 'opened' => 'Mở phiếu',
+    'student_confirmed' => 'SV xác nhận',
+    'student_verdict' => 'SV đánh giá',
     'updated' || 'update' => 'Cập nhật phiếu',
     'closed' || 'close' => 'Đóng phiếu',
     'reopened' || 'reopen' => 'Mở lại phiếu',
