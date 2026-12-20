@@ -9,6 +9,7 @@ import '../models/crm_identity.dart';
 import '../core/crm_web/crm_web_target.dart';
 import 'conversation_push_route.dart';
 import '../theme/vd_tokens.dart';
+import 'tiep_nhan_push.dart';
 
 part 'notification_service_parts_1.dart';
 
@@ -91,6 +92,10 @@ class NotificationService {
     // Lắng nghe foreground message → hiện popup đẹp
     FirebaseMessaging.onMessage.listen((message) {
       debugPrint('[FCM] foreground message');
+      final s = AppSession.instance;
+      if ((s.isGiangVien || s.isStaff) && isTiepNhanStaffPush(message.data)) {
+        tiepNhanPushTick.value++; // an open Tiếp nhận screen refreshes
+      }
       final title = message.notification?.title ?? '';
       final body = message.notification?.body ?? '';
       if (title.isNotEmpty || body.isNotEmpty) {
@@ -154,6 +159,8 @@ class NotificationService {
     // screen, a group post on its group — for teachers and office accounts.
     final session = AppSession.instance;
     if (session.isGiangVien || session.isStaff) {
+      // Tiếp nhận (staff): data fields only. Opens on the Phiếu tab.
+      if (isTiepNhanStaffPush(message.data)) return '/tiep_nhan_staff/phieu';
       final id = RegExp(r'^[A-Za-z0-9-]{1,64}$');
       final taskId = message.data['task_id']?.toString();
       final spaceId = message.data['space_id']?.toString();

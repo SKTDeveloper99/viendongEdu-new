@@ -60,6 +60,9 @@ extension _WorkHomeServerLed on _WorkHomeScreenState {
   Future<void> _openItem(HomeItem item) async {
     final o = item.open;
     switch (o) {
+      case WebOpen(path: '/tiep-nhan'):
+        // Native for every teacher and office account; no grant involved.
+        await _goNamed('/tiep_nhan_staff');
       case WebOpen(:final path):
         final target = CrmTarget.page(path, label: item.label);
         if (target == null) return;
