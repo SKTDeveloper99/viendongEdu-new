@@ -28,7 +28,23 @@ String tiepNhanTime(DateTime? t) => t == null
     ? ''
     : '${_two(t.hour)}:${_two(t.minute)} ${_two(t.day)}/${_two(t.month)}';
 
-String tiepNhanTitle(TiepNhanTicket t) => t.category ?? 'Đang chờ ghi việc';
+/// Category keys the server stores (LAW T-78) → the label a student reads.
+const _categoryLabels = {
+  'giay_to': 'Giấy tờ',
+  'hoc_phi': 'Học phí',
+  'diem': 'Điểm',
+  'chuyen_lop': 'Chuyển lớp / ngành',
+  'ho_so_nhap_hoc': 'Hồ sơ nhập học',
+  'khieu_nai': 'Khiếu nại',
+  'hoi_dap': 'Hỏi đáp',
+  'khac': 'Việc khác',
+};
+
+String tiepNhanTitle(TiepNhanTicket t) {
+  final c = t.category;
+  if (c == null || c.isEmpty) return 'Đang chờ ghi việc';
+  return _categoryLabels[c] ?? c;
+}
 
 String tiepNhanCloseResult(String? r) => switch (r) {
   'resolved' => 'Đã giải quyết',
