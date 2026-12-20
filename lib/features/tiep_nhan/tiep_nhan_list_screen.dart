@@ -65,7 +65,7 @@ class _TiepNhanListScreenState extends State<TiepNhanListScreen> {
                   ? ListView(
                       children: const [
                         SizedBox(height: 120),
-                        TiepNhanMessage('Bạn chưa có phiếu tiếp nhận nào.'),
+                        TiepNhanMessage('Bạn chưa có phiếu nào.'),
                       ],
                     )
                   : ListView.separated(

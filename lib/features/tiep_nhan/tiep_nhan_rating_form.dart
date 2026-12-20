@@ -140,6 +140,7 @@ class _TiepNhanRatingFormState extends State<TiepNhanRatingForm> {
         ),
         const SizedBox(height: 12),
         FilledButton(
+          style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
           onPressed: _ready && !_busy ? _submit : null,
           child: const Text('Gửi đánh giá'),
         ),
@@ -151,10 +152,12 @@ class _TiepNhanRatingFormState extends State<TiepNhanRatingForm> {
     final on = _done == done;
     return on
         ? FilledButton(
+            style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
             onPressed: () => setState(() => _done = done),
             child: Text(label),
           )
         : OutlinedButton(
+            style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
             onPressed: () => setState(() => _done = done),
             child: Text(label),
           );

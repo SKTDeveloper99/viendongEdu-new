@@ -88,8 +88,11 @@ class _TiepNhanScanScreenState extends State<TiepNhanScanScreen> {
                   }
                 }
               },
-              errorBuilder: (context, error) => const TiepNhanMessage(
-                'Không mở được camera. Bạn có thể nhập 6 số.',
+              errorBuilder: (context, error) => ColoredBox(
+                color: vd.bg,
+                child: const TiepNhanMessage(
+                  'Không mở được camera. Bạn có thể nhập 6 số.',
+                ),
               ),
             ),
           ),
@@ -105,6 +108,7 @@ class _TiepNhanScanScreenState extends State<TiepNhanScanScreen> {
                     _busy
                         ? 'Đang xử lý...'
                         : 'Quét mã trên màn hình của người tiếp bạn',
+                    textAlign: TextAlign.center,
                     style: TextStyle(color: vd.inkMuted),
                   ),
                   const SizedBox(height: 12),
@@ -112,6 +116,9 @@ class _TiepNhanScanScreenState extends State<TiepNhanScanScreen> {
                     children: [
                       Expanded(
                         child: OutlinedButton(
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size(0, 48),
+                          ),
                           onPressed: _busy ? null : _typeDigits,
                           child: const Text('Nhập 6 số'),
                         ),
@@ -119,6 +126,9 @@ class _TiepNhanScanScreenState extends State<TiepNhanScanScreen> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: OutlinedButton(
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size(0, 48),
+                          ),
                           onPressed: () => Navigator.push(
                             context,
                             MaterialPageRoute(

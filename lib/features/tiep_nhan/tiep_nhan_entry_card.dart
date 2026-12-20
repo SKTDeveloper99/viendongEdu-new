@@ -135,21 +135,24 @@ class _TiepNhanEntryCardState extends State<TiepNhanEntryCard>
                   style: TextStyle(color: vd.onPrimary.withValues(alpha: 0.85)),
                 ),
                 const SizedBox(height: 12),
-                Row(
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 8,
                   children: [
                     FilledButton.icon(
                       style: FilledButton.styleFrom(
                         backgroundColor: vd.onPrimary,
                         foregroundColor: vd.primary,
+                        minimumSize: const Size(0, 44),
                       ),
                       onPressed: () =>
                           _go(TiepNhanScanScreen(repo: widget.repo)),
                       icon: const Icon(Icons.qr_code_scanner),
                       label: const Text('Quét mã'),
                     ),
-                    const SizedBox(width: 10),
                     OutlinedButton(
                       style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(0, 44),
                         foregroundColor: vd.onPrimary,
                         side: BorderSide(color: vd.onPrimary),
                       ),

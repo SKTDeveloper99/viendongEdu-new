@@ -110,11 +110,13 @@ class _TiepNhanDetailScreenState extends State<TiepNhanDetailScreen> {
             ),
             const SizedBox(height: 10),
             FilledButton(
+              style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
               onPressed: _busy ? null : () => _confirm(true),
               child: const Text('Đúng, là tôi'),
             ),
             const SizedBox(height: 8),
             OutlinedButton(
+              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
               onPressed: _busy ? null : () => _confirm(false),
               child: const Text('Tôi không có buổi gặp này'),
             ),

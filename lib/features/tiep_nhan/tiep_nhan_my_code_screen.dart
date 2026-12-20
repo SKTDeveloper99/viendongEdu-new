@@ -121,14 +121,17 @@ class _TiepNhanMyCodeScreenState extends State<TiepNhanMyCodeScreen> {
           ),
         ),
         const SizedBox(height: 24),
-        Text(
-          c.spaced,
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontSize: 48,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 4,
-            color: vd.ink,
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            c.spaced,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 48,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 4,
+              color: vd.ink,
+            ),
           ),
         ),
         const SizedBox(height: 16),

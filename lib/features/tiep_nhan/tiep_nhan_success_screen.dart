@@ -46,66 +46,80 @@ class TiepNhanSuccessScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: vd.bg,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            children: [
-              const Spacer(),
-              Container(
-                width: 96,
-                height: 96,
-                decoration: BoxDecoration(
-                  color: vd.successSoft,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(Icons.check_rounded, size: 64, color: vd.success),
-              ),
-              const SizedBox(height: 20),
-              Text(
-                'Đã bắt tay',
-                style: TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.w800,
-                  color: vd.ink,
-                ),
-              ),
-              const SizedBox(height: 16),
-              for (final (i, s) in lines.indexed)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 4),
-                  child: Text(
-                    s,
-                    textAlign: TextAlign.center,
+        child: LayoutBuilder(
+          builder: (context, box) => SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: box.maxHeight - 48),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    width: 96,
+                    height: 96,
+                    decoration: BoxDecoration(
+                      color: vd.successSoft,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.check_rounded,
+                      size: 64,
+                      color: vd.success,
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  Text(
+                    'Đã bắt tay',
                     style: TextStyle(
-                      fontSize: i == 0 ? 20 : 15,
-                      fontWeight: i == 0 ? FontWeight.w700 : FontWeight.w400,
-                      color: i == 0 ? vd.ink : vd.inkMuted,
+                      fontSize: 26,
+                      fontWeight: FontWeight.w800,
+                      color: vd.ink,
                     ),
                   ),
-                ),
-              const Spacer(),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: () => Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) =>
-                          TiepNhanDetailScreen(ticket: ticket, repo: repo),
+                  const SizedBox(height: 16),
+                  for (final (i, s) in lines.indexed)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 4),
+                      child: Text(
+                        s,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: i == 0 ? 20 : 15,
+                          fontWeight: i == 0
+                              ? FontWeight.w700
+                              : FontWeight.w400,
+                          color: i == 0 ? vd.ink : vd.inkMuted,
+                        ),
+                      ),
+                    ),
+                  const SizedBox(height: 24),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      onPressed: () => Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) =>
+                              TiepNhanDetailScreen(ticket: ticket, repo: repo),
+                        ),
+                      ),
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(0, 48),
+                      ),
+                      child: const Text('Xem phiếu'),
                     ),
                   ),
-                  child: const Text('Xem phiếu'),
-                ),
+                  TextButton(
+                    onPressed: () => _notThisPerson(context),
+                    child: const Text('Không phải người này?'),
+                  ),
+                  TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text('Xong'),
+                  ),
+                ],
               ),
-              TextButton(
-                onPressed: () => _notThisPerson(context),
-                child: const Text('Không phải người này?'),
-              ),
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text('Xong'),
-              ),
-            ],
+            ),
           ),
         ),
       ),
