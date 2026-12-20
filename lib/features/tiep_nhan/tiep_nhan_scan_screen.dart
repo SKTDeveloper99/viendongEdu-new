@@ -69,11 +69,11 @@ class _TiepNhanScanScreenState extends State<TiepNhanScanScreen> {
   Widget build(BuildContext context) {
     final vd = context.vd;
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: vd.cameraBackdrop,
       appBar: AppBar(
         title: const Text('Bắt tay'),
-        backgroundColor: Colors.black,
-        foregroundColor: Colors.white,
+        backgroundColor: vd.cameraBackdrop,
+        foregroundColor: vd.onCamera,
       ),
       body: Column(
         children: [

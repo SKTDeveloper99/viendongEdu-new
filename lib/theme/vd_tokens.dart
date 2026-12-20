@@ -68,6 +68,11 @@ class VdTokens extends ThemeExtension<VdTokens> {
   Color get qrInk => const Color(0xFF000000);
   Color get qrPaper => const Color(0xFFFFFFFF);
 
+  /// Live camera preview screens: opaque black backdrop with white
+  /// foreground, the same in both themes.
+  Color get cameraBackdrop => const Color(0xFF000000);
+  Color get onCamera => const Color(0xFFFFFFFF);
+
   /// The school's brand colours. The crest always sits on white paper, in
   /// light and dark mode alike (VP order 18/11), so these do not change with
   /// the theme. [brandRed] is the red of the crest's name plate.
