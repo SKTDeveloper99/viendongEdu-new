@@ -110,7 +110,7 @@ class _TiepNhanRatingFormState extends State<TiepNhanRatingForm> {
           ],
         ),
         Text(
-          'Chỉ Ban Giám hiệu đọc đánh giá.',
+          'Đánh giá của bạn giúp nhà trường phục vụ tốt hơn.',
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 12, color: vd.inkMuted),
         ),
