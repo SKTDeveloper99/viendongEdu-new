@@ -24,7 +24,7 @@ class LoginRoleTab extends StatelessWidget {
         duration: const Duration(milliseconds: 150),
         padding: const EdgeInsets.symmetric(vertical: 10),
         decoration: BoxDecoration(
-          color: selected ? context.vd.accent : Colors.transparent,
+          color: selected ? context.vd.primary : Colors.transparent,
           borderRadius: BorderRadius.circular(9),
         ),
         alignment: Alignment.center,
@@ -32,7 +32,7 @@ class LoginRoleTab extends StatelessWidget {
           label,
           style: TextStyle(
             fontWeight: FontWeight.w600,
-            color: selected ? context.vd.onPrimary : context.vd.accent,
+            color: selected ? context.vd.onPrimary : context.vd.primary,
           ),
         ),
       ),

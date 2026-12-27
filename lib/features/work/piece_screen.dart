@@ -31,7 +31,6 @@ part 'piece_screen_parts_2.dart';
 part 'piece_screen_parts_3.dart';
 part 'piece_screen_parts_4.dart';
 part 'piece_screen_giver.dart';
-part 'piece_people.dart';
 
 /// One piece of work on ONE screen (Overlord slice): what it is, where it
 /// came from (a calendar line, a Nhóm), its files, each person's part with

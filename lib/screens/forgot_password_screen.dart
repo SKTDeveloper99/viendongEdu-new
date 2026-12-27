@@ -155,8 +155,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     fillColor: context.vd.accentSoft,
     labelText: label,
     hintText: hint,
-    labelStyle: TextStyle(color: context.vd.accent),
-    prefixIcon: Icon(icon, color: context.vd.accent),
+    labelStyle: TextStyle(color: context.vd.primary),
+    prefixIcon: Icon(icon, color: context.vd.primary),
     suffixIcon: suffix,
     border: OutlineInputBorder(
       borderRadius: BorderRadius.circular(12),
@@ -212,7 +212,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   hint: 'ngày/tháng/năm, VD 09/03/2004',
                   suffix: IconButton(
                     tooltip: 'Chọn trên lịch',
-                    icon: Icon(Icons.calendar_month, color: vd.accent),
+                    icon: Icon(Icons.calendar_month, color: vd.primary),
                     onPressed: _sending ? null : _pickDate,
                   ),
                 ),

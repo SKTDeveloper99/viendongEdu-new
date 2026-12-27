@@ -14,6 +14,8 @@ import 'package:viendongedu2_flutter/features/student_home/student_home_view_mod
 import 'package:viendongedu2_flutter/features/student_home/widgets/qr_tab.dart';
 import 'package:viendongedu2_flutter/models/crm_student_exams.dart';
 import 'package:viendongedu2_flutter/models/crm_student_schedule.dart';
+import 'package:viendongedu2_flutter/screens/login_role_tab.dart';
+import 'package:viendongedu2_flutter/screens/stale_note.dart';
 import 'package:viendongedu2_flutter/features/student_exam/student_exam_screen.dart';
 import 'package:viendongedu2_flutter/services/app_session.dart';
 import 'package:viendongedu2_flutter/services/crm_api_service.dart';
@@ -87,6 +89,36 @@ void main() {
     expect(qr.backgroundColor, const Color(0xFFFFFFFF));
     expect(qr.dataModuleStyle.color, _black);
     expect(qr.eyeStyle.color, _black);
+  });
+
+  testWidgets('stale note and role tabs use readable tokens', (t) async {
+    for (final (theme, vd) in [
+      (VdTheme.light(), VdTokens.light),
+      (VdTheme.dark(), VdTokens.dark),
+    ]) {
+      await t.pumpWidget(
+        MaterialApp(
+          theme: theme,
+          home: Scaffold(
+            body: Column(
+              children: [
+                StaleNote(DateTime(2026, 11, 14)),
+                LoginRoleTab(
+                  label: 'Giảng viên',
+                  selected: false,
+                  enabled: true,
+                  onTap: () {},
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      final note = find.textContaining('dữ liệu cũ');
+      expect(t.widget<Text>(note).style?.color, vd.inkMuted);
+      expect(_colorOf(t, 'Giảng viên'), vd.primary);
+    }
   });
 
   group('Lịch thi states in dark mode', () {

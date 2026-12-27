@@ -27,7 +27,7 @@ class StudentExamCard extends StatelessWidget {
   const StudentExamCard({super.key, required this.exam});
 
   Color _loaiColor(BuildContext context) =>
-      exam.loaiThi.contains('Giữa') ? context.vd.info : context.vd.accent;
+      exam.loaiThi.contains('Giữa') ? context.vd.info : context.vd.primary;
 
   @override
   Widget build(BuildContext context) {

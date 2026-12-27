@@ -157,7 +157,7 @@ Color scoreTone(VdTokens vd, Object? levelCode) => switch ('$levelCode') {
   'KHONG_DAT' => vd.danger,
   'CHUA_DAT' => vd.warning,
   'TOT' => vd.success,
-  'VUOT_MUC' => vd.accent,
+  'VUOT_MUC' => vd.primary,
   _ => vd.inkMuted,
 };
 
@@ -329,7 +329,7 @@ class ScorePicker extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 2),
-          Text(legend, style: TextStyle(fontSize: 11, color: vd.inkFaint)),
+          Text(legend, style: TextStyle(fontSize: 11, color: vd.inkMuted)),
         ],
       ),
     );

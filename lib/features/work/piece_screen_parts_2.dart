@@ -198,7 +198,6 @@ extension _PieceScreenStatePart2 on _PieceScreenState {
             AppSession.instance.isStaff && mine == null ||
             _assignments.any((a) => a.containsKey('score_state'))) ...[
           _section(vd, 'Người nhận ($total)'),
-          if (_canManagePeople) _addPeopleButton(),
           for (final a in _assignments) _person(vd, a),
         ],
         _section(vd, 'Trao đổi (${_comments.length})'),
@@ -251,12 +250,12 @@ extension _PieceScreenStatePart2 on _PieceScreenState {
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 14, color: vd.accent),
+        Icon(icon, size: 14, color: vd.primary),
         const SizedBox(width: 6),
         Flexible(
           child: Text(
             text,
-            style: TextStyle(fontSize: 12, color: vd.accent),
+            style: TextStyle(fontSize: 12, color: vd.primary),
             overflow: TextOverflow.ellipsis,
           ),
         ),

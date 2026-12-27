@@ -51,7 +51,7 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.text('OK')); // the day offered
     await t.pumpAndSettle();
-    await t.tap(find.text('OK')); // the time offered: 17:00
+    await t.tap(find.byKey(const ValueKey('time-ok'))); // the time offered: 17:00
     await t.pumpAndSettle();
     expect(find.textContaining('Hạn 17:00 '), findsOneWidget);
     expect(find.text('Chọn hạn (ngày và giờ)'), findsNothing);
@@ -98,7 +98,7 @@ void main() {
     await t.tap(find.text('2')); // 2 May 2030
     await t.tap(find.text('OK'));
     await t.pumpAndSettle();
-    await t.tap(find.text('OK')); // time kept: 10:00
+    await t.tap(find.byKey(const ValueKey('time-ok'))); // time kept: 10:00
     await t.pumpAndSettle();
     expect(patches, [
       {'due_at': '2030-05-02T10:00:00+07:00'},

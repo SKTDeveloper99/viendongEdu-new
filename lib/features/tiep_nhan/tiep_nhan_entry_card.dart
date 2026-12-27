@@ -119,7 +119,7 @@ class _TiepNhanEntryCardState extends State<TiepNhanEntryCard>
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        'Bắt tay với thầy cô / phòng ban',
+                        'Gặp thầy cô / phòng ban',
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w800,

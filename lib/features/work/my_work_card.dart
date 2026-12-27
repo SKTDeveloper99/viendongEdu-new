@@ -96,7 +96,7 @@ class _Card extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     trailing,
-                    style: TextStyle(color: vd.inkFaint, fontSize: 12),
+                    style: TextStyle(color: vd.inkMuted, fontSize: 12),
                   ),
                 ],
               ],

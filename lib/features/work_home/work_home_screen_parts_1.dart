@@ -253,6 +253,10 @@ extension _WorkHomeScreenStatePart1 on _WorkHomeScreenState {
                 padding: EdgeInsets.zero,
                 physics: const AlwaysScrollableScrollPhysics(),
                 children: [
+                  const SeasonStrip(
+                    padding: EdgeInsets.fromLTRB(16, 14, 16, 0),
+                    radius: 18,
+                  ),
                   SizedBox(
                     // On the day of a greeting a small phone may scroll a
                     // little rather than squeeze the places below their

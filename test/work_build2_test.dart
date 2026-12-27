@@ -263,6 +263,12 @@ void main() {
                 'assignee_user_id': 'U1',
                 'status': 'in_progress',
               },
+              {
+                'id': 'A2',
+                'teacher_name': 'Ba',
+                'assignee_user_id': 'U2',
+                'status': 'assigned',
+              },
             ],
           },
         });
@@ -276,12 +282,18 @@ void main() {
     });
     await t.pumpWidget(_app(const PieceScreen(taskId: 'T1')));
     await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('piece-edit')));
+    await t.pumpAndSettle();
     expect(find.byKey(const ValueKey('piece-add-people')), findsNothing);
     expect(find.byKey(const ValueKey('piece-remove-A1')), findsNothing);
+    await t.tap(find.text('Đóng'));
+    await t.pumpAndSettle();
 
     WorkSwitch.v2.value = true;
     await t.pumpWidget(_app(const SizedBox()));
     await t.pumpWidget(_app(const PieceScreen(taskId: 'T1')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('piece-edit')));
     await t.pumpAndSettle();
     expect(find.byKey(const ValueKey('piece-add-people')), findsOneWidget);
     await t.ensureVisible(find.byKey(const ValueKey('piece-remove-A1')));

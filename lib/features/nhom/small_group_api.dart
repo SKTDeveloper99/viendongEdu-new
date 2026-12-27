@@ -1,4 +1,5 @@
 import '../../services/crm_api_service.dart';
+import '../work/due_time.dart' show vnDueIso;
 
 /// Small groups and tables (Overlord slice; server migrations 181–182).
 abstract final class SmallGroupApi {
@@ -48,7 +49,7 @@ abstract final class SmallGroupApi {
       'title': title,
       if (description != null && description.isNotEmpty)
         'description': description,
-      if (dueAt != null) 'due_at': dueAt.toUtc().toIso8601String(),
+      if (dueAt != null) 'due_at': vnDueIso(dueAt),
       if (listTitle != null && listTitle.isNotEmpty)
         'list': {'title': listTitle, 'columns': columns},
     },

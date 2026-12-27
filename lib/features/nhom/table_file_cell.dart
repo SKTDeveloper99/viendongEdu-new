@@ -194,7 +194,7 @@ class TableFileCell extends StatelessWidget {
             ),
           ),
         if (files.isEmpty)
-          Text('—', style: TextStyle(color: vd.inkFaint))
+          Text('—', style: TextStyle(color: vd.inkMuted))
         else
           Text(
             files.length > shown.length

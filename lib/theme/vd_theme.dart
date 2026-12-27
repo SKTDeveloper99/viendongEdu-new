@@ -42,7 +42,13 @@ class VdTheme {
       primary: t.primary,
       onPrimary: t.onPrimary,
       secondary: t.accent,
-      onSecondary: t.onPrimary,
+      // White is too weak on the light accent; ink reads there.
+      onSecondary: brightness == Brightness.light ? t.ink : t.onPrimary,
+      // Unset, tertiary falls back to accent (time picker AM/PM).
+      tertiary: t.primary,
+      onTertiary: t.onPrimary,
+      tertiaryContainer: t.accentSoft,
+      onTertiaryContainer: t.ink,
       primaryContainer: t.accentSoft,
       onPrimaryContainer: t.ink,
       secondaryContainer: t.accentSoft,
@@ -70,6 +76,7 @@ class VdTheme {
       fontFamily: fontFamily,
       colorScheme: scheme,
       scaffoldBackgroundColor: t.bg,
+      hintColor: t.inkMuted,
       extensions: <ThemeExtension<dynamic>>[t],
     );
     return base.copyWith(
@@ -110,7 +117,7 @@ class VdTheme {
       dividerTheme: DividerThemeData(color: t.hairline),
       inputDecorationTheme: InputDecorationTheme(
         fillColor: t.surface,
-        hintStyle: TextStyle(color: t.inkFaint),
+        hintStyle: TextStyle(color: t.inkMuted),
         labelStyle: TextStyle(color: t.inkMuted),
         enabledBorder: OutlineInputBorder(
           borderSide: BorderSide(color: t.hairline),
@@ -125,7 +132,7 @@ class VdTheme {
       snackBarTheme: SnackBarThemeData(
         backgroundColor: t.ink,
         contentTextStyle: TextStyle(color: t.bg),
-        actionTextColor: t.accent,
+        actionTextColor: t.accentSoft,
       ),
       chipTheme: ChipThemeData(
         backgroundColor: t.surfaceAlt,

@@ -39,7 +39,8 @@ abstract final class GiveV2Api {
     DateTime? due,
     required List<String> people,
     List<String> partners = const [],
-    List<({String title, DateTime? due})> items = const [],
+    // A job's own [people] are empty when it goes to the form's [people].
+    List<({String title, DateTime? due, List<String> people})> items = const [],
     GiveOptions? options, // null: the form as before Build 2
     GiveExtras? extras,
     required String requestId,
@@ -66,6 +67,19 @@ abstract final class GiveV2Api {
               {
                 'title': item.title,
                 if (item.due != null) 'due_at': vnDueIso(item.due!),
+                if (item.people.isNotEmpty) 'assignee_user_ids': item.people,
+                // With items the server reads partners per job only; a
+                // receiver of a job is not also its partner.
+                if (partners.any(
+                  (p) =>
+                      !(item.people.isEmpty ? people : item.people).contains(p),
+                ))
+                  'partner_user_ids': [
+                    for (final p in partners)
+                      if (!(item.people.isEmpty ? people : item.people)
+                          .contains(p))
+                        p,
+                  ],
               },
           ],
         if (descriptionWithLink.isNotEmpty) 'description': descriptionWithLink,
@@ -76,13 +90,16 @@ abstract final class GiveV2Api {
           'viewer_user_ids': extras.viewers.keys.toList(),
         if (items.isEmpty && due != null) 'due_at': vnDueIso(due),
         'assignee_user_ids': people,
-        if (partners.isNotEmpty) 'partner_user_ids': partners,
+        if (items.isEmpty && partners.isNotEmpty) 'partner_user_ids': partners,
         if (options != null) 'priority': options.priority,
         'requires_review': options?.review ?? true,
         if (options != null && options.minFiles > 0)
           'min_submission_files': options.minFiles,
-        if (options != null && items.isEmpty)
-          'assignment_mode': separate ? 'separate' : 'shared',
+        // With items the server applies it inside each job.
+        if (options != null)
+          'assignment_mode': items.isEmpty
+              ? (separate ? 'separate' : 'shared')
+              : options.mode,
         'client_request_id': requestId,
       },
     );

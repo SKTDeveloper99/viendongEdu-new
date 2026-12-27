@@ -71,7 +71,7 @@ class _TiepNhanScanScreenState extends State<TiepNhanScanScreen> {
     return Scaffold(
       backgroundColor: vd.cameraBackdrop,
       appBar: AppBar(
-        title: const Text('Bắt tay'),
+        title: const Text('Gặp thầy cô / phòng ban'),
         backgroundColor: vd.cameraBackdrop,
         foregroundColor: vd.onCamera,
       ),

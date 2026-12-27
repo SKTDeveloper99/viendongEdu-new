@@ -79,7 +79,7 @@ class _HvProfileInfoScreenState extends State<HvProfileInfoScreen> {
               padding: const EdgeInsets.fromLTRB(16, 48, 16, 20),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [context.vd.primary, context.vd.accent],
+                  colors: [context.vd.primary, context.vd.primaryGlow],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
@@ -126,7 +126,7 @@ class _HvProfileInfoScreenState extends State<HvProfileInfoScreen> {
                                   size: 48, color: context.vd.inkFaint),
                               const SizedBox(height: 12),
                               Text(_error!,
-                                  style: TextStyle(color: context.vd.inkFaint),
+                                  style: TextStyle(color: context.vd.inkMuted),
                                   textAlign: TextAlign.center),
                               const SizedBox(height: 16),
                               ElevatedButton(
@@ -233,7 +233,7 @@ class _InfoRow extends StatelessWidget {
           SizedBox(
             width: 110,
             child: Text(label,
-                style: TextStyle(fontSize: 13, color: context.vd.inkFaint)),
+                style: TextStyle(fontSize: 13, color: context.vd.inkMuted)),
           ),
           Expanded(
             child: Text(value,

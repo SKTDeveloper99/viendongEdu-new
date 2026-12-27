@@ -289,7 +289,7 @@ class _TableScreenState extends State<TableScreen> {
                                             overflow: TextOverflow.ellipsis,
                                             style: TextStyle(
                                               color: v.isEmpty
-                                                  ? vd.inkFaint
+                                                  ? vd.inkMuted
                                                   : vd.ink,
                                             ),
                                           ),

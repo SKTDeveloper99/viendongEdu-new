@@ -2,8 +2,11 @@ import 'rolling_count.dart';
 import 'package:flutter/material.dart';
 
 import '../core/greeting.dart';
+import '../core/remote/app_settings.dart';
+import '../features/season/season_scene_host.dart';
 import '../theme/vd_tokens.dart';
 import 'greeting_doodle.dart';
+import 'status_bar_icons.dart';
 import 'vd_pressable.dart';
 
 /// Compact home header on the header gradient: greeting by device time, name,
@@ -46,6 +49,15 @@ class HomeHeaderBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.vd;
     final top = MediaQuery.paddingOf(context).top;
+    // Every home has this header, so the season's opening starts here.
+    // The clock and battery sit on the dark header in both themes.
+    return StatusBarIcons(
+      onDark: true,
+      child: SeasonSceneHost(child: _bar(context, t, top)),
+    );
+  }
+
+  Widget _bar(BuildContext context, VdTokens t, double top) {
     return Container(
       width: double.infinity,
       padding: EdgeInsets.fromLTRB(20, (top < 24 ? 24 : top) + 8, 16, 16),
@@ -85,13 +97,7 @@ class HomeHeaderBar extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              greetingFor(now),
-              style: TextStyle(
-                fontSize: 13,
-                color: t.onHeader.withValues(alpha: 0.85),
-              ),
-            ),
+            _greeting(t, fits),
             const SizedBox(height: 2),
             // A long name ellipsizes before reaching the doodle.
             Padding(
@@ -133,6 +139,31 @@ class HomeHeaderBar extends StatelessWidget {
       for (final a in actions) ...[a, const SizedBox(width: 6)],
       _bell(t),
     ],
+  );
+
+  /// The season's greeting while it runs, else the time of day.
+  Widget _greeting(VdTokens t, bool fits) => ValueListenableBuilder<int>(
+    valueListenable: AppSettings.changes,
+    builder: (_, _, _) {
+      final season = AppSettings.current.season;
+      final own = season != null && season.isLive(now) ? season.greeting : null;
+      final text = Text(
+        own ?? greetingFor(now),
+        maxLines: own == null ? null : 1,
+        overflow: own == null ? null : TextOverflow.ellipsis,
+        style: TextStyle(
+          fontSize: 13,
+          color: t.onHeader.withValues(alpha: 0.85),
+        ),
+      );
+      // A long greeting ellipsizes before reaching the doodle.
+      return own == null
+          ? text
+          : Padding(
+              padding: EdgeInsets.only(right: fits ? 64 : 0),
+              child: text,
+            );
+    },
   );
 
   Widget _chip(VdTokens t, String text) => Container(

@@ -56,6 +56,17 @@ extension _PieceScreenStateGiver on _PieceScreenState {
     );
   }
 
+  /// Huỷ việc: the creator's, while someone's part is open and nobody has
+  /// ever handed in (the server re-checks both).
+  bool get _canCancel =>
+      _iGave &&
+      _assignments.any((a) => a['status'] != 'cancelled') &&
+      !_assignments.any(
+        (a) =>
+            const {'submitted', 'in_review', 'done'}.contains(a['status']) ||
+            ((a['submission_attempts'] as List?) ?? const []).isNotEmpty,
+      );
+
   /// App-bar actions for the giver; the server still decides (its 403 shows).
   List<Widget> _giverActions() {
     final t = _task;
@@ -83,19 +94,61 @@ extension _PieceScreenStateGiver on _PieceScreenState {
     ];
   }
 
+  /// Sửa: the one place for the text, the deadline, the people and Huỷ việc.
   Future<void> _editPiece() async {
     final t = _task!;
-    final changes = await PieceEditSheet.show(
+    final result = await PieceEditSheet.show(
       context,
+      taskId: widget.taskId,
       title: '${t['title'] ?? ''}',
       description: t['description'] as String?,
       dueAt: t['due_at'] as String?,
+      // People management stays behind the Build 2 switch.
+      people: () => WorkSwitch.v2.value ? _assignments : null,
+      canCancel: () => _canCancel,
+      changePeople: _changePeople,
+      reload: () => _load(quiet: true),
     );
-    if (changes == null || changes.isEmpty || !mounted) return;
-    await _run(
-      'Đã lưu thay đổi.',
-      () => PieceGiverApi.edit(widget.taskId, changes),
-    );
+    if (!mounted) return;
+    if (result == true) {
+      showSuccessSnack(context, 'Đã huỷ việc.');
+      // Back to the list, which reloads; opened on its own, reload here.
+      if (Navigator.canPop(context)) {
+        Navigator.pop(context);
+      } else {
+        await _load(quiet: true);
+      }
+    } else if (result is Map<String, dynamic> && result.isNotEmpty) {
+      await _run(
+        'Đã lưu thay đổi.',
+        () => PieceGiverApi.edit(widget.taskId, result),
+      );
+    }
+  }
+
+  /// Adding or removing applies at once; the answer is the server's refusal,
+  /// for the sheet to show, or null.
+  Future<String?> _changePeople(
+    String done,
+    Future<void> Function() action,
+  ) async {
+    try {
+      await action();
+      if (!mounted) return null;
+      showSuccessSnack(context, done);
+      await _load(quiet: true);
+      return null;
+    } on EmsException catch (e) {
+      if (!mounted) return null;
+      if (e.statusCode == 401) {
+        handleCrmAuthError(context, e);
+        return null;
+      }
+      await _load(quiet: true);
+      return e.message;
+    } catch (_) {
+      return 'Không kết nối được máy chủ.';
+    }
   }
 
   Future<void> _remindAll() async {

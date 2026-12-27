@@ -15,7 +15,7 @@ class ExamHeader extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 48, 16, 20),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [context.vd.primary, context.vd.accent],
+          colors: [context.vd.primary, context.vd.primaryGlow],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),

@@ -6,7 +6,7 @@ import '../../../theme/vd_tokens.dart';
 Color gradeLetterColor(String letter, VdTokens t) => switch (letter) {
       'A' => t.success,
       'B+' || 'B' => t.info,
-      'C+' || 'C' => t.accent,
+      'C+' || 'C' => t.primary,
       'D+' || 'D' => t.inkMuted,
       'F' => t.danger,
       _ => t.inkMuted,

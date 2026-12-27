@@ -136,7 +136,7 @@ class _InfiniteScreenState extends State<InfiniteScreen> {
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
       child: Text(
         'Chạm vào điểm trên bản đồ để mở nhiệm vụ.',
-        style: TextStyle(color: context.vd.inkFaint, fontSize: 12),
+        style: TextStyle(color: context.vd.inkMuted, fontSize: 12),
       ),
     ),
     LobbyHero(

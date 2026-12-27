@@ -312,7 +312,7 @@ class _NhomScreenState extends State<NhomScreen> {
           ),
           bottom: TabBar(
             labelColor: vd.onHeader,
-            unselectedLabelColor: vd.onHeader.withValues(alpha: 0.7),
+            unselectedLabelColor: vd.onHeader.withValues(alpha: 0.85),
             indicatorColor: vd.onHeader,
             tabs: [
               const Tab(text: 'Bảng tin'),

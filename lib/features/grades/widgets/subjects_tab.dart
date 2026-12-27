@@ -122,7 +122,7 @@ class SubjectFilterChip extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: selected
-                        ? context.vd.onPrimary.withValues(alpha: 0.25)
+                        ? context.vd.primaryVeil
                         : context.vd.surfaceAlt,
                     borderRadius: BorderRadius.circular(10),
                   ),

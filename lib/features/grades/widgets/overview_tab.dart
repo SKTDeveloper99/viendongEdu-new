@@ -56,7 +56,7 @@ class OverviewTab extends StatelessWidget {
               padding: const EdgeInsets.all(22),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [context.vd.primary, context.vd.accent],
+                  colors: [context.vd.primary, context.vd.primaryGlow],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
@@ -78,7 +78,7 @@ class OverviewTab extends StatelessWidget {
                         Text(
                           'ĐTB tích lũy',
                           style: TextStyle(
-                            color: context.vd.onPrimary.withValues(alpha: 0.7),
+                            color: context.vd.onPrimary,
                             fontSize: 13,
                             fontWeight: FontWeight.w500,
                           ),
@@ -110,7 +110,7 @@ class OverviewTab extends StatelessWidget {
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: context.vd.onPrimary.withValues(alpha: 0.22),
+                            color: context.vd.primaryVeil,
                             borderRadius: BorderRadius.circular(20),
                           ),
                           child: Text(

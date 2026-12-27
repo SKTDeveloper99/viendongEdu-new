@@ -16,7 +16,7 @@ class ClassDetailHeader extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 48, 16, 20),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [context.vd.primary, context.vd.accent],
+          colors: [context.vd.primary, context.vd.primaryGlow],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -33,7 +33,7 @@ class ClassDetailHeader extends StatelessWidget {
                   color: context.vd.onPrimary)),
           const SizedBox(height: 4),
           Text(semTen,
-              style: TextStyle(color: context.vd.onPrimary.withValues(alpha: 0.7), fontSize: 13)),
+              style: TextStyle(color: context.vd.onPrimary, fontSize: 13)),
         ],
       ),
     );

@@ -104,7 +104,7 @@ class _QuestActionsState extends State<QuestActions> {
       ],
       if (q.hint != null && q.kind != QuestKind.qr) ...[
         const SizedBox(height: 6),
-        Text(q.hint!, style: TextStyle(color: vd.inkFaint, fontSize: 12)),
+        Text(q.hint!, style: TextStyle(color: vd.inkMuted, fontSize: 12)),
       ],
       const SizedBox(height: 10),
       Wrap(

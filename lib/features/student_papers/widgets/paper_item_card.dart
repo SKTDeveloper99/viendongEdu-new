@@ -91,7 +91,7 @@ class PaperItemCard extends StatelessWidget {
               ].join('  ·  '),
               style: TextStyle(
                 fontSize: 13,
-                color: item.overdue ? vd.danger : vd.inkFaint,
+                color: item.overdue ? vd.danger : vd.inkMuted,
               ),
             ),
             if (item.reasons.isNotEmpty) ...[

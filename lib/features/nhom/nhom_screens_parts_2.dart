@@ -86,7 +86,7 @@ extension _NhomScreenStatePart2 on _NhomScreenState {
               backgroundColor: vd.accentSoft,
               child: Text(
                 _initialOf('${m['full_name'] ?? ''}'),
-                style: TextStyle(color: vd.accent),
+                style: TextStyle(color: vd.primary),
               ),
             ),
             title: Text('${m['teacher_name'] ?? m['full_name'] ?? ''}'),

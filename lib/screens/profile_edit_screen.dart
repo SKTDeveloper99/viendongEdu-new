@@ -163,7 +163,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
             padding: const EdgeInsets.fromLTRB(16, 48, 16, 20),
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [context.vd.primary, context.vd.accent],
+                colors: [context.vd.primary, context.vd.primaryGlow],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -193,7 +193,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
                           children: [
                             Icon(Icons.error_outline, size: 48, color: context.vd.inkFaint),
                             const SizedBox(height: 12),
-                            Text(_error!, style: TextStyle(color: context.vd.inkFaint), textAlign: TextAlign.center),
+                            Text(_error!, style: TextStyle(color: context.vd.inkMuted), textAlign: TextAlign.center),
                             const SizedBox(height: 16),
                             ElevatedButton(
                               onPressed: _fetch,

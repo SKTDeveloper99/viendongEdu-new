@@ -45,7 +45,7 @@ class RegistrationPeriodCard extends StatelessWidget {
                 if (period.startAt != null && period.endAt != null)
                   Text(
                     '${_fmtDate(period.startAt)} – ${_fmtDate(period.endAt)}',
-                    style: TextStyle(fontSize: 12, color: context.vd.inkFaint),
+                    style: TextStyle(fontSize: 12, color: context.vd.inkMuted),
                   ),
               ],
             ),
@@ -96,7 +96,7 @@ class RegistrationResultCard extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   result.classCode ?? offeringClassCode ?? '–',
-                  style: TextStyle(fontSize: 11, color: context.vd.inkFaint),
+                  style: TextStyle(fontSize: 11, color: context.vd.inkMuted),
                 ),
                 if (isEms && !result.syncedToIms) ...[
                   const SizedBox(height: 4),
@@ -104,7 +104,7 @@ class RegistrationResultCard extends StatelessWidget {
                     'Đã ghi nhận, Phòng Đào tạo chưa xác nhận.',
                     style: TextStyle(
                       fontSize: 10,
-                      color: context.vd.accent,
+                      color: context.vd.primary,
                       fontStyle: FontStyle.italic,
                     ),
                   ),
