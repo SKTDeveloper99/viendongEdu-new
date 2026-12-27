@@ -28,7 +28,7 @@ class TeacherDaySummaryNumber extends StatelessWidget {
           label,
           textAlign: TextAlign.center,
           style: TextStyle(
-            color: context.vd.onPrimary.withValues(alpha: 0.7),
+            color: context.vd.onPrimary,
             fontSize: 10,
           ),
         ),

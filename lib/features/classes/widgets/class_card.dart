@@ -39,7 +39,7 @@ class ClassCard extends StatelessWidget {
               height: 96,
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [context.vd.primary, context.vd.accent],
+                  colors: [context.vd.primary, context.vd.primaryGlow],
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                 ),

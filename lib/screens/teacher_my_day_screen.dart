@@ -118,7 +118,7 @@ class _TeacherMyDayScreenState extends State<TeacherMyDayScreen> {
                 : 'Đã ghi nhận phản hồi chính thức.',
           ),
           backgroundColor: result.requiresApproval
-              ? context.vd.accent
+              ? context.vd.warning
               : context.vd.success,
         ),
       );
@@ -445,7 +445,7 @@ class _DaySummary extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [context.vd.primary, context.vd.accent],
+          colors: [context.vd.primary, context.vd.primaryGlow],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),

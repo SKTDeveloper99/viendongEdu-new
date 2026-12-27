@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../data/teacher_conversations_repository.dart';
 import '../../models/teacher_conversation_models.dart';
 import '../../services/crm_session_guard.dart';
+import '../../theme/vd_tokens.dart';
 import 'conversation_inbox_view_model.dart';
 import 'conversation_thread_screen.dart';
 import 'new_conversation_screen.dart';
@@ -98,6 +99,9 @@ class _TeacherConversationsScreenState extends State<TeacherConversationsScreen>
       title: const Text('Tin nhắn'),
       bottom: TabBar(
         controller: _tabs,
+        labelColor: context.vd.onHeader,
+        unselectedLabelColor: context.vd.onHeader.withValues(alpha: 0.85),
+        indicatorColor: context.vd.onHeader,
         tabs: const [
           Tab(text: 'Đang mở'),
           Tab(text: 'Đã xong'),

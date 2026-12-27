@@ -69,7 +69,8 @@ class TiepNhanSuccessScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 20),
                   Text(
-                    'Đã bắt tay',
+                    'Đã ghi nhận buổi gặp',
+                    textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 26,
                       fontWeight: FontWeight.w800,

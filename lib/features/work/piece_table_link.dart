@@ -125,7 +125,7 @@ class _PieceTableLinkState extends State<PieceTableLink> {
         style: TextStyle(fontWeight: FontWeight.w600, color: vd.ink),
       ),
       if (rows.isEmpty)
-        Text('Chưa có dòng.', style: TextStyle(color: vd.inkFaint)),
+        Text('Chưa có dòng.', style: TextStyle(color: vd.inkMuted)),
       for (final r in rows)
         for (final c in cols)
           Padding(

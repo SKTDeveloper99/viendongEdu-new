@@ -30,7 +30,7 @@ class ClassManagerHeader extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 48, 16, 20),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [context.vd.primary, context.vd.accent],
+          colors: [context.vd.primary, context.vd.primaryGlow],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -59,7 +59,7 @@ class ClassManagerHeader extends StatelessWidget {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: context.vd.onPrimary.withValues(alpha: 0.25),
+                    color: context.vd.primaryVeil,
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(

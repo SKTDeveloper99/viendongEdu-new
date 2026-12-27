@@ -18,6 +18,8 @@ class VdTokens extends ThemeExtension<VdTokens> {
     required this.onPrimary,
     required this.accent,
     required this.accentSoft,
+    required this.primaryGlow,
+    required this.primaryVeil,
     required this.headerTop,
     required this.headerBottom,
     required this.onHeader,
@@ -45,6 +47,12 @@ class VdTokens extends ThemeExtension<VdTokens> {
   final Color onPrimary;
   final Color accent;
   final Color accentSoft;
+
+  /// Far end of the primary header gradient: [onPrimary] stays readable on it.
+  final Color primaryGlow;
+
+  /// Translucent badge fill on that gradient; keeps [onPrimary] readable.
+  final Color primaryVeil;
   final Color headerTop;
   final Color headerBottom;
   final Color onHeader;
@@ -89,20 +97,22 @@ class VdTokens extends ThemeExtension<VdTokens> {
     surfaceAlt: Color(0xFFF4EDE1),
     ink: Color(0xFF231E1A),
     inkMuted: Color(0xFF6F655D),
-    inkFaint: Color(0xFFA1978E),
+    inkFaint: Color(0xFF8C827A),
     hairline: Color(0xFFE8E0D6),
     primary: Color(0xFFA8471A),
     onPrimary: Color(0xFFFFFFFF),
     accent: Color(0xFFE8743C),
     accentSoft: Color(0xFFFCE9DD),
+    primaryGlow: Color(0xFFBC5620),
+    primaryVeil: Color(0x407C2415),
     headerTop: Color(0xFF94301B),
     headerBottom: Color(0xFF7C2415),
     onHeader: Color(0xFFFAF7F2),
-    success: Color(0xFF2E7D32),
+    success: Color(0xFF286F2C),
     successSoft: Color(0xFFE8F5E9),
-    warning: Color(0xFFB26A00),
+    warning: Color(0xFF8A5200),
     warningSoft: Color(0xFFFFF3E0),
-    danger: Color(0xFFC62828),
+    danger: Color(0xFFBC2222),
     dangerSoft: Color(0xFFFDECEA),
     info: Color(0xFF1565C0),
     infoSoft: Color(0xFFE3F2FD),
@@ -123,6 +133,8 @@ class VdTokens extends ThemeExtension<VdTokens> {
     onPrimary: Color(0xFF1A120D),
     accent: Color(0xFFF08A55),
     accentSoft: Color(0xFF3A2519),
+    primaryGlow: Color(0xFFF08A55),
+    primaryVeil: Color(0x33FFFFFF),
     headerTop: Color(0xFF5A1E12),
     headerBottom: Color(0xFF3E150D),
     onHeader: Color(0xFFF3ECE3),
@@ -130,7 +142,7 @@ class VdTokens extends ThemeExtension<VdTokens> {
     successSoft: Color(0xFF1E2E1F),
     warning: Color(0xFFFFB74D),
     warningSoft: Color(0xFF33261A),
-    danger: Color(0xFFEF5350),
+    danger: Color(0xFFF26461),
     dangerSoft: Color(0xFF3A1D1B),
     info: Color(0xFF64B5F6),
     infoSoft: Color(0xFF1A2733),
@@ -152,6 +164,8 @@ class VdTokens extends ThemeExtension<VdTokens> {
     Color? onPrimary,
     Color? accent,
     Color? accentSoft,
+    Color? primaryGlow,
+    Color? primaryVeil,
     Color? headerTop,
     Color? headerBottom,
     Color? onHeader,
@@ -179,6 +193,8 @@ class VdTokens extends ThemeExtension<VdTokens> {
       onPrimary: onPrimary ?? this.onPrimary,
       accent: accent ?? this.accent,
       accentSoft: accentSoft ?? this.accentSoft,
+      primaryGlow: primaryGlow ?? this.primaryGlow,
+      primaryVeil: primaryVeil ?? this.primaryVeil,
       headerTop: headerTop ?? this.headerTop,
       headerBottom: headerBottom ?? this.headerBottom,
       onHeader: onHeader ?? this.onHeader,
@@ -212,6 +228,8 @@ class VdTokens extends ThemeExtension<VdTokens> {
       onPrimary: l(onPrimary, other.onPrimary),
       accent: l(accent, other.accent),
       accentSoft: l(accentSoft, other.accentSoft),
+      primaryGlow: l(primaryGlow, other.primaryGlow),
+      primaryVeil: l(primaryVeil, other.primaryVeil),
       headerTop: l(headerTop, other.headerTop),
       headerBottom: l(headerBottom, other.headerBottom),
       onHeader: l(onHeader, other.onHeader),

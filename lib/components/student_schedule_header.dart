@@ -35,7 +35,7 @@ class StudentScheduleHeader extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(16, 48, 16, 16),
     decoration: BoxDecoration(
       gradient: LinearGradient(
-        colors: [context.vd.primary, context.vd.accent],
+        colors: [context.vd.primary, context.vd.primaryGlow],
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
       ),
@@ -125,7 +125,7 @@ class StudentScheduleHeader extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: isSelected
                         ? context.vd.surface
-                        : context.vd.surface.withValues(alpha: 0.2),
+                        : context.vd.primaryVeil,
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: Column(

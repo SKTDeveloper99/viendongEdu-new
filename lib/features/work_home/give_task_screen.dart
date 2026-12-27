@@ -10,6 +10,7 @@ import '../work/piece_screen.dart';
 import '../work/work_api.dart';
 import 'give_v2.dart';
 import 'give_extras.dart';
+import 'give_item_people.dart';
 import 'give_items.dart';
 import 'partner_field.dart';
 
@@ -71,7 +72,8 @@ class _GiveTaskScreenState extends State<GiveTaskScreen> {
         _sent.add(f);
       }
       if (!mounted) return;
-      showSuccessSnack(context, 'Đã giao việc cho ${_people.length} người.');
+      final count = givePeopleCount(_items, _people.keys);
+      showSuccessSnack(context, 'Đã giao việc cho $count người.');
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (_) => PieceScreen(taskId: _taskId!)),
@@ -94,10 +96,7 @@ class _GiveTaskScreenState extends State<GiveTaskScreen> {
       title: _title.text.trim(),
       description: _desc.text.trim(),
       due: _items.isEmpty ? _due : null,
-      items: [
-        for (final item in _items)
-          (title: item.title.text.trim(), due: item.due),
-      ],
+      items: giveItemRows(_items),
       people: _people.keys.toList(),
       partners: _partners.keys.toList(),
       options: _v2 ? _options : null,
@@ -124,6 +123,7 @@ class _GiveTaskScreenState extends State<GiveTaskScreen> {
             _due != null ||
             _files.isNotEmpty ||
             _partners.isNotEmpty ||
+            _items.any((item) => item.touched) ||
             !_options.isDefault ||
             !_extras.isDefault ||
             _people.length != widget.people.length;
@@ -145,10 +145,9 @@ class _GiveTaskScreenState extends State<GiveTaskScreen> {
     final vd = context.vd;
     final created = _taskId != null;
     final ok =
-        _people.isNotEmpty &&
         (_items.isEmpty
-            ? _title.text.trim().isNotEmpty
-            : giveItemsReady(_items)) &&
+            ? _people.isNotEmpty && _title.text.trim().isNotEmpty
+            : giveItemsReady(_items, _people.keys)) &&
         !_busy;
     final left = _files.where((f) => !_sent.contains(f)).length;
     return Scaffold(
@@ -182,7 +181,7 @@ class _GiveTaskScreenState extends State<GiveTaskScreen> {
           const SizedBox(height: 12),
           PartnerField(
             partners: _partners,
-            receivers: _people.keys.toSet(),
+            receivers: giveAlwaysReceivers(_items, _people.keys),
             enabled: !created,
             onChanged: (m) => setState(() => _partners = m),
           ),
@@ -197,14 +196,17 @@ class _GiveTaskScreenState extends State<GiveTaskScreen> {
             const SizedBox(height: 12),
             GiveOptionsField(
               options: _options,
-              peopleCount: _people.length,
+              peopleCount: giveLargestTeam(_items, _people.keys),
               enabled: !created,
               onChanged: () => setState(() {}),
             ),
             GiveItemsField(
               items: _items,
               enabled: !created,
-              onChanged: () => setState(() {}),
+              // As the server: a receiver of every job is no partner.
+              onChanged: () => setState(
+                () => _partners = givePartners(_items, _people, _partners),
+              ),
             ),
             GiveExtrasField(
               extras: _extras,
@@ -229,18 +231,12 @@ class _GiveTaskScreenState extends State<GiveTaskScreen> {
             label: Text(_files.isEmpty ? 'Đính kèm tệp' : 'Đính kèm thêm'),
           ),
           const SizedBox(height: 20),
-          FilledButton(
-            key: const ValueKey('give-send'),
+          GiveSendButton(
+            busy: _busy,
+            created: created,
+            files: _files.length,
+            unsent: left,
             onPressed: ok ? _send : null,
-            child: Text(
-              _busy
-                  ? 'Đang giao…'
-                  : created
-                  ? 'Gửi lại $left tệp chưa gửi'
-                  : _files.isEmpty
-                  ? 'Giao việc'
-                  : 'Giao việc kèm ${_files.length} tệp',
-            ),
           ),
         ],
       ),

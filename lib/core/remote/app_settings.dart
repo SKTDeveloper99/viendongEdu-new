@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import '../../features/season/season.dart';
+
 /// What the school can change on every phone without a store build: the
 /// server's `GET /app/settings` answer for the signed-in person (CRM
 /// `lib/app/settings.js`, file `config/app_settings.json` on the server).
@@ -26,12 +28,17 @@ class AppSettings {
   /// body, button, mode: hard|soft, kind, until}`), or null.
   final Map<String, dynamic>? gate;
 
+  /// The season (greeting, opening artwork), or null. It may not have started or may be over:
+  /// ask [Season.isLive].
+  final Season? season;
+
   const AppSettings({
     this.motion = 'full',
     this.loader = 'crest',
     this.features = const {},
     this.studentTiles,
     this.gate,
+    this.season,
   });
 
   static const defaults = AppSettings();
@@ -72,6 +79,7 @@ class AppSettings {
       gate: g is Map && '${g['id'] ?? ''}'.isNotEmpty
           ? g.cast<String, dynamic>()
           : null,
+      season: Season.parse(raw['season']),
     );
   }
 

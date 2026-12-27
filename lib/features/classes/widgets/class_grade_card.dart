@@ -45,7 +45,7 @@ class ClassGradeCard extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [context.vd.primary, context.vd.accent],
+                  colors: [context.vd.primary, context.vd.primaryGlow],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
@@ -54,7 +54,7 @@ class ClassGradeCard extends StatelessWidget {
               child: Row(
                 children: [
                   Text('Tổng kết',
-                      style: TextStyle(color: context.vd.onPrimary.withValues(alpha: 0.7), fontSize: 13)),
+                      style: TextStyle(color: context.vd.onPrimary, fontSize: 13)),
                   const Spacer(),
                   Text(item.tongdiem!.toStringAsFixed(1),
                       style: TextStyle(

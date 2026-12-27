@@ -94,6 +94,9 @@ class _TiepNhanStaffScreenState extends State<TiepNhanStaffScreen>
         title: const Text('Tiếp nhận'),
         bottom: TabBar(
           controller: _tabs,
+          labelColor: context.vd.onHeader,
+          unselectedLabelColor: context.vd.onHeader.withValues(alpha: 0.85),
+          indicatorColor: context.vd.onHeader,
           tabs: const [
             Tab(height: 52, text: 'Mã của tôi'),
             Tab(height: 52, text: 'Phiếu'),

@@ -77,7 +77,7 @@ class ConversationRow extends StatelessWidget {
                           preview,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(color: vd.inkFaint, fontSize: 13),
+                          style: TextStyle(color: vd.inkMuted, fontSize: 13),
                         ),
                       ),
                   ],
@@ -86,7 +86,7 @@ class ConversationRow extends StatelessWidget {
               const SizedBox(width: 8),
               Text(
                 conversationTime(c.updatedAt),
-                style: TextStyle(color: vd.inkFaint, fontSize: 12),
+                style: TextStyle(color: vd.inkMuted, fontSize: 12),
               ),
             ],
           ),

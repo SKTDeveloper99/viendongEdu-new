@@ -189,7 +189,7 @@ class _NoticeDetailScreenState extends State<NoticeDetailScreen> {
                   const SizedBox(height: 4),
                   Text(
                     whenLabel(n['created_at']),
-                    style: TextStyle(color: vd.inkFaint, fontSize: 12),
+                    style: TextStyle(color: vd.inkMuted, fontSize: 12),
                   ),
                   const SizedBox(height: 12),
                   Text(
@@ -285,7 +285,7 @@ class _NoticeDetailScreenState extends State<NoticeDetailScreen> {
                         title: Text('${p['name'] ?? ''}'),
                         trailing: Text(
                           whenLabel(p['at']),
-                          style: TextStyle(color: vd.inkFaint, fontSize: 12),
+                          style: TextStyle(color: vd.inkMuted, fontSize: 12),
                         ),
                       ),
                   ],

@@ -23,23 +23,33 @@ List<String> _importers(String package) => [
 ];
 
 void main() {
+  // The second web view draws the school's own season artwork from a stored,
+  // hash-checked string: no network, one two-word channel.
+  const seasonSurface = 'lib/features/season/season_webview_surface.dart';
+
   test('webview_flutter lives in two files, image_picker in one', () {
     expect(_importers('webview_flutter')..sort(), [
       'lib/features/crm_web/crm_webview_surface.dart',
+      seasonSurface,
     ]);
     expect(_importers('webview_flutter_android')..sort(), [
       'lib/features/crm_web/android_photo_picker.dart',
       'lib/features/crm_web/crm_webview_surface.dart',
+      seasonSurface,
     ]);
     expect(_importers('image_picker'), [
       'lib/features/crm_web/android_photo_picker.dart',
     ]);
   });
 
-  test('no JavaScript bridge; file and content access off', () {
+  test('no JavaScript bridge in the CRM view; file and content access off', () {
     for (final f in _lib()) {
       final s = f.readAsStringSync();
-      expect(s.contains('addJavaScriptChannel'), isFalse, reason: f.path);
+      expect(
+        s.contains('addJavaScriptChannel'),
+        f.path.replaceAll('\\', '/') == seasonSurface,
+        reason: f.path,
+      );
       expect(s.contains('runJavaScript'), isFalse, reason: f.path);
       expect(s.contains('loadFile('), isFalse, reason: f.path);
     }
@@ -49,6 +59,16 @@ void main() {
     expect(surface.contains('setAllowFileAccess(false)'), isTrue);
     expect(surface.contains('setAllowContentAccess(false)'), isTrue);
     expect(surface.contains('crmNavigation('), isTrue);
+
+    final season = File(seasonSurface).readAsStringSync();
+    expect('addJavaScriptChannel'.allMatches(season).length, 1);
+    expect(season.contains("'VDScene'"), isTrue);
+    expect(season.contains('loadRequest'), isFalse);
+    expect(season.contains('WebViewCookieManager'), isFalse);
+    expect(season.contains('setAllowFileAccess(false)'), isTrue);
+    expect(season.contains('setAllowContentAccess(false)'), isTrue);
+    expect(season.contains('setGeolocationEnabled(false)'), isTrue);
+    expect(season.contains('seasonNavigationAllowed('), isTrue);
   });
 
   group('routes', () {

@@ -22,7 +22,7 @@ class LePhiErrorView extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             message,
-            style: TextStyle(color: context.vd.inkFaint),
+            style: TextStyle(color: context.vd.inkMuted),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 16),
@@ -59,7 +59,7 @@ class LePhiEmptyView extends StatelessWidget {
             color: context.vd.inkFaint,
           ),
           SizedBox(height: 12),
-          Text('Không có lệ phí', style: TextStyle(color: context.vd.inkFaint)),
+          Text('Không có lệ phí', style: TextStyle(color: context.vd.inkMuted)),
         ],
       ),
     );

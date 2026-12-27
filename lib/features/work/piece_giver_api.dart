@@ -30,6 +30,14 @@ abstract final class PieceGiverApi {
     return asInt(b['reminded']);
   }
 
+  /// Huỷ việc for everyone: `POST /v1/tasks/:id/cancel {note}` → `{ok,
+  /// cancelled}`. Creator only; refused (409) once anyone has handed in.
+  static Future<void> cancel(String id, String note) => CrmApiService.sendMap(
+    'POST',
+    '/v1/tasks/$id/cancel',
+    body: {'note': note},
+  );
+
   /// Thêm người: `POST /v1/tasks/:id/assignees {user_ids}`.
   static Future<void> addPeople(String id, List<String> userIds) =>
       CrmApiService.sendMap(

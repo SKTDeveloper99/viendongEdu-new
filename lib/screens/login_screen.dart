@@ -180,7 +180,7 @@ class _LoginScreenState extends State<LoginScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Row(
           children: [
-            Icon(Icons.error_outline, color: context.vd.accent),
+            Icon(Icons.error_outline, color: context.vd.primary),
             SizedBox(width: 8),
             Text('Đăng nhập thất bại', style: TextStyle(fontSize: 16)),
           ],
@@ -189,7 +189,7 @@ class _LoginScreenState extends State<LoginScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text('Thử lại', style: TextStyle(color: context.vd.accent)),
+            child: Text('Thử lại', style: TextStyle(color: context.vd.primary)),
           ),
         ],
       ),
@@ -258,8 +258,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     filled: true,
                     fillColor: context.vd.accentSoft,
                     labelText: _idLabel,
-                    labelStyle: TextStyle(color: context.vd.accent),
-                    prefixIcon: Icon(Icons.person, color: context.vd.accent),
+                    labelStyle: TextStyle(color: context.vd.primary),
+                    prefixIcon: Icon(Icons.person, color: context.vd.primary),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                       borderSide: BorderSide.none,
@@ -286,12 +286,12 @@ class _LoginScreenState extends State<LoginScreen> {
                     filled: true,
                     fillColor: context.vd.accentSoft,
                     labelText: 'Mật khẩu',
-                    labelStyle: TextStyle(color: context.vd.accent),
-                    prefixIcon: Icon(Icons.lock, color: context.vd.accent),
+                    labelStyle: TextStyle(color: context.vd.primary),
+                    prefixIcon: Icon(Icons.lock, color: context.vd.primary),
                     suffixIcon: IconButton(
                       icon: Icon(
                         _obscure ? Icons.visibility_off : Icons.visibility,
-                        color: context.vd.accent,
+                        color: context.vd.primary,
                         size: 20,
                       ),
                       onPressed: () => setState(() => _obscure = !_obscure),
@@ -322,7 +322,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     onPressed: _loading ? null : _openForgotPassword,
                     child: Text(
                       'Quên mật khẩu?',
-                      style: TextStyle(color: context.vd.accent),
+                      style: TextStyle(color: context.vd.primary),
                     ),
                   ),
                 )
@@ -337,7 +337,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   onPressed: _loading ? null : _login,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: context.vd.primary,
-                    disabledBackgroundColor: context.vd.accent.withValues(
+                    disabledBackgroundColor: context.vd.primary.withValues(
                       alpha: 0.6,
                     ),
                     shape: RoundedRectangleBorder(

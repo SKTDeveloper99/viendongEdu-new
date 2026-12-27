@@ -137,7 +137,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             padding: const EdgeInsets.fromLTRB(20, 48, 20, 16),
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [context.vd.primary, context.vd.accent],
+                colors: [context.vd.primary, context.vd.primaryGlow],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -167,7 +167,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     style: TextButton.styleFrom(
                       foregroundColor: context.vd.onPrimary,
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                      backgroundColor: context.vd.onPrimary.withValues(alpha: 0.2),
+                      backgroundColor: context.vd.primaryVeil,
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(20)),
                     ),
@@ -192,7 +192,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                                 color: context.vd.inkFaint, size: 48),
                             const SizedBox(height: 12),
                             Text(_error!,
-                                style: TextStyle(color: context.vd.inkFaint)),
+                                style: TextStyle(color: context.vd.inkMuted)),
                             const SizedBox(height: 16),
                             TextButton(
                               onPressed: _fetch,
@@ -212,7 +212,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                                 SizedBox(height: 12),
                                 Text('Chưa có thông báo nào',
                                     style: TextStyle(
-                                        color: context.vd.inkFaint, fontSize: 15)),
+                                        color: context.vd.inkMuted, fontSize: 15)),
                               ],
                             ),
                           )
@@ -271,7 +271,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             const SizedBox(height: 6),
             Text(_formatDate(n.sentAt),
                 style:
-                    TextStyle(fontSize: 12, color: context.vd.inkFaint)),
+                    TextStyle(fontSize: 12, color: context.vd.inkMuted)),
             const Divider(height: 24),
             Text(n.body,
                 style:
@@ -377,7 +377,7 @@ class _NotiCard extends StatelessWidget {
                   const SizedBox(height: 6),
                   Text(
                     formatDate(noti.sentAt),
-                    style: TextStyle(fontSize: 11, color: context.vd.inkFaint),
+                    style: TextStyle(fontSize: 11, color: context.vd.inkMuted),
                   ),
                 ],
               ),

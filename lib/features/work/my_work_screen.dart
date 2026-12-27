@@ -132,7 +132,7 @@ class _MyWorkScreenState extends State<MyWorkScreen> {
             isScrollable: true,
             tabAlignment: TabAlignment.start,
             labelColor: vd.onHeader,
-            unselectedLabelColor: vd.onHeader.withValues(alpha: 0.7),
+            unselectedLabelColor: vd.onHeader.withValues(alpha: 0.85),
             indicatorColor: vd.onHeader,
           ),
         ),

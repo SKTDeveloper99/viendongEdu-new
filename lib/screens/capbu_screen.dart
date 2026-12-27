@@ -61,7 +61,7 @@ class _CapBuScreenState extends State<CapBuScreen> {
             padding: const EdgeInsets.fromLTRB(16, 48, 16, 20),
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [context.vd.primary, context.vd.accent],
+                colors: [context.vd.primary, context.vd.primaryGlow],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -90,7 +90,7 @@ class _CapBuScreenState extends State<CapBuScreen> {
                     padding: const EdgeInsets.symmetric(
                         horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
-                      color: context.vd.surface.withValues(alpha: 0.25),
+                      color: context.vd.primaryVeil,
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
@@ -120,13 +120,13 @@ class _CapBuScreenState extends State<CapBuScreen> {
                                 size: 48, color: context.vd.inkFaint),
                             const SizedBox(height: 12),
                             Text(_error!,
-                                style: TextStyle(color: context.vd.inkFaint),
+                                style: TextStyle(color: context.vd.inkMuted),
                                 textAlign: TextAlign.center),
                             const SizedBox(height: 16),
                             ElevatedButton(
                               onPressed: _fetch,
                               style: ElevatedButton.styleFrom(
-                                  backgroundColor: context.vd.accent),
+                                  backgroundColor: context.vd.primary),
                               child: Text('Thử lại',
                                   style: TextStyle(color: context.vd.onPrimary)),
                             ),
@@ -143,7 +143,7 @@ class _CapBuScreenState extends State<CapBuScreen> {
                                     size: 64, color: context.vd.inkFaint),
                                 SizedBox(height: 12),
                                 Text('Không có hóa đơn cấp bù',
-                                    style: TextStyle(color: context.vd.inkFaint)),
+                                    style: TextStyle(color: context.vd.inkMuted)),
                               ],
                             ),
                           )
@@ -219,7 +219,7 @@ class _CapBuCard extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
-                    color: context.vd.accent,
+                    color: context.vd.primary,
                   ),
                 ),
               ],
@@ -234,7 +234,7 @@ class _CapBuCard extends StatelessWidget {
                 Expanded(
                   child: Text(item.hocKyTen ?? '–',
                       style: TextStyle(
-                          fontSize: 12, color: context.vd.inkFaint)),
+                          fontSize: 12, color: context.vd.inkMuted)),
                 ),
               ],
             ),
@@ -246,14 +246,14 @@ class _CapBuCard extends StatelessWidget {
                 const SizedBox(width: 5),
                 Text('Mã: ${item.ma ?? '–'}',
                     style: TextStyle(
-                        fontSize: 12, color: context.vd.inkFaint)),
+                        fontSize: 12, color: context.vd.inkMuted)),
                 const Spacer(),
                 Icon(Icons.calendar_today,
                     size: 12, color: context.vd.inkFaint),
                 const SizedBox(width: 4),
                 Text(_fmtDate(item.ngayCap),
                     style: TextStyle(
-                        fontSize: 12, color: context.vd.inkFaint)),
+                        fontSize: 12, color: context.vd.inkMuted)),
               ],
             ),
           ],
@@ -298,7 +298,7 @@ class _CapBuDetailSheet extends StatelessWidget {
               style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
-                  color: context.vd.accent)),
+                  color: context.vd.primary)),
           const SizedBox(height: 16),
           Divider(height: 1, color: context.vd.surfaceAlt),
           const SizedBox(height: 16),
@@ -340,7 +340,7 @@ class _Row extends StatelessWidget {
         SizedBox(
           width: 88,
           child: Text(label,
-              style: TextStyle(fontSize: 13, color: context.vd.inkFaint)),
+              style: TextStyle(fontSize: 13, color: context.vd.inkMuted)),
         ),
         Expanded(
           child: Text(value,

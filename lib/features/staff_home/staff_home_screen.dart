@@ -132,7 +132,7 @@ class StaffTileView extends StatelessWidget {
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        color: vd.accent,
+                        color: vd.primary,
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(

@@ -41,7 +41,7 @@ class MessageBubble extends StatelessWidget {
                 conversationTime(message.createdAt),
                 style: TextStyle(
                   fontSize: 11,
-                  color: mine ? vd.onPrimary : vd.inkFaint,
+                  color: mine ? vd.onPrimary : vd.inkMuted,
                 ),
               ),
             ],

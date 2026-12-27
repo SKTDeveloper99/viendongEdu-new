@@ -237,7 +237,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
               padding: const EdgeInsets.fromLTRB(16, 48, 16, 16),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [context.vd.primary, context.vd.accent],
+                  colors: [context.vd.primary, context.vd.primaryGlow],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
@@ -378,7 +378,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
             child: Text(
               'Hiện không có đợt đăng ký nào cho học kỳ này.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: context.vd.inkFaint),
+              style: TextStyle(color: context.vd.inkMuted),
             ),
           ),
         ],
@@ -425,7 +425,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
               children: [
                 Text(
                   'Xem tất cả lớp',
-                  style: TextStyle(fontSize: 12, color: context.vd.inkFaint),
+                  style: TextStyle(fontSize: 12, color: context.vd.inkMuted),
                 ),
                 Switch(
                   value: _allSections,
@@ -466,7 +466,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
             child: Center(
               child: Text(
                 'Không có môn học mở đăng ký cho đợt này.',
-                style: TextStyle(color: context.vd.inkFaint),
+                style: TextStyle(color: context.vd.inkMuted),
               ),
             ),
           )
@@ -502,7 +502,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
           Text(
             _error ?? 'Có lỗi xảy ra',
             textAlign: TextAlign.center,
-            style: TextStyle(color: context.vd.inkFaint),
+            style: TextStyle(color: context.vd.inkMuted),
           ),
           const SizedBox(height: 16),
           ElevatedButton(

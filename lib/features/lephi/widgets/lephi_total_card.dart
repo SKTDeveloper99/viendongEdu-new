@@ -17,7 +17,7 @@ class LePhiTotalCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [context.vd.primary, context.vd.accent],
+          colors: [context.vd.primary, context.vd.primaryGlow],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -39,7 +39,7 @@ class LePhiTotalCard extends StatelessWidget {
               Text(
                 'Lệ phí khác',
                 style: TextStyle(
-                  color: context.vd.onPrimary.withValues(alpha: 0.7),
+                  color: context.vd.onPrimary,
                   fontSize: 13,
                 ),
               ),
@@ -57,7 +57,7 @@ class LePhiTotalCard extends StatelessWidget {
                 Text(
                   'Miễn giảm/khen thưởng: ${fmtAmount(totals?.mienGiamKhenThuong)}',
                   style: TextStyle(
-                    color: context.vd.onPrimary.withValues(alpha: 0.7),
+                    color: context.vd.onPrimary,
                     fontSize: 12,
                   ),
                 ),

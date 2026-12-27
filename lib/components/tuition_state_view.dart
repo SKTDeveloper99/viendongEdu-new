@@ -38,7 +38,7 @@ class TuitionSummarySection extends StatelessWidget {
         if (state == 'khong_ap_dung')
           Text(
             tuitionNotApplicableText,
-            style: TextStyle(fontSize: 13, color: context.vd.inkFaint),
+            style: TextStyle(fontSize: 13, color: context.vd.inkMuted),
           ),
         if (s != null && (s.otherReceipts.total ?? 0) != 0)
           _OtherReceipts(receipts: s.otherReceipts),
@@ -79,7 +79,7 @@ class _FigureCards extends StatelessWidget {
     final s = summary;
     final labels = s.labels;
     final neutral = labels?.leftTone == 'neutral';
-    final onPrimaryDim = context.vd.onPrimary.withValues(alpha: 0.7);
+    final onPrimaryDim = context.vd.onPrimary;
     return Column(
       children: [
         Container(
@@ -87,7 +87,7 @@ class _FigureCards extends StatelessWidget {
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
             gradient: LinearGradient(
-              colors: [context.vd.primary, context.vd.accent],
+              colors: [context.vd.primary, context.vd.primaryGlow],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
@@ -183,7 +183,7 @@ class _OtherReceipts extends StatelessWidget {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
-                color: context.vd.inkFaint,
+                color: context.vd.inkMuted,
               ),
             ),
             const SizedBox(height: 6),
@@ -254,7 +254,7 @@ class _MiniCard extends StatelessWidget {
               children: [
                 Text(
                   label,
-                  style: TextStyle(fontSize: 12, color: context.vd.inkFaint),
+                  style: TextStyle(fontSize: 12, color: context.vd.inkMuted),
                 ),
                 const SizedBox(height: 2),
                 // A money figure is never cut ("14.368.00…"): it shrinks to fit.

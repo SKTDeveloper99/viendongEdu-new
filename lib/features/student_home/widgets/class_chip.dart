@@ -99,7 +99,7 @@ class ClassChip extends StatelessWidget {
                   classCode,
                   style: TextStyle(
                     fontSize: 10,
-                    color: context.vd.inkFaint,
+                    color: context.vd.inkMuted,
                   ),
                 ),
               ),

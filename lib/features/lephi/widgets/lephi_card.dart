@@ -56,13 +56,13 @@ class LePhiCard extends StatelessWidget {
                   // Không có hkten (tên học kỳ) từ endpoint này — hiện mã
                   // học kỳ nguyên văn (vd. "261") thay vì bịa một nhãn.
                   item.semesterCode ?? '–',
-                  style: TextStyle(fontSize: 12, color: context.vd.inkFaint),
+                  style: TextStyle(fontSize: 12, color: context.vd.inkMuted),
                 ),
                 if ((item.ghiChu ?? '').isNotEmpty) ...[
                   const SizedBox(height: 2),
                   Text(
                     item.ghiChu!,
-                    style: TextStyle(fontSize: 11, color: context.vd.inkFaint),
+                    style: TextStyle(fontSize: 11, color: context.vd.inkMuted),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -85,7 +85,7 @@ class LePhiCard extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 fmtDate(item.ngayNop),
-                style: TextStyle(fontSize: 11, color: context.vd.inkFaint),
+                style: TextStyle(fontSize: 11, color: context.vd.inkMuted),
               ),
             ],
           ),

@@ -13,7 +13,7 @@ class GradesHeader extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 48, 16, 0),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [context.vd.primary, context.vd.accent],
+          colors: [context.vd.primary, context.vd.primaryGlow],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -45,7 +45,7 @@ class GradesHeader extends StatelessWidget {
             indicatorColor: context.vd.onPrimary,
             indicatorWeight: 3,
             labelColor: context.vd.onPrimary,
-            unselectedLabelColor: context.vd.onPrimary.withValues(alpha: 0.75),
+            unselectedLabelColor: context.vd.onPrimary,
             labelPadding: const EdgeInsets.symmetric(horizontal: 8),
             labelStyle:
                 const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),

@@ -3,6 +3,7 @@ import '../nhom/small_group_screens.dart';
 
 import '../work/due_time.dart';
 import '../../theme/vd_tokens.dart';
+import 'give_item_people.dart';
 import 'give_v2.dart' show GiveOptions;
 
 class GivePeopleButton extends StatelessWidget {
@@ -181,13 +182,34 @@ class GiveSingleDueField extends StatelessWidget {
 class GiveItem {
   final TextEditingController title = TextEditingController();
   DateTime? due;
+
+  /// This job's own people, user id to name; empty: the form's people.
+  Map<String, String> people = {};
+  bool get touched =>
+      title.text.trim().isNotEmpty || due != null || people.isNotEmpty;
   void dispose() => title.dispose();
 }
 
-bool giveItemsReady(List<GiveItem> items) =>
-    items.isEmpty ||
-    (items.length >= 2 &&
-        items.every((item) => item.title.text.trim().isNotEmpty));
+/// The jobs as [GiveV2Api.give] takes them.
+List<({String title, DateTime? due, List<String> people})> giveItemRows(
+  List<GiveItem> items,
+) => [
+  for (final item in items)
+    (
+      title: item.title.text.trim(),
+      due: item.due,
+      people: item.people.keys.toList(),
+    ),
+];
+
+/// Two or more jobs, each with a name and at least one receiver.
+bool giveItemsReady(List<GiveItem> items, Iterable<String> formPeople) =>
+    items.length >= 2 &&
+    items.every(
+      (item) =>
+          item.title.text.trim().isNotEmpty &&
+          giveReceivers(item, formPeople).isNotEmpty,
+    );
 
 class GiveItemsField extends StatefulWidget {
   final List<GiveItem> items;
@@ -264,27 +286,38 @@ class _GiveItemsFieldState extends State<GiveItemsField> {
             border: const OutlineInputBorder(),
           ),
         ),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: GiveItemPeople(
+            index: i,
+            item: item,
+            enabled: widget.enabled,
+            onChanged: widget.onChanged,
+          ),
+        ),
         Row(
           children: [
-            OutlinedButton.icon(
-              key: ValueKey('give-item-due-$i'),
-              onPressed: widget.enabled
-                  ? () async {
-                      final due = await pickDueDateTime(
-                        context,
-                        initial: item.due,
-                      );
-                      if (due != null) {
-                        item.due = due;
-                        widget.onChanged();
+            Flexible(
+              child: OutlinedButton.icon(
+                key: ValueKey('give-item-due-$i'),
+                onPressed: widget.enabled
+                    ? () async {
+                        final due = await pickDueDateTime(
+                          context,
+                          initial: item.due,
+                        );
+                        if (due != null) {
+                          item.due = due;
+                          widget.onChanged();
+                        }
                       }
-                    }
-                  : null,
-              icon: const Icon(Icons.event),
-              label: Text(
-                item.due == null
-                    ? 'Chọn hạn'
-                    : 'Hạn ${dueWallLabel(item.due!)}',
+                    : null,
+                icon: const Icon(Icons.event),
+                label: Text(
+                  item.due == null
+                      ? 'Chọn hạn'
+                      : 'Hạn ${dueWallLabel(item.due!)}',
+                ),
               ),
             ),
             if (widget.items.length > 2)
@@ -304,4 +337,36 @@ class _GiveItemsFieldState extends State<GiveItemsField> {
       ],
     );
   }
+}
+
+/// The form's one send button, and what it is about to do.
+class GiveSendButton extends StatelessWidget {
+  final bool busy;
+  final bool created;
+  final int files;
+  final int unsent;
+  final VoidCallback? onPressed;
+  const GiveSendButton({
+    super.key,
+    required this.busy,
+    required this.created,
+    required this.files,
+    required this.unsent,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) => FilledButton(
+    key: const ValueKey('give-send'),
+    onPressed: onPressed,
+    child: Text(
+      busy
+          ? 'Đang giao…'
+          : created
+          ? 'Gửi lại $unsent tệp chưa gửi'
+          : files == 0
+          ? 'Giao việc'
+          : 'Giao việc kèm $files tệp',
+    ),
+  );
 }

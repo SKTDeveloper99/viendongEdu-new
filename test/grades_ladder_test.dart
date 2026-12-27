@@ -87,8 +87,8 @@ void main() {
     expect(gradeLetterColor('A', t), t.success);
     expect(gradeLetterColor('B+', t), t.info);
     expect(gradeLetterColor('B', t), t.info);
-    expect(gradeLetterColor('C+', t), t.accent);
-    expect(gradeLetterColor('C', t), t.accent);
+    expect(gradeLetterColor('C+', t), t.primary);
+    expect(gradeLetterColor('C', t), t.primary);
     expect(gradeLetterColor('D+', t), t.inkMuted);
     expect(gradeLetterColor('D', t), t.inkMuted);
     expect(gradeLetterColor('F', t), t.danger);

@@ -79,7 +79,7 @@ class _TuitionScreenState extends State<TuitionScreen> {
             padding: const EdgeInsets.fromLTRB(16, 48, 16, 20),
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [context.vd.primary, context.vd.accent],
+                colors: [context.vd.primary, context.vd.primaryGlow],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -114,7 +114,7 @@ class _TuitionScreenState extends State<TuitionScreen> {
                                 size: 48, color: context.vd.inkFaint),
                             const SizedBox(height: 12),
                             Text(_error!,
-                                style: TextStyle(color: context.vd.inkFaint),
+                                style: TextStyle(color: context.vd.inkMuted),
                                 textAlign: TextAlign.center),
                             const SizedBox(height: 16),
                             ElevatedButton(
@@ -166,7 +166,7 @@ class _TuitionScreenState extends State<TuitionScreen> {
                                 size: 64, color: context.vd.inkFaint),
                             SizedBox(height: 12),
                             Text('Không có giao dịch',
-                                style: TextStyle(color: context.vd.inkFaint)),
+                                style: TextStyle(color: context.vd.inkMuted)),
                           ],
                         ),
                       ),
@@ -212,11 +212,11 @@ class _CongNoCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('Công nợ',
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: context.vd.inkFaint)),
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: context.vd.inkMuted)),
           const SizedBox(height: 6),
           if (!congNo.computable || congNo.note != null)
             Text(congNo.note ?? 'Chưa có nghĩa vụ học phí được ghi nhận.',
-                style: TextStyle(fontSize: 12, color: context.vd.inkFaint))
+                style: TextStyle(fontSize: 12, color: context.vd.inkMuted))
           else ...[
             Text('Phải nộp: ${_fmtAmount(congNo.phaiNop)}', style: const TextStyle(fontSize: 12)),
             Text('Đã nộp: ${_fmtAmount(congNo.daNop)}', style: const TextStyle(fontSize: 12)),
@@ -271,11 +271,11 @@ class _TransactionCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 3),
                   Text(_fmtDate(t.ngayNop),
-                      style: TextStyle(fontSize: 12, color: context.vd.inkFaint)),
+                      style: TextStyle(fontSize: 12, color: context.vd.inkMuted)),
                   if ((t.ghiChu ?? '').isNotEmpty) ...[
                     const SizedBox(height: 2),
                     Text(t.ghiChu!,
-                        style: TextStyle(fontSize: 11, color: context.vd.inkFaint),
+                        style: TextStyle(fontSize: 11, color: context.vd.inkMuted),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis),
                   ],

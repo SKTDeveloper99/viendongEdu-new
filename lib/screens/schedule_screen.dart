@@ -394,7 +394,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     children: [
       Icon(Icons.event_available, size: 64, color: context.vd.inkFaint),
       const SizedBox(height: 12),
-      Text('Không có lịch học', style: TextStyle(color: context.vd.inkFaint)),
+      Text('Không có lịch học', style: TextStyle(color: context.vd.inkMuted)),
     ],
   );
 }

@@ -64,7 +64,7 @@ class TuitionOfflineNote extends StatelessWidget {
         Expanded(
           child: Text(
             'Chưa cập nhật được — dữ liệu cũ, bản lưu lúc $t.',
-            style: TextStyle(fontSize: 12, color: context.vd.inkFaint),
+            style: TextStyle(fontSize: 12, color: context.vd.inkMuted),
           ),
         ),
       ],

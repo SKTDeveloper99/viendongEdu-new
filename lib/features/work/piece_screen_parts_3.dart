@@ -108,7 +108,6 @@ extension _PieceScreenStatePart3 on _PieceScreenState {
             'return:${a['id']}',
             'nudge:${a['id']}',
           ]),
-          if (_canManagePeople) _removePersonLink(a),
           _praiseOffer(a),
         ],
       ),

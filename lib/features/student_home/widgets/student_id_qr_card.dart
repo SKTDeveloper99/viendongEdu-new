@@ -77,7 +77,7 @@ class StudentIdQrCard extends StatelessWidget {
                       'Chạm để phóng to mã QR',
                       style: TextStyle(
                         fontSize: 12,
-                        color: context.vd.inkFaint,
+                        color: context.vd.inkMuted,
                       ),
                     ),
                   ],

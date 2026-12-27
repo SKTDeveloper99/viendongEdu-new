@@ -67,7 +67,7 @@ class QuestCard extends StatelessWidget {
                 if (q.spot != null && q.spot!.label.isNotEmpty)
                   Text(
                     q.spot!.label,
-                    style: TextStyle(color: vd.inkFaint, fontSize: 12),
+                    style: TextStyle(color: vd.inkMuted, fontSize: 12),
                   ),
               ],
             ),

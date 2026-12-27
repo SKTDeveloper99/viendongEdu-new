@@ -186,7 +186,7 @@ class _BellScreenState extends State<BellScreen> {
                                 : hasPiece
                                 ? Icons.task_alt
                                 : Icons.notifications_none,
-                            color: unread ? vd.accent : vd.inkFaint,
+                            color: unread ? vd.primary : vd.inkFaint,
                           ),
                           title: Text(
                             '${n['title'] ?? ''}',

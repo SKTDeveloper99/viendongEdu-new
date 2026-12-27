@@ -467,7 +467,7 @@ class _AnnouncementCard extends StatelessWidget {
                   Icon(Icons.schedule, size: 13, color: context.vd.inkFaint),
                   const SizedBox(width: 4),
                   Text(_StudentBoardScreenState._formatDate(item.publishedAt),
-                      style: TextStyle(fontSize: 11, color: context.vd.inkFaint)),
+                      style: TextStyle(fontSize: 11, color: context.vd.inkMuted)),
                   if (item.acknowledgedAt != null) ...[
                     const Spacer(),
                     Icon(Icons.check_circle,

@@ -187,7 +187,7 @@ class _PeoplePickerState extends State<PeoplePicker> {
                             '${p['role_label'] ?? p['role'] ?? ''}${p['hint'] != null ? ' · ${p['hint']}' : ''}',
                           ),
                           trailing: _picked.containsKey('${p['id']}')
-                              ? Icon(Icons.check_circle, color: vd.accent)
+                              ? Icon(Icons.check_circle, color: vd.primary)
                               : null,
                           onTap: () {
                             final id = '${p['id']}';
