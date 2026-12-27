@@ -1,5 +1,6 @@
 import '../../services/crm_api_service.dart';
 import '../../services/ems_upload.dart';
+import '../work/due_time.dart' show vnDueIso;
 
 /// Native Nhóm (Overlord slice) on `routes/spaces/spaces.js` (`/api/spaces`).
 abstract final class NhomApi {
@@ -93,7 +94,7 @@ abstract final class NhomApi {
       'title': title,
       if (description != null && description.isNotEmpty)
         'description': description,
-      if (dueAt != null) 'due_at': dueAt.toUtc().toIso8601String(),
+      if (dueAt != null) 'due_at': vnDueIso(dueAt),
       if (assigneeIds != null && assigneeIds.isNotEmpty)
         'assignee_user_ids': assigneeIds,
       'requires_review': true,

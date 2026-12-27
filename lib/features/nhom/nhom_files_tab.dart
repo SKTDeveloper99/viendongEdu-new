@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../services/crm_api_service.dart' show EmsException;
 import '../../theme/vd_tokens.dart';
 import '../../utils/snack.dart';
+import '../work/due_time.dart' show vnWallOfIso;
 import '../work/file_pick.dart';
 import '../work/hand_in_sheet.dart' show PickedFile;
 import '../work/open_attachment.dart';
@@ -48,7 +49,7 @@ class _NhomFilesTabState extends State<NhomFilesTab> {
   }
 
   String _when(Object? raw) {
-    final d = DateTime.tryParse('${raw ?? ''}')?.toLocal();
+    final d = vnWallOfIso(raw);
     if (d == null) return '';
     String two(int n) => n.toString().padLeft(2, '0');
     return '${two(d.day)}/${two(d.month)}/${d.year} ${two(d.hour)}:${two(d.minute)}';

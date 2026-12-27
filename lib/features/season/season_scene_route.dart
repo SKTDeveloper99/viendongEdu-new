@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../components/status_bar_icons.dart';
 import '../../theme/vd_motion.dart';
 import '../../theme/vd_tokens.dart';
 import 'season_webview_surface.dart';
@@ -147,7 +148,7 @@ class _ScenePageState extends State<_ScenePage> {
   Widget build(BuildContext context) {
     final t = context.vd;
     final shown = _route._shown;
-    return IgnorePointer(
+    final page = IgnorePointer(
       ignoring: !shown,
       child: ExcludeSemantics(
         excluding: !shown,
@@ -190,5 +191,8 @@ class _ScenePageState extends State<_ScenePage> {
         ),
       ),
     );
+    if (!shown) return page;
+    // The clock and battery over the artwork, which follows the app's theme.
+    return StatusBarIcons.onPage(context, child: page);
   }
 }

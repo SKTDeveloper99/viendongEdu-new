@@ -343,14 +343,12 @@ String statusLabel(
 };
 
 String dueLabel(Object? iso) {
-  final d = DateTime.tryParse('${iso ?? ''}')?.toLocal();
-  if (d == null) return '';
-  String two(int n) => n.toString().padLeft(2, '0');
-  return 'hạn ${two(d.hour)}:${two(d.minute)} ${two(d.day)}/${two(d.month)}';
+  final when = whenLabel(iso);
+  return when.isEmpty ? '' : 'hạn $when';
 }
 
 String whenLabel(Object? iso) {
-  final d = DateTime.tryParse('${iso ?? ''}')?.toLocal();
+  final d = vnWallOrPicked(iso);
   if (d == null) return '';
   String two(int n) => n.toString().padLeft(2, '0');
   return '${two(d.hour)}:${two(d.minute)} ${two(d.day)}/${two(d.month)}';

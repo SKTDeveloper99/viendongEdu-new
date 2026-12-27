@@ -197,6 +197,42 @@ void main() {
     await t.pump(const Duration(seconds: 5));
   });
 
+  testWidgets('every job keeps its own day and time', (t) async {
+    await open(t, people: {'u1': 'Người 1'});
+    await jobs(t);
+    final now = DateTime.now();
+    final month = DateTime(now.year, now.month + 1);
+    Future<void> due(int i, int day, String time) async {
+      await tap(t, find.byKey(ValueKey('give-item-due-$i')));
+      await t.tap(find.byTooltip('Next month'));
+      await t.pumpAndSettle();
+      // Two days ahead may already be next month.
+      if (now.add(const Duration(days: 2)).month != now.month) {
+        await t.tap(find.byTooltip('Previous month'));
+        await t.pumpAndSettle();
+      }
+      await t.tap(find.text('$day').last);
+      await t.tap(find.text('OK'));
+      await t.pumpAndSettle();
+      await t.tap(find.widgetWithText(ActionChip, time));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const ValueKey('time-ok')));
+      await t.pumpAndSettle();
+    }
+
+    await due(0, 11, '08:00');
+    await due(1, 24, '21:00');
+    await tap(t, find.byKey(_send));
+    String two(int n) => n.toString().padLeft(2, '0');
+    final ym = '${month.year}-${two(month.month)}';
+    expect(
+      [for (final i in _body!['items'] as List) (i as Map)['due_at']],
+      ['$ym-11T08:00:00+07:00', '$ym-24T21:00:00+07:00'],
+    );
+    expect(_body!.containsKey('due_at'), isFalse);
+    await t.pump(const Duration(seconds: 5));
+  });
+
   testWidgets('job people alone make an unsaved draft', (t) async {
     await open(t);
     await tap(t, find.byKey(const ValueKey('give-items-toggle')));

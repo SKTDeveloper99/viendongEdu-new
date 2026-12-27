@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../components/time_wheel_sheet.dart';
 import '../../theme/vd_tokens.dart';
 import 'piece_cancel_dialog.dart';
 import 'piece_people.dart';
@@ -145,9 +146,9 @@ class _PieceEditSheetState extends State<PieceEditSheet> {
       lastDate: DateTime(2100),
     );
     if (day == null || !mounted) return;
-    final time = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay(hour: base.hour, minute: base.minute),
+    final time = await pickTimeOfDay(
+      context,
+      initial: TimeOfDay(hour: base.hour, minute: base.minute),
     );
     if (time == null) return;
     setState(

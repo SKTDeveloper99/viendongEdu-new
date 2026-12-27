@@ -6,6 +6,7 @@ import '../core/remote/app_settings.dart';
 import '../features/season/season_scene_host.dart';
 import '../theme/vd_tokens.dart';
 import 'greeting_doodle.dart';
+import 'status_bar_icons.dart';
 import 'vd_pressable.dart';
 
 /// Compact home header on the header gradient: greeting by device time, name,
@@ -49,7 +50,11 @@ class HomeHeaderBar extends StatelessWidget {
     final t = context.vd;
     final top = MediaQuery.paddingOf(context).top;
     // Every home has this header, so the season's opening starts here.
-    return SeasonSceneHost(child: _bar(context, t, top));
+    // The clock and battery sit on the dark header in both themes.
+    return StatusBarIcons(
+      onDark: true,
+      child: SeasonSceneHost(child: _bar(context, t, top)),
+    );
   }
 
   Widget _bar(BuildContext context, VdTokens t, double top) {

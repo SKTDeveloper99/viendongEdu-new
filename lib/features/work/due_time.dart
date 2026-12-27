@@ -5,6 +5,8 @@ library;
 
 import 'package:flutter/material.dart';
 
+import '../../components/time_wheel_sheet.dart';
+
 String _two(int n) => n.toString().padLeft(2, '0');
 
 /// `2026-12-20T17:00:00+07:00`: the value the server's `due_at` takes.
@@ -18,6 +20,13 @@ DateTime? vnWallOfIso(Object? iso) {
   final d = DateTime.tryParse('${iso ?? ''}');
   if (d == null) return null;
   return d.toUtc().add(const Duration(hours: 7));
+}
+
+/// Vietnam's clock wherever the phone is; a time without a zone is one just
+/// picked on the phone and stays as it is.
+DateTime? vnWallOrPicked(Object? iso) {
+  final d = DateTime.tryParse('${iso ?? ''}');
+  return d == null || !d.isUtc ? d : d.add(const Duration(hours: 7));
 }
 
 /// "17:00 20/12/2026" (the time first, as the phone's lists say it).
@@ -42,9 +51,9 @@ Future<DateTime?> pickDueDateTime(
     lastDate: base.isAfter(last) ? DateTime(base.year + 1, 12, 31) : last,
   );
   if (day == null || !context.mounted) return null;
-  final time = await showTimePicker(
-    context: context,
-    initialTime: TimeOfDay(hour: base.hour, minute: base.minute),
+  final time = await pickTimeOfDay(
+    context,
+    initial: TimeOfDay(hour: base.hour, minute: base.minute),
   );
   if (time == null) return null;
   return DateTime(day.year, day.month, day.day, time.hour, time.minute);

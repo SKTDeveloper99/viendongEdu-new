@@ -1,3 +1,4 @@
+import 'components/status_bar_icons.dart';
 import 'core/app_route_observer.dart';
 import 'features/gate/gate_host.dart';
 import 'features/work/my_work_screen.dart';
@@ -164,7 +165,8 @@ class MyApp extends StatelessWidget {
           : null,
       routes: {
         '/': (context) => const SplashScreen(),
-        '/login': (context) => const LoginScreen(),
+        '/login': (context) =>
+            StatusBarIcons.onPage(context, child: const LoginScreen()),
         '/home': (context) => const HomeScreen(),
         '/schedule': (context) => const ScheduleScreen(),
         '/exam': (context) => const ExamScreen(),
