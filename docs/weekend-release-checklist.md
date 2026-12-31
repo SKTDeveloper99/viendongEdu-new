@@ -20,6 +20,7 @@ simulator and the Android emulator first, then one real phone. Each line is
 - Lớp học, Lịch dạy, Lịch thi, Thông tin cá nhân → the back arrow is easy to tap; class cards show the subject, no "Học bù ·" prefix.
 - Tin nhắn → open a thread, pull down → new replies appear; an empty thread says "Chưa có tin nhắn nào."
 - Home → pull down → refreshes.
+- Home week strip, a class that starts later in the term → no dot before its first date; a dotted day lists that class.
 
 ## Staff and office
 - Hôm nay with no internet → "Chưa tải được số liệu. Kéo xuống để thử lại."; reconnect and pull → numbers appear.
