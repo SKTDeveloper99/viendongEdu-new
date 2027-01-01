@@ -20,6 +20,9 @@ extension _WorkHomeScreenStatePart2 on _WorkHomeScreenState {
               ),
             )
           : null,
+      onOpenAdmissions: AdmissionsViewModel.allowed(_me)
+          ? () => _go(const AdmissionsScreen())
+          : null,
       onLogout: _logout,
     );
     return tab;
