@@ -17,14 +17,35 @@ class OfflineSnapshot {
     return base64Url.encode(utf8.encode('${session.role}:$id'));
   }
 
-  static String? _key(String resource) {
-    final scope = _scope;
+  /// Typed-text drafts also cover office accounts, which have neither a
+  /// teacher id nor an MSSV and keep no other snapshot.
+  static String? get _draftScope {
+    final session = AppSession.instance;
+    final own = _scope;
+    final id = session.userId;
+    if (own != null || !session.hasEms || !session.isStaff) return own;
+    if (id == null || id.isEmpty) return null;
+    return base64Url.encode(utf8.encode('staff:$id'));
+  }
+
+  static Future<void> saveDraft(String resource, Object data) =>
+      save(resource, data, draft: true);
+
+  static Future<OfflineValue?> loadDraft(String resource) =>
+      load(resource, draft: true);
+
+  static String? _key(String resource, {bool draft = false}) {
+    final scope = draft ? _draftScope : _scope;
     if (scope == null) return null;
     return 'offline_v1_${scope}_${base64Url.encode(utf8.encode(resource))}';
   }
 
-  static Future<void> save(String resource, Object data) async {
-    final key = _key(resource);
+  static Future<void> save(
+    String resource,
+    Object data, {
+    bool draft = false,
+  }) async {
+    final key = _key(resource, draft: draft);
     if (key == null) return;
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -40,8 +61,11 @@ class OfflineSnapshot {
     }
   }
 
-  static Future<OfflineValue?> load(String resource) async {
-    final key = _key(resource);
+  static Future<OfflineValue?> load(
+    String resource, {
+    bool draft = false,
+  }) async {
+    final key = _key(resource, draft: draft);
     if (key == null) return null;
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -77,7 +101,7 @@ class OfflineSnapshot {
   /// Call before clearing the session so another account cannot inherit data.
   /// Every snapshot of the account goes, except [teachingReportQueue].
   static Future<void> clearCurrentAccount() async {
-    final scope = _scope;
+    final scope = _draftScope;
     if (scope == null) return;
     final kept = _key(teachingReportQueue);
     try {

@@ -83,6 +83,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Đặt câu hỏi'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Gửi câu hỏi'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
     expect(find.text('Gửi câu hỏi'), findsOneWidget);
     expect(
       tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,

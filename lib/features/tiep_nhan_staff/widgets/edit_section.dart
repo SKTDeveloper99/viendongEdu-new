@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../services/offline_snapshot.dart';
 import '../../../theme/vd_tokens.dart';
 import '../tiep_nhan_staff_models.dart';
 
@@ -22,6 +23,21 @@ class StaffEditSection extends StatefulWidget {
 class _StaffEditSectionState extends State<StaffEditSection> {
   late final _content = TextEditingController(text: widget.ticket.content);
   late String? _category = widget.ticket.category;
+
+  /// Chat v2 keeps unsaved content across leaving the screen.
+  String? get _draftKey =>
+      widget.ticket.v2 == null ? null : 'tn_content_${widget.ticket.id}';
+
+  @override
+  void initState() {
+    super.initState();
+    if (_draftKey != null) _restore(_draftKey!);
+  }
+
+  Future<void> _restore(String key) async {
+    final saved = (await OfflineSnapshot.loadDraft(key))?.data;
+    if (mounted && saved is String && saved.isNotEmpty) _content.text = saved;
+  }
 
   @override
   void dispose() {
@@ -55,6 +71,15 @@ class _StaffEditSectionState extends State<StaffEditSection> {
         const SizedBox(height: 12),
         TextField(
           controller: _content,
+          onChanged: (v) {
+            final key = _draftKey;
+            if (key == null) return;
+            // Equal to what the server has: nothing left to keep.
+            OfflineSnapshot.saveDraft(
+              key,
+              v == (widget.ticket.content ?? '') ? '' : v,
+            );
+          },
           minLines: 3,
           maxLines: 6,
           decoration: const InputDecoration(

@@ -1,3 +1,4 @@
+import '../features/tiep_nhan_chat/chat_models.dart';
 import '../features/tiep_nhan_staff/tiep_nhan_staff_models.dart';
 import 'api/tiep_nhan_staff_api.dart';
 
@@ -21,4 +22,17 @@ class TiepNhanStaffRepository {
   Future<void> acceptTransfer(String id) => TiepNhanStaffApi.acceptTransfer(id);
   Future<void> returnTransfer(String id, String reason) =>
       TiepNhanStaffApi.returnTransfer(id, reason);
+  Future<(StaffTicket, ChatMessage)> send(
+    String id,
+    String text,
+    String clientId,
+  ) => TiepNhanStaffApi.send(id, text, clientId);
+  Future<void> move(String id, String text) => TiepNhanStaffApi.move(id, text);
+  Future<List<StaffPerson>> people(String q) => TiepNhanStaffApi.people(q);
+  Future<void> adminReassign(String id, String toUserId, String reason) =>
+      TiepNhanStaffApi.adminReassign(id, toUserId, reason);
+  Future<void> adminClose(String id, String reason) =>
+      TiepNhanStaffApi.adminClose(id, reason);
+  Future<void> adminReopen(String id, String reason) =>
+      TiepNhanStaffApi.adminReopen(id, reason);
 }

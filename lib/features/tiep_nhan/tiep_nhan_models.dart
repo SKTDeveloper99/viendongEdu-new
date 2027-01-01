@@ -2,6 +2,8 @@
 /// follow the server contract exactly.
 library;
 
+import '../tiep_nhan_chat/chat_models.dart';
+
 DateTime? _time(dynamic v) =>
     v == null ? null : DateTime.tryParse(v.toString())?.toLocal();
 
@@ -38,6 +40,9 @@ class TiepNhanTicket {
   /// Name of who the ticket is being handed to, or null.
   final String? transferTo;
 
+  /// Null unless the server marks this ticket as chat v2.
+  final TiepNhanV2? v2;
+
   const TiepNhanTicket({
     required this.id,
     required this.ticketNo,
@@ -57,6 +62,7 @@ class TiepNhanTicket {
     this.needsConfirmation = false,
     this.canRate = false,
     this.transferTo,
+    this.v2,
   });
 
   factory TiepNhanTicket.fromJson(Map<String, dynamic> j) {
@@ -80,6 +86,7 @@ class TiepNhanTicket {
       needsConfirmation: j['needs_confirmation'] == true,
       canRate: j['can_rate'] == true,
       transferTo: _transferTo(j['transfer_pending']),
+      v2: TiepNhanV2.tryParse(j),
     );
   }
 

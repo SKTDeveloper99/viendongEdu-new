@@ -45,6 +45,7 @@ import 'screens/registration_screen.dart';
 import 'screens/notifications_screen.dart';
 import 'screens/student_board_screen.dart';
 import 'features/tiep_nhan/tiep_nhan_list_screen.dart';
+import 'features/tiep_nhan/tiep_nhan_open_screen.dart';
 import 'features/tiep_nhan_staff/tiep_nhan_staff_screen.dart';
 import 'features/teacher_attendance/teacher_attendance_screen.dart';
 import 'screens/ems_attendance_student_screen.dart';
@@ -211,6 +212,21 @@ class MyApp extends StatelessWidget {
         if (crm != null) return crm;
         // Overlord slice: push taps open the item natively.
         final n = settings.name ?? '';
+        if (n.startsWith('/tiep_nhan/')) {
+          return MaterialPageRoute<void>(
+            settings: settings,
+            builder: (_) =>
+                TiepNhanOpenScreen(ticketId: n.substring('/tiep_nhan/'.length)),
+          );
+        }
+        if (n.startsWith('/student_questions/')) {
+          return MaterialPageRoute<void>(
+            settings: settings,
+            builder: (_) => StudentQuestionsScreen(
+              openThreadId: n.substring('/student_questions/'.length),
+            ),
+          );
+        }
         if (n == '/tiep_nhan_staff/phieu') {
           return MaterialPageRoute<void>(
             settings: settings,

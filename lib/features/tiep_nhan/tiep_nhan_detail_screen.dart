@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../../data/tiep_nhan_repository.dart';
 import '../../theme/vd_tokens.dart';
+import 'tiep_nhan_confirm_block.dart';
 import 'tiep_nhan_models.dart';
 import 'tiep_nhan_rating_form.dart';
 import 'tiep_nhan_ui.dart';
 
 /// One ticket: content, closing result, and the student's own actions
 /// (confirm a manual ticket, rate a closed one). Pops `true` after a change.
-class TiepNhanDetailScreen extends StatefulWidget {
+class TiepNhanDetailScreen extends StatelessWidget {
   final TiepNhanTicket ticket;
   final TiepNhanRepository repo;
   const TiepNhanDetailScreen({
@@ -18,51 +19,8 @@ class TiepNhanDetailScreen extends StatefulWidget {
   });
 
   @override
-  State<TiepNhanDetailScreen> createState() => _TiepNhanDetailScreenState();
-}
-
-class _TiepNhanDetailScreenState extends State<TiepNhanDetailScreen> {
-  bool _busy = false;
-
-  Future<void> _confirm(bool yes) async {
-    if (!yes) {
-      final ok = await showDialog<bool>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          title: const Text('Bạn không có buổi gặp này?'),
-          content: const Text(
-            'Phiếu sẽ được đánh dấu để nhà trường kiểm tra lại.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Quay lại'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Xác nhận'),
-            ),
-          ],
-        ),
-      );
-      if (ok != true) return;
-    }
-    setState(() => _busy = true);
-    try {
-      await widget.repo.confirm(widget.ticket.id, yes: yes);
-      if (!mounted) return;
-      tiepNhanSnack(context, 'Đã ghi nhận câu trả lời của bạn.');
-      Navigator.pop(context, true);
-    } catch (e) {
-      if (!mounted) return;
-      setState(() => _busy = false);
-      tiepNhanSnack(context, tiepNhanErrorText(e));
-    }
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final t = widget.ticket;
+    final t = ticket;
     final vd = context.vd;
     return Scaffold(
       backgroundColor: vd.bg,
@@ -102,30 +60,17 @@ class _TiepNhanDetailScreenState extends State<TiepNhanDetailScreen> {
               t.closeNote ?? '',
             ),
           ],
-          if (t.needsConfirmation) ...[
-            const SizedBox(height: 20),
-            Text(
-              'Bạn có gặp ${t.staffName} lúc ${tiepNhanTime(t.when)} không?',
-              style: TextStyle(fontWeight: FontWeight.w700, color: vd.ink),
+          if (t.needsConfirmation)
+            TiepNhanConfirmBlock(
+              ticket: t,
+              repo: repo,
+              onDone: () => Navigator.pop(context, true),
             ),
-            const SizedBox(height: 10),
-            FilledButton(
-              style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
-              onPressed: _busy ? null : () => _confirm(true),
-              child: const Text('Đúng, là tôi'),
-            ),
-            const SizedBox(height: 8),
-            OutlinedButton(
-              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
-              onPressed: _busy ? null : () => _confirm(false),
-              child: const Text('Tôi không có buổi gặp này'),
-            ),
-          ],
           if (t.canRate) ...[
             const SizedBox(height: 20),
             TiepNhanRatingForm(
               ticket: t,
-              repo: widget.repo,
+              repo: repo,
               onDone: () => Navigator.pop(context, true),
             ),
           ],
