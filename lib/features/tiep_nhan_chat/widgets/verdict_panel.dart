@@ -117,7 +117,10 @@ class _VerdictPanelState extends State<VerdictPanel> {
     child: DraftForm(
       draftKey: 'tn_notdone_${widget.ticket.id}',
       label: 'Việc nào chưa xong?',
-      helper: '${widget.ticket.staffName} sẽ đọc được phần này.',
+      // A hand-entered ticket has no chat: staff cannot read the reason there.
+      helper: widget.ticket.v2?.chat == null
+          ? 'Nhà trường sẽ xem phần này.'
+          : '${widget.ticket.staffName} sẽ đọc được phần này.',
       button: 'Gửi',
       maxChars: chatMaxChars,
       onSubmit: (text) async {
