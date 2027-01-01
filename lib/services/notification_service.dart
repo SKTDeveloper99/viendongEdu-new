@@ -93,7 +93,11 @@ class NotificationService {
     FirebaseMessaging.onMessage.listen((message) {
       debugPrint('[FCM] foreground message');
       final s = AppSession.instance;
-      if ((s.isGiangVien || s.isStaff) && isTiepNhanStaffPush(message.data)) {
+      final work = s.isGiangVien || s.isStaff;
+      if (work
+          ? isTiepNhanStaffPush(message.data)
+          : isTiepNhanStudentPush(message.data)) {
+        tiepNhanPushTicketId = tiepNhanPushId(message.data);
         tiepNhanPushTick.value++; // an open Tiếp nhận screen refreshes
       }
       final title = message.notification?.title ?? '';
@@ -148,12 +152,10 @@ class NotificationService {
   /// (CRM), học viên → Bảng tin (Vercel noti-backend đã gỡ, 2026-09-25).
   String _routeFor(RemoteMessage message) {
     if (message.data['route'] == '/student/board') return '/student_board';
-    // Tiếp nhận (student): a push the server marks as a ticket opens "Phiếu
-    // của tôi". Data fields only: titles such as "phiếu học phí" must not match.
-    if (!AppSession.instance.isGiangVien && !AppSession.instance.isStaff &&
-        (message.data['type'] == 'tiep_nhan' ||
-            message.data['route'] == '/student/tiep-nhan')) {
-      return '/tiep_nhan';
+    // Student: Tiếp nhận ticket and Hỏi nhà trường pushes.
+    if (!AppSession.instance.isGiangVien && !AppSession.instance.isStaff) {
+      final route = studentPushRoute(message.data);
+      if (route != null) return route;
     }
     // Overlord slice: a work push opens the item natively — a piece on its one
     // screen, a group post on its group — for teachers and office accounts.

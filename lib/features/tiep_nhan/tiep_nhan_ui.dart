@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/network/ems_exception.dart';
 import '../../theme/vd_tokens.dart';
+import '../tiep_nhan_chat/widgets/ticket_chips.dart';
 import 'tiep_nhan_models.dart';
 
 const tiepNhanUpdating = 'Tính năng đang được cập nhật, vui lòng thử lại sau.';
@@ -29,7 +30,7 @@ String tiepNhanTime(DateTime? t) => t == null
     : '${_two(t.hour)}:${_two(t.minute)} ${_two(t.day)}/${_two(t.month)}';
 
 /// Category keys the server stores (LAW T-78) → the label a student reads.
-const _categoryLabels = {
+const tiepNhanCategories = {
   'giay_to': 'Giấy tờ',
   'hoc_phi': 'Học phí',
   'diem': 'Điểm',
@@ -43,7 +44,7 @@ const _categoryLabels = {
 String tiepNhanTitle(TiepNhanTicket t) {
   final c = t.category;
   if (c == null || c.isEmpty) return 'Đang chờ ghi việc';
-  return _categoryLabels[c] ?? c;
+  return tiepNhanCategories[c] ?? c;
 }
 
 String tiepNhanCloseResult(String? r) => switch (r) {
@@ -84,6 +85,10 @@ class TiepNhanStatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final vd = context.vd;
+    final v2 = ticket.v2;
+    if (v2 != null && !ticket.needsConfirmation) {
+      return TicketPhaseChip(v2, student: true);
+    }
     final (label, fg, bg) = ticket.needsConfirmation
         ? ('Chờ bạn xác nhận', vd.warning, vd.warningSoft)
         : ticket.isClosed

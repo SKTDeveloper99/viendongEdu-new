@@ -153,8 +153,20 @@ class _Row extends StatelessWidget {
                 '${ticket.categoryLabel} · ${staffTime(ticket.when)}',
                 style: TextStyle(color: vd.inkMuted),
               ),
+              if (ticket.v2?.chat?.last case final last?) ...[
+                const SizedBox(height: 4),
+                Text(
+                  '${last.fromStudent ? 'SV' : 'Cán bộ'}: ${last.body}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: vd.ink),
+                ),
+              ],
               const SizedBox(height: 8),
-              StaffTrustChip(ticket),
+              if (ticket.v2 == null)
+                StaffTrustChip(ticket)
+              else
+                StaffPhaseChips(ticket),
             ],
           ),
         ),

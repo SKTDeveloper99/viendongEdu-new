@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../data/tiep_nhan_repository.dart';
+import '../../services/offline_snapshot.dart';
 import '../../theme/vd_tokens.dart';
 import 'tiep_nhan_models.dart';
 import 'tiep_nhan_ui.dart';
@@ -18,11 +19,19 @@ class TiepNhanRatingForm extends StatefulWidget {
   final TiepNhanTicket ticket;
   final TiepNhanRepository repo;
   final VoidCallback onDone;
+
+  /// Chat v2: the verdict was already chosen, so only stars are asked.
+  final bool? presetDone;
+
+  /// Chat v2: keeps the typed comment until it is sent.
+  final String? draftKey;
   const TiepNhanRatingForm({
     super.key,
     required this.ticket,
     required this.repo,
     required this.onDone,
+    this.presetDone,
+    this.draftKey,
   });
 
   @override
@@ -30,11 +39,29 @@ class TiepNhanRatingForm extends StatefulWidget {
 }
 
 class _TiepNhanRatingFormState extends State<TiepNhanRatingForm> {
-  bool? _done;
+  late bool? _done = widget.presetDone;
   int _stars = 0;
   final _tagSet = <String>{};
   final _comment = TextEditingController();
   bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.draftKey != null) _restore(widget.draftKey!);
+  }
+
+  Future<void> _restore(String key) async {
+    final saved = (await OfflineSnapshot.loadDraft(key))?.data;
+    if (mounted && saved is String && _comment.text.isEmpty) {
+      setState(() => _comment.text = saved);
+    }
+  }
+
+  void _keep(String text) {
+    final key = widget.draftKey;
+    if (key != null) OfflineSnapshot.saveDraft(key, text);
+  }
 
   @override
   void dispose() {
@@ -61,6 +88,7 @@ class _TiepNhanRatingFormState extends State<TiepNhanRatingForm> {
         ],
         comment: _comment.text.trim(),
       );
+      _keep('');
       if (!mounted) return;
       tiepNhanSnack(context, 'Cảm ơn bạn đã đánh giá.');
       widget.onDone();
@@ -77,6 +105,7 @@ class _TiepNhanRatingFormState extends State<TiepNhanRatingForm> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (widget.presetDone == null) ...[
         Text(
           'Việc của bạn đã xong chưa?',
           style: TextStyle(
@@ -94,8 +123,9 @@ class _TiepNhanRatingFormState extends State<TiepNhanRatingForm> {
           ],
         ),
         const SizedBox(height: 16),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+        ],
+        Wrap(
+          alignment: WrapAlignment.center,
           children: [
             for (var i = 1; i <= 5; i++)
               IconButton(
@@ -132,7 +162,10 @@ class _TiepNhanRatingFormState extends State<TiepNhanRatingForm> {
         TextField(
           controller: _comment,
           maxLines: 3,
-          onChanged: (_) => setState(() {}),
+          onChanged: (v) {
+            _keep(v);
+            setState(() {});
+          },
           decoration: InputDecoration(
             labelText: _needsComment ? 'Nhận xét (bắt buộc)' : 'Nhận xét',
             border: const OutlineInputBorder(),

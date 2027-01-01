@@ -1,4 +1,5 @@
 import '../features/tiep_nhan/tiep_nhan_models.dart';
+import '../features/tiep_nhan_chat/chat_models.dart';
 import 'api/tiep_nhan_api.dart';
 
 /// Student "Tiếp nhận" calls; screens receive this through their constructor.
@@ -23,4 +24,16 @@ class TiepNhanRepository {
     tags: tags,
     comment: comment,
   );
+  Future<(TiepNhanTicket, List<ChatMessage>)> detail(String id) =>
+      TiepNhanApi.detail(id);
+  Future<(TiepNhanTicket, ChatMessage)> send(
+    String id,
+    String text,
+    String clientId,
+  ) => TiepNhanApi.send(id, text, clientId);
+  Future<void> topic(String id, String category) =>
+      TiepNhanApi.topic(id, category);
+  Future<String> move(String id, String text) => TiepNhanApi.move(id, text);
+  Future<void> notDone(String id, String reason) =>
+      TiepNhanApi.notDone(id, reason);
 }

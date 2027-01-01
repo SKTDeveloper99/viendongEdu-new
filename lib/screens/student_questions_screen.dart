@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../components/question_message_bubble.dart';
+import '../data/tiep_nhan_repository.dart';
+import '../features/tiep_nhan/tiep_nhan_models.dart';
+import '../features/tiep_nhan/tiep_nhan_open_screen.dart';
+import '../features/tiep_nhan_chat/widgets/question_groups.dart';
 import '../components/support_status_strip.dart';
 import '../models/support_status.dart';
 import '../services/crm_questions_api.dart';
@@ -10,10 +14,20 @@ import '../services/offline_snapshot.dart';
 import '../theme/vd_tokens.dart';
 import '../components/vd_loader.dart';
 
+part 'student_questions_thread.dart';
+
 /// Student-to-school questions. Reads may use a clearly marked local copy;
 /// messages remain drafts until the server confirms them.
 class StudentQuestionsScreen extends StatefulWidget {
-  const StudentQuestionsScreen({super.key});
+  const StudentQuestionsScreen({
+    super.key,
+    this.openThreadId,
+    this.tickets = const TiepNhanRepository(),
+  });
+
+  /// A push opens this conversation on top of the list.
+  final String? openThreadId;
+  final TiepNhanRepository tickets;
 
   @override
   State<StudentQuestionsScreen> createState() => _StudentQuestionsScreenState();
@@ -21,6 +35,7 @@ class StudentQuestionsScreen extends StatefulWidget {
 
 class _StudentQuestionsScreenState extends State<StudentQuestionsScreen> {
   List<QuestionThread> _threads = const [];
+  List<TiepNhanTicket> _v2 = const [];
   bool _loading = true;
   String? _error;
 
@@ -28,9 +43,30 @@ class _StudentQuestionsScreenState extends State<StudentQuestionsScreen> {
   void initState() {
     super.initState();
     _load();
+    final id = widget.openThreadId;
+    if (id != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (!mounted) return;
+        await Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => studentThreadScreen(id)),
+        );
+        if (mounted) _load();
+      });
+    }
+  }
+
+  /// No ticket list (old server, failure) leaves the questions as before.
+  Future<void> _loadTickets() async {
+    var v2 = const <TiepNhanTicket>[];
+    try {
+      v2 = (await widget.tickets.list()).where((t) => t.v2 != null).toList();
+    } catch (_) {}
+    if (mounted) setState(() => _v2 = v2);
   }
 
   Future<void> _load() async {
+    _loadTickets();
     if (mounted) setState(() => _loading = true);
     try {
       final rows = await CrmQuestionsApi.list();
@@ -74,11 +110,13 @@ class _StudentQuestionsScreenState extends State<StudentQuestionsScreen> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
         children: [
-          Text(
-            'Câu hỏi được gửi đến giảng viên đang dạy bạn hoặc giảng viên phụ trách ngành của bạn.',
-            style: TextStyle(color: context.vd.inkMuted),
-          ),
-          const SizedBox(height: 12),
+          if (_v2.isEmpty) ...[
+            Text(
+              'Câu hỏi được gửi đến giảng viên đang dạy bạn hoặc giảng viên phụ trách ngành của bạn.',
+              style: TextStyle(color: context.vd.inkMuted),
+            ),
+            const SizedBox(height: 12),
+          ],
           if (_error != null) _Notice(_error!),
           if (_loading)
             const Center(
@@ -87,226 +125,50 @@ class _StudentQuestionsScreenState extends State<StudentQuestionsScreen> {
                 child: CircularProgressIndicator(),
               ),
             ),
-          if (!_loading && _error == null && _threads.isEmpty)
+          if (!_loading && _error == null && _threads.isEmpty && _v2.isEmpty)
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 52),
               child: Center(child: Text('Bạn chưa có câu hỏi nào.')),
             ),
-          for (final thread in _threads)
-            Card(
-              child: ListTile(
-                title: Text(
-                  thread.subject,
-                  maxLines: 2,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                ),
-                subtitle: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      thread.preview.isEmpty
-                          ? (thread.isClosed ? 'Đã đóng' : 'Đang chờ phản hồi')
-                          : thread.preview,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    if (thread.support case final support?) ...[
-                      const SizedBox(height: 6),
-                      SupportStatusStrip(info: support, compact: true),
-                    ],
-                  ],
-                ),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () async {
-                  await Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => _QuestionThreadScreen(thread: thread),
-                    ),
-                  );
-                  if (mounted) _load();
-                },
-              ),
-            ),
+          ...questionList(
+            tickets: _v2,
+            threads: _threads,
+            onTicket: _openTicket,
+            onThread: _openThread,
+          ),
         ],
       ),
     ),
   );
-}
 
-class _QuestionThreadScreen extends StatefulWidget {
-  const _QuestionThreadScreen({required this.thread});
-  final QuestionThread thread;
-
-  @override
-  State<_QuestionThreadScreen> createState() => _QuestionThreadScreenState();
-}
-
-class _QuestionThreadScreenState extends State<_QuestionThreadScreen> {
-  final _reply = TextEditingController();
-  Future<void> _draftWrites = Future.value();
-  QuestionDetail? _detail;
-  bool _sending = false;
-  String? _error;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadDraft();
-    _load();
-  }
-
-  Future<void> _loadDraft() async {
-    final value = await OfflineSnapshot.load(
-      'question_reply_${widget.thread.id}',
-    );
-    if (value?.data is String && mounted && _reply.text.isEmpty) {
-      _reply.text = value!.data as String;
-    }
-  }
-
-  Future<void> _load() async {
-    try {
-      final detail = await CrmQuestionsApi.detail(widget.thread.id);
-      if (mounted) {
-        setState(() {
-          _detail = detail;
-          _error = null;
-        });
-      }
-    } catch (e) {
-      if (!mounted) return;
-      if (await handleCrmAuthError(context, e)) return;
-      if (mounted) {
-        setState(() {
-          _detail = null;
-          _error = 'Không có kết nối. Kéo xuống để tải phản hồi từ máy chủ.';
-        });
-      }
-    }
-  }
-
-  /// Sends the typed reply, or [fixed] (a T-45 confirmation line) as is.
-  Future<void> _send([String? fixed]) async {
-    final text = fixed ?? _reply.text.trim();
-    if (text.isEmpty || _sending) return;
-    setState(() => _sending = true);
-    try {
-      await CrmQuestionsApi.sendMessage(widget.thread.id, text);
-      if (fixed == null) {
-        _reply.clear();
-        await _draftWrites;
-        await OfflineSnapshot.save('question_reply_${widget.thread.id}', '');
-      }
-      await _load();
-    } catch (e) {
-      if (!mounted) return;
-      if (await handleCrmAuthError(context, e)) return;
-      setState(
-        () => _error =
-            'Chưa xác nhận đã gửi. Kiểm tra cuộc trao đổi trước khi thử lại; bản nháp vẫn còn.',
-      );
-    } finally {
-      if (mounted) setState(() => _sending = false);
-    }
-  }
-
-  /// A confirmation button only while the request waits for the student and
-  /// the server gave its code; it sends the exact line the CRM expects.
-  VoidCallback? _confirm(
-    QuestionDetail? detail,
-    String Function(({String satisfied, String unsatisfied})) pick,
-  ) {
-    final code = detail?.confirmationCode;
-    if (code == null ||
-        detail?.support?.status != SupportStatus.awaitingConfirmation) {
-      return null;
-    }
-    return () => _send(pick(supportConfirmationReplies(code)));
-  }
-
-  @override
-  void dispose() {
-    _reply.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final detail = _detail;
-    return Scaffold(
-      appBar: AppBar(title: Text(detail?.subject ?? widget.thread.subject)),
-      body: Column(
-        children: [
-          if (_error != null) _Notice(_error!),
-          Expanded(
-            child: RefreshIndicator(
-              onRefresh: _load,
-              child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.all(16),
-                children: [
-                  if (detail?.support ?? widget.thread.support
-                      case final support?) ...[
-                    SupportStatusStrip(
-                      info: support,
-                      busy: _sending,
-                      onSatisfied: _confirm(detail, (r) => r.satisfied),
-                      onUnsatisfied: _confirm(detail, (r) => r.unsatisfied),
-                    ),
-                    const SizedBox(height: 12),
-                  ],
-                  if (detail == null && _error == null)
-                    const Center(child: VdLoader()),
-                  if (detail != null && detail.messages.isEmpty)
-                    const Text('Chưa có tin nhắn.'),
-                  for (final message
-                      in detail?.messages ?? const <QuestionMessage>[])
-                    QuestionMessageBubble(message: message),
-                ],
-              ),
-            ),
-          ),
-          if (detail != null && !detail.isClosed)
-            SafeArea(
-              top: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: _reply,
-                        minLines: 1,
-                        maxLines: 4,
-                        onChanged: (text) {
-                          _draftWrites = _draftWrites.then(
-                            (_) => OfflineSnapshot.save(
-                              'question_reply_${widget.thread.id}',
-                              text,
-                            ),
-                          );
-                        },
-                        decoration: const InputDecoration(
-                          hintText: 'Viết phản hồi…',
-                          border: OutlineInputBorder(),
-                        ),
-                      ),
-                    ),
-                    IconButton.filled(
-                      tooltip: 'Gửi phản hồi',
-                      onPressed: _sending ? null : _send,
-                      icon: const Icon(Icons.send),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-        ],
+  Future<void> _openTicket(TiepNhanTicket ticket) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => tiepNhanTicketScreen(ticket, widget.tickets),
       ),
     );
+    if (mounted) _load();
+  }
+
+  Future<void> _openThread(QuestionThread thread) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => _QuestionThreadScreen(thread: thread)),
+    );
+    if (mounted) _load();
   }
 }
+
+/// One Hỏi nhà trường conversation by id (a push, or a ticket just moved).
+Widget studentThreadScreen(String id) => _QuestionThreadScreen(
+  thread: QuestionThread(
+    id: id,
+    subject: 'Câu hỏi của tôi',
+    status: 'open',
+    preview: '',
+  ),
+);
 
 class _NewQuestionScreen extends StatefulWidget {
   const _NewQuestionScreen();
@@ -540,6 +402,7 @@ class _NewQuestionScreenState extends State<_NewQuestionScreen> {
               border: OutlineInputBorder(),
             ),
           ),
+          if (selectedTarget == 'pdt') const SupportRequestNote(),
           const SizedBox(height: 12),
           if (_error != null) _Notice(_error!),
           if (_targets.isEmpty)
