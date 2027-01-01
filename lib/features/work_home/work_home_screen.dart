@@ -18,6 +18,7 @@ import '../../services/resume_gate.dart';
 import '../../theme/vd_motion.dart';
 import '../../theme/vd_tokens.dart';
 import '../bell/bell_screen.dart';
+import '../chat_board/chat_board_list_screen.dart';
 import '../nhom/nhom_screens.dart';
 import '../season/season_strip.dart';
 import 'app_me_api.dart';

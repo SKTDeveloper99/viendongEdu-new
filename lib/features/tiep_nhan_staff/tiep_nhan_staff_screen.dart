@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../../data/student_support_repository.dart';
 import '../../data/tiep_nhan_staff_repository.dart';
+import '../../models/support_request.dart';
 import '../../services/tiep_nhan_push.dart';
 import '../../theme/vd_tokens.dart';
+import '../student_support/support_list_view_model.dart';
+import '../student_support/support_request_screen.dart';
 import 'tiep_nhan_code_view_model.dart';
 import 'tiep_nhan_list_view_model.dart';
 import 'tiep_nhan_staff_detail_screen.dart';
@@ -15,10 +19,12 @@ class TiepNhanStaffScreen extends StatefulWidget {
   /// 0 = Mã của tôi, 1 = Phiếu (a push opens this one).
   final int initialTab;
   final TiepNhanStaffRepository repo;
+  final StudentSupportRepository supportRepo;
   const TiepNhanStaffScreen({
     super.key,
     this.initialTab = 0,
     this.repo = const TiepNhanStaffRepository(),
+    this.supportRepo = const StudentSupportRepository(),
   });
 
   @override
@@ -34,6 +40,7 @@ class _TiepNhanStaffScreenState extends State<TiepNhanStaffScreen>
   );
   late final _code = TiepNhanCodeViewModel(widget.repo);
   late final _list = TiepNhanListViewModel(widget.repo);
+  late final _support = SupportListViewModel(widget.supportRepo);
   bool _resumed = true;
 
   @override
@@ -41,8 +48,8 @@ class _TiepNhanStaffScreenState extends State<TiepNhanStaffScreen>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _tabs.addListener(_sync);
-    tiepNhanPushTick.addListener(_list.refresh);
-    _list.refresh();
+    tiepNhanPushTick.addListener(_refresh);
+    _refresh();
   }
 
   @override
@@ -55,7 +62,7 @@ class _TiepNhanStaffScreenState extends State<TiepNhanStaffScreen>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _resumed = state == AppLifecycleState.resumed;
     _sync();
-    if (_resumed) _list.refresh();
+    if (_resumed) _refresh();
   }
 
   /// Poll the code only while it can be seen: first tab, app in front, and
@@ -68,10 +75,11 @@ class _TiepNhanStaffScreenState extends State<TiepNhanStaffScreen>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    tiepNhanPushTick.removeListener(_list.refresh);
+    tiepNhanPushTick.removeListener(_refresh);
     _tabs.dispose();
     _code.dispose();
     _list.dispose();
+    _support.dispose();
     super.dispose();
   }
 
@@ -83,7 +91,26 @@ class _TiepNhanStaffScreenState extends State<TiepNhanStaffScreen>
             TiepNhanStaffDetailScreen(ticketId: t.id, repo: widget.repo),
       ),
     );
-    if (changed == true) _list.refresh();
+    // A move to Hỏi nhà trường changes both lists.
+    if (changed == true) _refresh();
+  }
+
+  void _refresh() {
+    _list.refresh();
+    _support.refresh();
+  }
+
+  Future<void> _openSupport(SupportRequest r) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => SupportRequestScreen(
+          requestId: r.id,
+          repository: widget.supportRepo,
+        ),
+      ),
+    );
+    if (mounted) _support.refresh();
   }
 
   @override
@@ -107,7 +134,12 @@ class _TiepNhanStaffScreenState extends State<TiepNhanStaffScreen>
         controller: _tabs,
         children: [
           StaffCodeTab(vm: _code, onOpenTicket: _open),
-          StaffTicketsTab(vm: _list, onOpen: _open),
+          StaffTicketsTab(
+            vm: _list,
+            onOpen: _open,
+            support: _support,
+            onOpenSupport: _openSupport,
+          ),
         ],
       ),
     );

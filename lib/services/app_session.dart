@@ -40,6 +40,7 @@ class AppSession {
   bool isStaff = false;
   bool canAssign = false;
   bool trienKhai = false;
+  bool chatBoard = false;
 
   /// The home this person lands on: teacher home (also for a teacher with
   /// office duties), the office home, or the student home.
@@ -88,6 +89,7 @@ class AppSession {
       isStaff: isStaff,
       canAssign: canAssign,
       trienKhai: trienKhai,
+      chatBoard: chatBoard,
     );
   }
 
@@ -104,6 +106,7 @@ class AppSession {
     isStaff = id.isStaff;
     canAssign = id.canAssign;
     trienKhai = id.trienKhai;
+    chatBoard = id.chatBoard;
     dataOpen = null;
     emsDenied = false;
   }
@@ -122,15 +125,18 @@ class AppSession {
         : kinds.map((e) => '$e').contains('staff');
     final assign = p == null ? canAssign : p['canAssignTasks'] == true;
     final trial = p == null ? trienKhai : p['trienKhai'] == true;
+    final board = p == null ? chatBoard : p['chatBoard'] == true;
     final changed =
         (id != null && id.isNotEmpty && id != userId) ||
         staff != isStaff ||
         assign != canAssign ||
-        trial != trienKhai;
+        trial != trienKhai ||
+        board != chatBoard;
     if (id != null && id.isNotEmpty) userId = id;
     isStaff = staff;
     canAssign = assign;
     trienKhai = trial;
+    chatBoard = board;
     return changed;
   }
 
@@ -205,6 +211,7 @@ class AppSession {
     isStaff = id.isStaff;
     canAssign = id.canAssign;
     trienKhai = id.trienKhai;
+    chatBoard = id.chatBoard;
     dataOpen = null;
     try {
       await EmsAttendanceCache.migrateLegacyForRestoredAccount();
@@ -251,6 +258,7 @@ class AppSession {
     isStaff = false;
     canAssign = false;
     trienKhai = false;
+    chatBoard = false;
     dataOpen = null;
     try {
       final prefs = await SharedPreferences.getInstance();

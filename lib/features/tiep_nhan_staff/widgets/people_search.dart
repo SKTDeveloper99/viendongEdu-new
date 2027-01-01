@@ -9,11 +9,13 @@ class StaffPeopleSearch extends StatefulWidget {
   final Future<List<StaffPerson>> Function(String q) search;
   final String? selected;
   final ValueChanged<String> onSelect;
+  final String label;
   const StaffPeopleSearch({
     super.key,
     required this.search,
     required this.selected,
     required this.onSelect,
+    this.label = 'Tìm người nhận theo tên',
   });
 
   @override
@@ -50,7 +52,7 @@ class _StaffPeopleSearchState extends State<StaffPeopleSearch> {
       TextField(
         onChanged: _search,
         decoration: InputDecoration(
-          labelText: 'Tìm người nhận theo tên',
+          labelText: widget.label,
           errorText: _error,
           border: const OutlineInputBorder(),
         ),

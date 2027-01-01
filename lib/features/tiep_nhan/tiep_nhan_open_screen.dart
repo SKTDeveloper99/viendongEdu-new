@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../components/open_item.dart';
 import '../../data/tiep_nhan_repository.dart';
 import 'tiep_nhan_chat_screen.dart';
 import 'tiep_nhan_detail_screen.dart';
@@ -50,7 +51,14 @@ class _TiepNhanOpenScreenState extends State<TiepNhanOpenScreen> {
     future: _ticket,
     builder: (context, snap) {
       if (snap.connectionState != ConnectionState.done) {
-        return const Scaffold(body: Center(child: CircularProgressIndicator()));
+        // Already on its way: a second tap must not push it again.
+        return OpenItem(kind: OpenKind.studentTicket,
+          id: widget.ticketId,
+          onRefresh: () async {},
+          child: const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          ),
+        );
       }
       final t = snap.data;
       return t == null

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../components/open_item.dart';
 import '../../data/tiep_nhan_repository.dart';
 import '../../screens/student_questions_screen.dart';
 import '../../theme/vd_tokens.dart';
@@ -70,7 +71,13 @@ class _TiepNhanChatScreenState extends State<TiepNhanChatScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => LiveTicketRefresh(
+  Widget build(BuildContext context) => OpenItem(kind: OpenKind.studentTicket,
+    id: widget.ticket.id,
+    onRefresh: _vm.refresh,
+    child: _live(),
+  );
+
+  Widget _live() => LiveTicketRefresh(
     ticketId: widget.ticket.id,
     onRefresh: _vm.refresh,
     child: ListenableBuilder(

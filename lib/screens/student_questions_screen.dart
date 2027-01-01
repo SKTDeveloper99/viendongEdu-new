@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../components/open_item.dart';
 import '../components/question_message_bubble.dart';
 import '../data/tiep_nhan_repository.dart';
 import '../features/tiep_nhan/tiep_nhan_models.dart';
@@ -45,15 +46,19 @@ class _StudentQuestionsScreenState extends State<StudentQuestionsScreen> {
     _load();
     final id = widget.openThreadId;
     if (id != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) async {
-        if (!mounted) return;
-        await Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => studentThreadScreen(id)),
-        );
-        if (mounted) _load();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _openById(id);
       });
     }
+  }
+
+  /// A push: this conversation on top of the list.
+  Future<void> _openById(String id) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => studentThreadScreen(id)),
+    );
+    if (mounted) _load();
   }
 
   /// No ticket list (old server, failure) leaves the questions as before.
@@ -91,7 +96,14 @@ class _StudentQuestionsScreenState extends State<StudentQuestionsScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => OpenItem(
+    kind: OpenKind.conversationList,
+    onRefresh: _load,
+    onShow: _openById,
+    child: _page(),
+  );
+
+  Widget _page() => Scaffold(
     appBar: AppBar(title: const Text('Hỏi nhà trường')),
     floatingActionButton: FloatingActionButton.extended(
       onPressed: () async {

@@ -52,6 +52,20 @@ class _QuestionThreadScreenState extends State<_QuestionThreadScreen> {
     }
   }
 
+  /// A notification for this conversation was tapped: read it again, and keep
+  /// what is on screen if that fails.
+  Future<void> _refresh() async {
+    try {
+      final detail = await CrmQuestionsApi.detail(widget.thread.id);
+      if (mounted) {
+        setState(() {
+          _detail = detail;
+          _error = null;
+        });
+      }
+    } catch (_) {}
+  }
+
   /// Sends the typed reply, or [fixed] (a T-45 confirmation line) as is.
   Future<void> _send([String? fixed]) async {
     final text = fixed ?? _reply.text.trim();
@@ -98,7 +112,14 @@ class _QuestionThreadScreenState extends State<_QuestionThreadScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => OpenItem(
+    kind: OpenKind.conversation,
+    id: widget.thread.id,
+    onRefresh: _refresh,
+    child: _page(),
+  );
+
+  Widget _page() {
     final detail = _detail;
     return Scaffold(
       appBar: AppBar(title: Text(detail?.subject ?? widget.thread.subject)),

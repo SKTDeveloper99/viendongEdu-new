@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../components/open_item.dart';
 import '../../data/tiep_nhan_repository.dart';
 import '../../theme/vd_tokens.dart';
 import 'tiep_nhan_confirm_block.dart';
@@ -9,7 +10,7 @@ import 'tiep_nhan_ui.dart';
 
 /// One ticket: content, closing result, and the student's own actions
 /// (confirm a manual ticket, rate a closed one). Pops `true` after a change.
-class TiepNhanDetailScreen extends StatelessWidget {
+class TiepNhanDetailScreen extends StatefulWidget {
   final TiepNhanTicket ticket;
   final TiepNhanRepository repo;
   const TiepNhanDetailScreen({
@@ -19,8 +20,28 @@ class TiepNhanDetailScreen extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    final t = ticket;
+  State<TiepNhanDetailScreen> createState() => _TiepNhanDetailScreenState();
+}
+
+class _TiepNhanDetailScreenState extends State<TiepNhanDetailScreen> {
+  late TiepNhanTicket _ticket = widget.ticket;
+
+  Future<void> _refresh() async {
+    try {
+      final all = await widget.repo.list();
+      final t = all.where((t) => t.id == _ticket.id).firstOrNull;
+      if (mounted && t != null) setState(() => _ticket = t);
+    } catch (_) {
+      // Keep what is on screen.
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      OpenItem(kind: OpenKind.studentTicket, id: _ticket.id, onRefresh: _refresh, child: _page());
+
+  Widget _page() {
+    final t = _ticket;
     final vd = context.vd;
     return Scaffold(
       backgroundColor: vd.bg,
@@ -63,14 +84,14 @@ class TiepNhanDetailScreen extends StatelessWidget {
           if (t.needsConfirmation)
             TiepNhanConfirmBlock(
               ticket: t,
-              repo: repo,
+              repo: widget.repo,
               onDone: () => Navigator.pop(context, true),
             ),
           if (t.canRate) ...[
             const SizedBox(height: 20),
             TiepNhanRatingForm(
               ticket: t,
-              repo: repo,
+              repo: widget.repo,
               onDone: () => Navigator.pop(context, true),
             ),
           ],

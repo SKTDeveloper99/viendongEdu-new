@@ -17,10 +17,10 @@ class StaffEditSection extends StatefulWidget {
   });
 
   @override
-  State<StaffEditSection> createState() => _StaffEditSectionState();
+  State<StaffEditSection> createState() => StaffEditSectionState();
 }
 
-class _StaffEditSectionState extends State<StaffEditSection> {
+class StaffEditSectionState extends State<StaffEditSection> {
   late final _content = TextEditingController(text: widget.ticket.content);
   late String? _category = widget.ticket.category;
 
@@ -37,6 +37,33 @@ class _StaffEditSectionState extends State<StaffEditSection> {
   Future<void> _restore(String key) async {
     final saved = (await OfflineSnapshot.loadDraft(key))?.data;
     if (mounted && saved is String && saved.isNotEmpty) _content.text = saved;
+  }
+
+  /// (category, content) when they differ from the saved ticket, else null.
+  (String?, String)? get unsaved {
+    final content = _content.text.trim();
+    return _category == widget.ticket.category &&
+            content == (widget.ticket.content ?? '')
+        ? null
+        : (_category, content);
+  }
+
+  /// A refresh moves the fields the person has not touched, never the others.
+  @override
+  void didUpdateWidget(StaffEditSection oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final was = oldWidget.ticket.content ?? '';
+    final now = widget.ticket.content ?? '';
+    if (_category == oldWidget.ticket.category) {
+      _category = widget.ticket.category;
+    }
+    if (was == now) return;
+    if (_content.text.trim() == was) _content.text = now;
+    // Saved: the draft must not come back over a later change.
+    final key = _draftKey;
+    if (key != null && _content.text.trim() == now) {
+      OfflineSnapshot.saveDraft(key, '');
+    }
   }
 
   @override

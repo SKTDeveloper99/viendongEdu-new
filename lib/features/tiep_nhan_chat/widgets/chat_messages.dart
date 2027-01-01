@@ -8,24 +8,33 @@ import '../chat_models.dart';
 class ChatMessages extends StatelessWidget {
   final DateTime? metAt;
   final List<ChatMessage> messages;
-  const ChatMessages({super.key, required this.metAt, required this.messages});
+
+  /// False for a conversation that did not start from a meeting.
+  final bool showMet;
+  const ChatMessages({
+    super.key,
+    required this.metAt,
+    required this.messages,
+    this.showMet = true,
+  });
 
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      Padding(
-        padding: const EdgeInsets.only(bottom: 10),
-        child: Text(
-          'Quét mã gặp nhau lúc ${tiepNhanTime(metAt)}',
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
-            color: context.vd.success,
+      if (showMet)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Text(
+            'Quét mã gặp nhau lúc ${tiepNhanTime(metAt)}',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: context.vd.success,
+            ),
           ),
         ),
-      ),
       for (final m in messages) _Bubble(m),
     ],
   );

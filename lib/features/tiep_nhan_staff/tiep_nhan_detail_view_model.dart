@@ -53,7 +53,8 @@ class TiepNhanDetailViewModel extends ChangeNotifier {
   /// Runs [call], reloads, and returns an error text or null.
   Future<String?> _act(Future<void> Function() call) async {
     busy = true;
-    notifyListeners();
+    // "Báo đã xong" runs two calls; the screen may be left between them.
+    if (!_disposed) notifyListeners();
     try {
       await call();
       changed = true;

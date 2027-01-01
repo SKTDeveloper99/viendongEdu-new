@@ -106,7 +106,35 @@ extension _WorkHomeScreenStatePart1 on _WorkHomeScreenState {
     await _go(LichScreen(vm: vm, openWeekFirst: last == 'week'));
   }
 
-  List<HomeTileSpec> get _tiles => _specTiles ?? _builtInTiles;
+  /// The chat dashboard sits beside Tiếp nhận when the home has that tile,
+  /// otherwise before Thêm.
+  List<HomeTileSpec> get _tiles {
+    final tiles = [..._specTiles ?? _builtInTiles];
+    if (!_s.chatBoard) return tiles;
+    final spec = _spec?.tiles;
+    var at = tiles.length - 1; // built-in home: Thêm is last
+    if (spec != null) {
+      final intake = spec.indexWhere(
+        (t) => t.open == const WebOpen('/tiep-nhan'),
+      );
+      final more = spec.indexWhere((t) => t.open == const AppOpen('them'));
+      at = intake >= 0
+          ? intake + 1
+          : more >= 0
+          ? more
+          : tiles.length;
+    }
+    return tiles
+      ..insert(
+        at,
+        HomeTileSpec(
+          Icons.forum_outlined,
+          'Trao đổi của sinh viên',
+          labelLines: 2,
+          onTap: () => _go(const ChatBoardListScreen()),
+        ),
+      );
+  }
 
   List<HomeTileSpec> get _builtInTiles {
     final lookup = _can['student_lookup'] == true;

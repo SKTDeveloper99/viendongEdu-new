@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../components/open_item.dart';
 import '../../data/tiep_nhan_staff_repository.dart';
 import '../../services/offline_snapshot.dart';
 import '../../theme/vd_tokens.dart';
@@ -11,6 +12,7 @@ import 'widgets/admin_actions.dart';
 import 'widgets/chat_detail.dart';
 import 'widgets/close_section.dart';
 import 'widgets/edit_section.dart';
+import 'widgets/give_back_dialog.dart';
 import 'widgets/gone_view.dart';
 import 'widgets/transfer_bar.dart';
 
@@ -30,6 +32,7 @@ class TiepNhanStaffDetailScreen extends StatefulWidget {
 
 class _DetailState extends State<TiepNhanStaffDetailScreen> {
   late final _vm = TiepNhanDetailViewModel(widget.repo, widget.ticketId);
+  final _edit = GlobalKey<StaffEditSectionState>();
 
   @override
   void initState() {
@@ -49,45 +52,33 @@ class _DetailState extends State<TiepNhanStaffDetailScreen> {
     staffSnack(context, err ?? ok ?? 'Đã lưu.');
   }
 
+  /// "Báo đã xong" / "Đóng phiếu": what is chosen above but not yet saved
+  /// goes first. A failed save stops here and the input stays.
+  Future<void> _finish(Future<void> Function() report) async {
+    final edit = _edit.currentState?.unsaved;
+    if (edit != null) {
+      final error = await _vm.save(category: edit.$1, content: edit.$2);
+      if (error != null) {
+        if (mounted) staffSnack(context, error);
+        return;
+      }
+    }
+    await report();
+  }
+
   Future<void> _giveBack() async {
-    final c = TextEditingController();
-    final reason = await showDialog<String>(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, set) => AlertDialog(
-          title: const Text('Trả lại phiếu'),
-          content: TextField(
-            controller: c,
-            minLines: 2,
-            maxLines: 4,
-            autofocus: true,
-            onChanged: (_) => set(() {}),
-            decoration: InputDecoration(
-              labelText: 'Lý do (ít nhất 10 ký tự)',
-              counterText: '${c.text.trim().length}/10',
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('Hủy'),
-            ),
-            FilledButton(
-              onPressed: c.text.trim().length >= 10
-                  ? () => Navigator.pop(ctx, c.text)
-                  : null,
-              child: const Text('Trả lại'),
-            ),
-          ],
-        ),
-      ),
-    );
-    c.dispose();
+    final reason = await askGiveBackReason(context);
     if (reason != null) await _run(_vm.giveBack(reason), 'Đã trả lại phiếu.');
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => OpenItem(kind: OpenKind.staffTicket,
+    id: widget.ticketId,
+    onRefresh: _vm.load,
+    child: _page(),
+  );
+
+  Widget _page() {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -166,6 +157,7 @@ class _DetailState extends State<TiepNhanStaffDetailScreen> {
         if (canEdit || canReport) ...[
           if (canEdit) ...[
             StaffEditSection(
+              key: _edit,
               ticket: t,
               busy: _vm.busy,
               onSave: (c, text) => _run(_vm.save(category: c, content: text)),
@@ -175,9 +167,11 @@ class _DetailState extends State<TiepNhanStaffDetailScreen> {
           if (canReport) StaffCloseSection(
             busy: _vm.busy,
             draftKey: v2 == null ? null : 'tn_close_${t.id}',
-            onClose: v2 == null
-                ? (r, n) => _run(_vm.close(r, n), 'Đã đóng phiếu.')
-                : (r, n) => _report(t, r, n),
+            onClose: (r, n) => _finish(
+              v2 == null
+                  ? () => _run(_vm.close(r, n), 'Đã đóng phiếu.')
+                  : () => _report(t, r, n),
+            ),
           ),
           if (!canReport) _readOnly(t),
         ] else ...[
@@ -211,10 +205,8 @@ class _DetailState extends State<TiepNhanStaffDetailScreen> {
         const SizedBox(height: 16),
         const Center(child: StaffVivaButton()),
     ];
-    if (v2 == null) {
-      return ListView(padding: const EdgeInsets.all(16), children: children);
-    }
-    // Not lazy: a half-typed field must not be thrown away by scrolling.
+    // Not lazy: a half-typed field or an unsaved choice must not be thrown
+    // away by scrolling.
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(
