@@ -277,6 +277,11 @@ class CrmTeacherOverview {
   final String? todayDate;
   final List<CrmScheduleSlot> todaySessions;
   final List<CrmScheduleSlot> semesterSlots;
+
+  /// Every dated meeting of the semester, for the week dots. Null when the
+  /// payload has no `semester_session_starts` (older server or stored copy);
+  /// empty means the semester has no meetings.
+  final List<({String ngay, String tgBatDau})>? semesterSessionStarts;
   final CrmTeacherSummary summary;
 
   const CrmTeacherOverview({
@@ -286,6 +291,7 @@ class CrmTeacherOverview {
     this.todayDate,
     this.todaySessions = const [],
     this.semesterSlots = const [],
+    this.semesterSessionStarts,
     this.summary = const CrmTeacherSummary(),
   });
 
@@ -295,6 +301,7 @@ class CrmTeacherOverview {
     final semJson = (j['semesters'] as List?) ?? const [];
     final todayJson = (j['today_sessions'] as List?) ?? const [];
     final slotsJson = (j['semester_slots'] as List?) ?? const [];
+    final startsJson = j['semester_session_starts'] as List?;
     final summaryJson =
         (j['summary'] as Map?)?.cast<String, dynamic>() ?? const {};
     return CrmTeacherOverview(
@@ -312,6 +319,15 @@ class CrmTeacherOverview {
       semesterSlots: slotsJson
           .whereType<Map<String, dynamic>>()
           .map(CrmScheduleSlot.fromJson)
+          .toList(),
+      semesterSessionStarts: startsJson
+          ?.whereType<Map<String, dynamic>>()
+          .map(
+            (s) => (
+              ngay: s['ngay']?.toString() ?? '',
+              tgBatDau: s['tgbatdau']?.toString() ?? '',
+            ),
+          )
           .toList(),
       summary: CrmTeacherSummary.fromJson(summaryJson),
     );
