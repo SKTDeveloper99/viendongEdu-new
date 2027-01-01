@@ -29,12 +29,14 @@ class CrmIdentity {
   /// Display hints from the server's capabilities; the server re-checks.
   final bool canAssign;
   final bool trienKhai;
+  final bool chatBoard;
 
   const CrmIdentity({
     this.userId,
     this.isStaff = false,
     this.canAssign = false,
     this.trienKhai = false,
+    this.chatBoard = false,
     required this.role,
     required this.token,
     required this.fullName,
@@ -72,6 +74,7 @@ class CrmIdentity {
       isStaff: kinds.contains('staff'),
       canAssign: p['canAssignTasks'] == true,
       trienKhai: p['trienKhai'] == true,
+      chatBoard: p['chatBoard'] == true,
     );
   }
 
@@ -126,6 +129,7 @@ class CrmIdentity {
         isStaff: isStaff,
         canAssign: canAssign,
         trienKhai: trienKhai,
+        chatBoard: chatBoard,
       );
 
   Map<String, dynamic> toPrefsJson() => {
@@ -139,6 +143,7 @@ class CrmIdentity {
     'is_staff': isStaff,
     'can_assign': canAssign,
     'trien_khai': trienKhai,
+    'chat_board': chatBoard,
   };
 
   /// Dựng lại từ SharedPreferences. [token] tới từ khoá 'ems_token' riêng
@@ -163,6 +168,7 @@ class CrmIdentity {
       isStaff: j['is_staff'] == true,
       canAssign: j['can_assign'] == true,
       trienKhai: j['trien_khai'] == true,
+      chatBoard: j['chat_board'] == true,
     );
   }
 }

@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../../models/support_request.dart';
 import '../../../theme/vd_tokens.dart';
+import '../../student_support/support_list_view_model.dart';
+import '../../student_support/widgets/support_section.dart';
 import '../tiep_nhan_list_view_model.dart';
 import '../tiep_nhan_staff_models.dart';
 import '../tiep_nhan_staff_ui.dart';
@@ -9,14 +12,22 @@ import '../tiep_nhan_staff_ui.dart';
 class StaffTicketsTab extends StatelessWidget {
   final TiepNhanListViewModel vm;
   final void Function(StaffTicket ticket) onOpen;
-  const StaffTicketsTab({super.key, required this.vm, required this.onOpen});
+  final SupportListViewModel support;
+  final void Function(SupportRequest request) onOpenSupport;
+  const StaffTicketsTab({
+    super.key,
+    required this.vm,
+    required this.onOpen,
+    required this.support,
+    required this.onOpenSupport,
+  });
 
   static const _names = ['Đang mở', 'Chuyển đến tôi', 'Đã đóng'];
 
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: vm,
+      listenable: Listenable.merge([vm, support]),
       builder: (context, _) => Column(
         children: [
           if (!vm.noRight)
@@ -50,11 +61,18 @@ class StaffTicketsTab extends StatelessWidget {
           ? StaffMessage(vm.error!, onRetry: vm.refresh)
           : const Center(child: CircularProgressIndicator());
     }
+    // Requests moved to Hỏi nhà trường stay in sight beside open tickets.
+    final section = vm.filterIndex == 0 && support.hasContent
+        ? SupportSection(vm: support, onOpen: onOpenSupport)
+        : null;
+    final extra = section == null ? 0 : 1;
     return RefreshIndicator(
-      onRefresh: vm.refresh,
+      onRefresh: () => Future.wait([vm.refresh(), support.refresh()]),
       child: rows.isEmpty
           ? ListView(
               children: [
+                if (section != null)
+                  Padding(padding: const EdgeInsets.all(12), child: section),
                 const SizedBox(height: 80),
                 StaffMessage(
                   vm.filterIndex == 1
@@ -69,11 +87,15 @@ class StaffTicketsTab extends StatelessWidget {
             )
           : ListView.separated(
               padding: const EdgeInsets.all(12),
-              itemCount: rows.length + 1,
+              itemCount: extra + rows.length + 1,
               separatorBuilder: (_, _) => const SizedBox(height: 8),
-              itemBuilder: (context, i) => i == rows.length
-                  ? const Center(child: StaffVivaButton())
-                  : _Row(ticket: rows[i], onTap: () => onOpen(rows[i])),
+              itemBuilder: (context, index) {
+                if (index < extra) return section!;
+                final i = index - extra;
+                return i == rows.length
+                    ? const Center(child: StaffVivaButton())
+                    : _Row(ticket: rows[i], onTap: () => onOpen(rows[i]));
+              },
             ),
     );
   }
@@ -153,8 +175,20 @@ class _Row extends StatelessWidget {
                 '${ticket.categoryLabel} · ${staffTime(ticket.when)}',
                 style: TextStyle(color: vd.inkMuted),
               ),
+              if (ticket.v2?.chat?.last case final last?) ...[
+                const SizedBox(height: 4),
+                Text(
+                  '${last.fromStudent ? 'SV' : 'Cán bộ'}: ${last.body}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: vd.ink),
+                ),
+              ],
               const SizedBox(height: 8),
-              StaffTrustChip(ticket),
+              if (ticket.v2 == null)
+                StaffTrustChip(ticket)
+              else
+                StaffPhaseChips(ticket),
             ],
           ),
         ),

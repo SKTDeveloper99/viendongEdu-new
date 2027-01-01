@@ -12,7 +12,11 @@ import '../work_home/app_me_api.dart';
 import 'bell_api.dart';
 import '../nhom/nhom_screens.dart';
 import '../notices/notice_screens.dart';
+import '../student_support/support_request_screen.dart';
+import '../../components/open_item.dart';
 import '../../components/vd_loader.dart';
+import '../../services/work_push_route.dart';
+import '../chat_board/chat_board_thread_screen.dart';
 
 /// The bell for office accounts and teachers with office duties (Overlord
 /// slice): `GET /v1/notifications?work=1` (work bells only; system rows stay
@@ -106,6 +110,8 @@ class _BellScreenState extends State<BellScreen> {
     final taskId = p['task_id']?.toString();
     final spaceId = p['space_id']?.toString();
     final noticeId = p['notice_id']?.toString();
+    final supportId = _supportId(p);
+    final chatId = chatBoardPushId({...n, ...p});
     Widget? to;
     if (taskId != null && taskId.isNotEmpty) {
       to = PieceScreen(taskId: taskId);
@@ -113,6 +119,13 @@ class _BellScreenState extends State<BellScreen> {
       to = NhomScreen(spaceId: spaceId, name: 'Nhóm');
     } else if (noticeId != null && noticeId.isNotEmpty) {
       to = NoticeDetailScreen(id: noticeId);
+    } else if (supportId != null) {
+      // Already open under this bell: never a second copy.
+      if (OpenItem.refreshInstead('/student_support/$supportId')) return;
+      to = SupportRequestScreen(requestId: supportId);
+    } else if (chatId != null) {
+      if (OpenItem.refreshInstead('/chat_board/$chatId')) return;
+      to = ChatBoardThreadScreen(conversationId: chatId);
     } else if (_isCaseBell(p)) {
       // "Câu trả lời chờ duyệt" and the daily digest say "Vào Sinh viên
       // quan tâm": open that Viva page instead of nothing.
@@ -177,6 +190,8 @@ class _BellScreenState extends State<BellScreen> {
                             pl['task_id'] != null ||
                             pl['space_id'] != null ||
                             pl['notice_id'] != null ||
+                            _supportId(pl) != null ||
+                            chatBoardPushId({...n, ...pl}) != null ||
                             _isCaseBell(pl);
                         return ListTile(
                           onTap: () => _open(n),
@@ -218,3 +233,10 @@ class _BellScreenState extends State<BellScreen> {
 /// Student-care bells (server `lib/students/case-notify.js`, `case-digest.js`)
 /// carry `case_id` / `case_ids` and no task, group or notice.
 bool _isCaseBell(Map p) => p['case_id'] != null || p['case_ids'] != null;
+
+/// Support request bells (server `repositories/student-support-repo.js`).
+String? _supportId(Map p) {
+  if (p['route'] != 'student-support') return null;
+  final id = p['request_id']?.toString() ?? '';
+  return id.isEmpty ? null : id;
+}

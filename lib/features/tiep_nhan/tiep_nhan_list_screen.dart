@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../data/tiep_nhan_repository.dart';
 import '../../theme/vd_tokens.dart';
-import 'tiep_nhan_detail_screen.dart';
 import 'tiep_nhan_models.dart';
+import 'tiep_nhan_open_screen.dart';
 import 'tiep_nhan_ui.dart';
 
 /// "Phiếu của tôi": the student's tickets, newest first.
@@ -43,10 +43,11 @@ class _TiepNhanListScreenState extends State<TiepNhanListScreen> {
     final changed = await Navigator.push<bool>(
       context,
       MaterialPageRoute(
-        builder: (_) => TiepNhanDetailScreen(ticket: t, repo: widget.repo),
+        builder: (_) => tiepNhanTicketScreen(t, widget.repo),
       ),
     );
-    if (changed == true) _load();
+    // A v2 ticket changes by being read and written; always reload it.
+    if (changed == true || t.v2 != null) _load();
   }
 
   @override

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/crm_web/crm_web_target.dart';
 import '../../theme/vd_tokens.dart';
+import '../tiep_nhan_chat/widgets/ticket_chips.dart';
 import 'tiep_nhan_staff_models.dart';
 
 void staffSnack(BuildContext context, String text) {
@@ -41,6 +42,29 @@ class StaffTrustChip extends StatelessWidget {
         ticket.trustLabel,
         style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: fg),
       ),
+    );
+  }
+}
+
+/// Chat v2: trust, phase, "Quá hạn" and unread messages.
+class StaffPhaseChips extends StatelessWidget {
+  final StaffTicket ticket;
+  const StaffPhaseChips(this.ticket, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final v2 = ticket.v2;
+    if (v2 == null) return const SizedBox.shrink();
+    final unread = v2.chat?.unread ?? 0;
+    return Wrap(
+      spacing: 6,
+      runSpacing: 6,
+      children: [
+        StaffTrustChip(ticket),
+        if (!v2.isOpen) TicketPhaseChip(v2, student: false),
+        if (v2.overdue) const TicketChip('Quá hạn', ChipTone.danger),
+        if (unread > 0) TicketChip('$unread tin mới', ChipTone.warning),
+      ],
     );
   }
 }

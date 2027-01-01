@@ -2,6 +2,8 @@
 /// server contract exactly.
 library;
 
+import '../tiep_nhan_chat/chat_models.dart';
+
 DateTime? _time(dynamic v) =>
     v == null ? null : DateTime.tryParse(v.toString())?.toLocal();
 
@@ -75,6 +77,14 @@ class StaffTicket {
   final String? transferTo;
   final String? transferNote;
 
+  final String staffName;
+
+  /// The current owner's user id.
+  final String? staffId;
+
+  /// Null unless the server marks this ticket as chat v2.
+  final TiepNhanV2? v2;
+
   const StaffTicket({
     required this.id,
     required this.ticketNo,
@@ -93,6 +103,9 @@ class StaffTicket {
     this.canAnswerTransfer = false,
     this.transferTo,
     this.transferNote,
+    this.staffName = '',
+    this.staffId,
+    this.v2,
   });
 
   factory StaffTicket.fromJson(Map<String, dynamic> j) {
@@ -117,6 +130,9 @@ class StaffTicket {
       canAnswerTransfer: j['can_answer_transfer'] == true,
       transferTo: to is Map ? _str(to['name']) : null,
       transferNote: t is Map ? _str(t['note']) : null,
+      staffName: j['staff'] is Map ? (_str(j['staff']['name']) ?? '') : '',
+      staffId: j['staff'] is Map ? _str(j['staff']['id']) : null,
+      v2: TiepNhanV2.tryParse(j),
     );
   }
 
@@ -189,7 +205,24 @@ class StaffTicketEvent {
 class StaffTicketDetail {
   final StaffTicket ticket;
   final List<StaffTicketEvent> events;
-  const StaffTicketDetail(this.ticket, this.events);
+  final List<ChatMessage> messages;
+  const StaffTicketDetail(this.ticket, this.events, [this.messages = const []]);
+}
+
+/// A person a ticket can be given to.
+class StaffPerson {
+  final String id;
+  final String name;
+  final String role;
+  const StaffPerson(this.id, this.name, this.role);
+
+  static List<StaffPerson> listFrom(dynamic rows) {
+    if (rows is! List) return const [];
+    return [
+      for (final p in rows.whereType<Map<String, dynamic>>())
+        StaffPerson(p['id'].toString(), _str(p['name']) ?? '', _str(p['role']) ?? ''),
+    ];
+  }
 }
 
 /// Result of polling a code: still waiting, or used by a student.

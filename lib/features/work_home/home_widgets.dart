@@ -18,11 +18,15 @@ class HomeTileSpec {
   final String label;
   final int badge;
   final VoidCallback onTap;
+
+  /// 2 for a name too long for one line of a tile.
+  final int labelLines;
   const HomeTileSpec(
     this.icon,
     this.label, {
     this.badge = 0,
     required this.onTap,
+    this.labelLines = 1,
   });
 }
 
@@ -104,8 +108,9 @@ class HomeTile extends StatelessWidget {
     );
     final label = Text(
       spec.label,
-      maxLines: 1,
+      maxLines: spec.labelLines,
       overflow: TextOverflow.ellipsis,
+      textAlign: TextAlign.center,
       style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: t.ink),
     );
     return VdPressable(

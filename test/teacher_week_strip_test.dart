@@ -24,6 +24,36 @@ CrmScheduleSlot _pat(String day, String start) => CrmScheduleSlot(
   tgKetThuc: '23:00',
 );
 
+/// The overview as parsed from a payload; [starts] null leaves the field out.
+class _DatedRepo extends _Repo {
+  _DatedRepo(this.starts);
+  final Object? starts;
+
+  @override
+  Future<CachedOverview> overview({
+    void Function(CrmTeacherOverview, DateTime)? onStored,
+  }) async => (
+    data: CrmTeacherOverview.fromJson({
+      'current_semester': '261',
+      'semesters': [
+        {
+          'id': 1,
+          'ma': '261',
+          'ten': 'HK1',
+          'ngaybatdau': '2026-09-01',
+          'ngayketthuc': '2027-01-31',
+        },
+      ],
+      'semester_slots': [
+        {'ngayma': '4', 'tgbatdau': '07:30'},
+      ],
+      'semester_session_starts': ?starts,
+    }),
+    savedAt: DateTime(2026),
+    fresh: true,
+  );
+}
+
 class _Repo extends TeacherHomeRepository {
   final requested = <String>[];
   @override
@@ -125,6 +155,40 @@ void main() {
     await tester.pump();
     expect(find.byKey(const ValueKey('week-day-2026-10-5')), findsOneWidget);
     expect(dots(6, '2026-10'), 3); // 4 sessions, capped at 3
+  });
+
+  test('dated sessions: class starts later, no dot before its first date', () async {
+    TeacherHomeViewModel vmFor(Object? starts) => TeacherHomeViewModel(
+      _DatedRepo(starts),
+      now: () => _now,
+      tickEvery: null,
+      pace: (id, {required windowMs}) => Duration.zero,
+      delay: (_) async {},
+    );
+
+    // 2026-09-30 and 2026-10-07 are both Wednesdays, like the weekly slot.
+    final vm = vmFor([
+      {'ngay': '2026-10-07', 'tgbatdau': '18:30'},
+      {'ngay': '2026-10-07', 'tgbatdau': '07:30'},
+      {'ngay': '2026-10-08', 'tgbatdau': '19:30'},
+      {'ngay': '2026-10-08', 'tgbatdau': '13:30'},
+      {'ngay': '2026-10-08', 'tgbatdau': '07:30'},
+      {'ngay': '2026-10-08', 'tgbatdau': '18:30'},
+    ]);
+    await vm.loadOverview();
+    expect(vm.dotStartsFor(DateTime(2026, 9, 30)), isEmpty);
+    expect(vm.dotStartsFor(DateTime(2026, 10, 7)), ['07:30', '18:30']);
+    expect(vm.dotStartsFor(DateTime(2026, 10, 8)), ['07:30', '13:30', '18:30']);
+
+    // Present but empty: no meetings, so no dots.
+    final none = vmFor(const []);
+    await none.loadOverview();
+    expect(none.dotStartsFor(DateTime(2026, 9, 30)), isEmpty);
+
+    // Absent (older server or stored copy): the weekly pattern.
+    final old = vmFor(null);
+    await old.loadOverview();
+    expect(old.dotStartsFor(DateTime(2026, 9, 30)), ['07:30']);
   });
 
   testWidgets('HomeTab: tapping a day swaps title + list; today returns', (

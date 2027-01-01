@@ -13,12 +13,14 @@ class ProfileTab extends StatelessWidget {
 
   /// Null for an office account (no teacher record to show).
   final VoidCallback? onOpenInfo;
+  final VoidCallback? onOpenAdmissions;
   final VoidCallback onLogout;
   const ProfileTab({
     super.key,
     required this.name,
     required this.code,
     required this.onOpenInfo,
+    this.onOpenAdmissions,
     required this.onLogout,
   });
 
@@ -92,6 +94,15 @@ class ProfileTab extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(16, 20, 16, 20),
               child: Column(
                 children: [
+                  if (onOpenAdmissions != null) ...[
+                    ProfileMenuCard(
+                      icon: Icons.school_outlined,
+                      label: 'Tuyển sinh 2027',
+                      subtitle: 'Kế hoạch và đối soát TEST',
+                      onTap: onOpenAdmissions!,
+                    ),
+                    const SizedBox(height: 10),
+                  ],
                   if (onOpenInfo != null) ...[
                     ProfileMenuCard(
                       icon: Icons.person_outline,

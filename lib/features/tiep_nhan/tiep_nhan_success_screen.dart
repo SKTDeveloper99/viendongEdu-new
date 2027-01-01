@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../data/tiep_nhan_repository.dart';
 import '../../theme/vd_tokens.dart';
-import 'tiep_nhan_detail_screen.dart';
 import 'tiep_nhan_models.dart';
+import 'tiep_nhan_open_screen.dart';
 import 'tiep_nhan_ui.dart';
 
 /// Shown after a successful claim.
@@ -100,8 +100,11 @@ class TiepNhanSuccessScreen extends StatelessWidget {
                       onPressed: () => Navigator.pushReplacement(
                         context,
                         MaterialPageRoute(
-                          builder: (_) =>
-                              TiepNhanDetailScreen(ticket: ticket, repo: repo),
+                          builder: (_) => tiepNhanTicketScreen(
+                            ticket,
+                            repo,
+                            autofocus: true,
+                          ),
                         ),
                       ),
                       style: FilledButton.styleFrom(

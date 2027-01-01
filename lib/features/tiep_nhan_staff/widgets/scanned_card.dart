@@ -37,6 +37,15 @@ class StaffScannedCard extends StatelessWidget {
               color: vd.ink,
             ),
           ),
+          if (ticket.v2?.chat != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                'Phiếu ${ticket.ticketNo} đã mở. Hai bên nhắn tin được từ bây '
+                'giờ.',
+                style: TextStyle(color: vd.ink),
+              ),
+            ),
           const SizedBox(height: 12),
           FilledButton(
             style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),

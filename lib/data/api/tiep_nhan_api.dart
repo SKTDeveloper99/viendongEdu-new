@@ -1,4 +1,5 @@
 import '../../features/tiep_nhan/tiep_nhan_models.dart';
+import '../../features/tiep_nhan_chat/chat_models.dart';
 import '../../services/crm_api_service.dart';
 
 /// Student side of "Tiếp nhận": `/api/v1/student/tiep-nhan`. The MSSV comes
@@ -53,4 +54,58 @@ abstract final class TiepNhanApi {
       },
     );
   }
+
+  // ── chat v2 ──
+
+  static TiepNhanTicket _ticket(Map<String, dynamic> body) =>
+      TiepNhanTicket.fromJson(body['ticket'] as Map<String, dynamic>);
+
+  static Future<(TiepNhanTicket, List<ChatMessage>)> detail(String id) async {
+    final body = await CrmApiService.sendMap('GET', '$_base/$id');
+    return CrmApiService.parse(
+      () => (_ticket(body), ChatMessage.listFrom(body['messages'])),
+    );
+  }
+
+  static Future<(TiepNhanTicket, ChatMessage)> send(
+    String id,
+    String text,
+    String clientId,
+  ) async {
+    final body = await CrmApiService.sendMap(
+      'POST',
+      '$_base/$id/messages',
+      body: {'body': text, 'client_id': clientId},
+    );
+    return CrmApiService.parse(
+      () => (
+        _ticket(body),
+        ChatMessage.fromJson(body['message'] as Map<String, dynamic>),
+      ),
+    );
+  }
+
+  static Future<void> topic(String id, String category) => CrmApiService.sendMap(
+    'POST',
+    '$_base/$id/topic',
+    body: {'category': category},
+  );
+
+  /// Returns the id of the new Hỏi nhà trường conversation.
+  static Future<String> move(String id, String text) async {
+    final body = await CrmApiService.sendMap(
+      'POST',
+      '$_base/$id/move',
+      body: {'body': text},
+    );
+    return CrmApiService.parse(() => body['conversation_id'].toString());
+  }
+
+  /// "Chưa xong" and "Mở lại phiếu": a reason the staff reads, no stars.
+  static Future<void> notDone(String id, String reason) =>
+      CrmApiService.sendMap(
+        'POST',
+        '$_base/$id/verdict',
+        body: {'verdict': 'not_done', 'reason': reason},
+      );
 }

@@ -37,7 +37,13 @@ class TiepNhanListViewModel extends ChangeNotifier {
     try {
       final rows = await _repo.mine(filters[filterIndex]);
       if (_disposed || request != _request) return;
-      tickets = rows;
+      // Chat v2 is filed by phase: a ticket still waiting for the student
+      // is the owner's work, never a closed one.
+      tickets = filters[filterIndex] == 'closed'
+          ? rows
+                .where((t) => t.v2 == null || !(t.v2!.isOpen || t.v2!.isWaiting))
+                .toList()
+          : rows;
       if (filterIndex == 1) incomingCount = rows.length;
       noRight = false;
     } catch (e) {

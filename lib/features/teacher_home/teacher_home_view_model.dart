@@ -55,6 +55,7 @@ class TeacherHomeViewModel extends ChangeNotifier {
   // Week strip: weekly pattern of the current semester (from the overview),
   // and the day the list below is showing (null = today).
   List<CrmScheduleSlot> _weeklySlots = [];
+  List<({String ngay, String tgBatDau})>? _sessionStarts;
   CrmSemester? _currentSemesterRow;
   DateTime? _selectedDay;
   List<Map<String, dynamic>> _dayClasses = [];
@@ -98,11 +99,19 @@ class TeacherHomeViewModel extends ChangeNotifier {
   bool get shownLoading => viewingToday ? _scheduleLoading : _dayLoading;
   bool get shownFailed => viewingToday ? _scheduleFailed : _dayFailed;
 
-  /// Start times ("HH:MM") of the teaching slots on [day], from the weekly
-  /// pattern of the current semester (not dated per session: it cannot know
-  /// about cancelled/moved sessions). Max 3 (dots); empty outside the
-  /// semester's date range.
+  /// Start times ("HH:MM") of the teaching sessions on [day], max 3 (dots):
+  /// the dated meetings when the server sends them. Otherwise the weekly
+  /// pattern of the current semester, empty outside the semester's date range.
   List<String> dotStartsFor(DateTime day) {
+    final dated = _sessionStarts;
+    if (dated != null) {
+      final iso = SchoolCalendar.isoDate(day);
+      final starts = [
+        for (final s in dated)
+          if (s.ngay == iso) s.tgBatDau,
+      ]..sort();
+      return starts.take(3).toList();
+    }
     final sem = _currentSemesterRow;
     final d = _dateOnly(day);
     final from = parseSemesterDate(sem?.ngayBatDau);
@@ -184,6 +193,7 @@ class TeacherHomeViewModel extends ChangeNotifier {
       _listDate = day;
     }
     _weeklySlots = o.semesterSlots;
+    _sessionStarts = o.semesterSessionStarts;
     CrmSemester? cur;
     for (final s in o.semesters) {
       if (s.ma == o.currentSemester) cur = s;

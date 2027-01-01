@@ -6,10 +6,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'app_session.dart';
 import '../models/crm_identity.dart';
+import '../components/open_item.dart';
 import '../core/crm_web/crm_web_target.dart';
 import 'conversation_push_route.dart';
 import '../theme/vd_tokens.dart';
 import 'tiep_nhan_push.dart';
+import 'work_push_route.dart';
 
 part 'notification_service_parts_1.dart';
 
@@ -93,13 +95,17 @@ class NotificationService {
     FirebaseMessaging.onMessage.listen((message) {
       debugPrint('[FCM] foreground message');
       final s = AppSession.instance;
-      if ((s.isGiangVien || s.isStaff) && isTiepNhanStaffPush(message.data)) {
+      final work = s.isGiangVien || s.isStaff;
+      if (work
+          ? isTiepNhanStaffPush(message.data)
+          : isTiepNhanStudentPush(message.data)) {
+        tiepNhanPushTicketId = tiepNhanPushId(message.data);
         tiepNhanPushTick.value++; // an open Tiếp nhận screen refreshes
       }
       final title = message.notification?.title ?? '';
       final body = message.notification?.body ?? '';
       if (title.isNotEmpty || body.isNotEmpty) {
-        _showInAppBanner(title, body, _routeFor(message));
+        showInAppBanner(title, body, message);
       }
     }, onError: (Object _) {});
 
@@ -120,7 +126,7 @@ class NotificationService {
 
     // Người dùng bấm vào notification khi app đang ở background
     FirebaseMessaging.onMessageOpenedApp.listen(
-      _handleNotificationTap,
+      handleNotificationTap,
       onError: (Object _) {},
     );
   }
@@ -148,12 +154,10 @@ class NotificationService {
   /// (CRM), học viên → Bảng tin (Vercel noti-backend đã gỡ, 2026-09-25).
   String _routeFor(RemoteMessage message) {
     if (message.data['route'] == '/student/board') return '/student_board';
-    // Tiếp nhận (student): a push the server marks as a ticket opens "Phiếu
-    // của tôi". Data fields only: titles such as "phiếu học phí" must not match.
-    if (!AppSession.instance.isGiangVien && !AppSession.instance.isStaff &&
-        (message.data['type'] == 'tiep_nhan' ||
-            message.data['route'] == '/student/tiep-nhan')) {
-      return '/tiep_nhan';
+    // Student: Tiếp nhận ticket and Hỏi nhà trường pushes.
+    if (!AppSession.instance.isGiangVien && !AppSession.instance.isStaff) {
+      final route = studentPushRoute(message.data);
+      if (route != null) return route;
     }
     // Overlord slice: a work push opens the item natively — a piece on its one
     // screen, a group post on its group — for teachers and office accounts.
@@ -161,13 +165,8 @@ class NotificationService {
     if (session.isGiangVien || session.isStaff) {
       // Tiếp nhận (staff): data fields only. Opens on the Phiếu tab.
       if (isTiepNhanStaffPush(message.data)) return '/tiep_nhan_staff/phieu';
-      final id = RegExp(r'^[A-Za-z0-9-]{1,64}$');
-      final taskId = message.data['task_id']?.toString();
-      final spaceId = message.data['space_id']?.toString();
-      if (taskId != null && id.hasMatch(taskId)) return '/piece/$taskId';
-      if (spaceId != null && id.hasMatch(spaceId)) return '/group/$spaceId';
-      final noticeId = message.data['notice_id']?.toString();
-      if (noticeId != null && id.hasMatch(noticeId)) return '/notice/$noticeId';
+      final item = workItemPushRoute(message.data);
+      if (item != null) return item;
       if (session.role == CrmRole.staff) return '/bell';
     }
     final isTeacher = AppSession.instance.isGiangVien;
@@ -178,14 +177,23 @@ class NotificationService {
         (AppSession.instance.isGiangVien ? '/notifications' : '/student_board');
   }
 
-  void _handleNotificationTap(RemoteMessage message) {
+  @visibleForTesting
+  void handleNotificationTap(RemoteMessage message) {
     debugPrint('[FCM] notification tapped');
-    final nav = _globalNavigatorKey?.currentState;
-    if (nav == null) return;
-    nav.pushNamed(_routeFor(message));
+    _openPush(_routeFor(message), message.data);
   }
 
-  void _showInAppBanner(String title, String body, String route) {
+  /// Shared by the system notification and the in-app banner.
+  void _openPush(String route, Map<String, dynamic> data) {
+    final nav = _globalNavigatorKey?.currentState;
+    if (nav == null) return;
+    if (OpenItem.refreshInstead(route, data)) return;
+    nav.pushNamed(route);
+  }
+
+  @visibleForTesting
+  void showInAppBanner(String title, String body, RemoteMessage message) {
+    final route = _routeFor(message);
     final overlay = _globalNavigatorKey?.currentState?.overlay;
     if (overlay == null) return;
 
@@ -200,7 +208,7 @@ class NotificationService {
         },
         onTap: () {
           if (entry.mounted) entry.remove();
-          _globalNavigatorKey?.currentState?.pushNamed(route);
+          _openPush(route, message.data);
         },
       ),
     );
